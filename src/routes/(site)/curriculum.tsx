@@ -7,7 +7,7 @@ import styles from "../../components/curriculum/curriculum.module.css";
 
 // A server page: experience, education and projects come directly from the
 // website CV in D1; the rendered page is cached at the edge until
-// the desk changes the CV or its content.
+// the admin changes the CV or its content.
 export default async function Curriculum() {
   "use server";
 

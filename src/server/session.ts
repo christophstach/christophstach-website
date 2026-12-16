@@ -3,16 +3,16 @@ import { Effect, Option, Schema } from "effect";
 import { H3Event, clearSession, getSession, updateSession } from "nitro/h3";
 import type { SessionConfig } from "nitro/h3";
 import { env } from "virtual:solid-env/server";
-import { DeskUserSchema } from "../data/desk-user";
-import type { DeskUser } from "../data/desk-user";
+import { AdminUserSchema } from "../data/admin-user";
+import type { AdminUser } from "../data/admin-user";
 import { ConfigError } from "./effect/errors";
 import { runServerEffect } from "./effect/runtime";
 
-// The desk session: h3's sealed cookie (encrypted and signed).
+// The admin session: h3's sealed cookie (encrypted and signed).
 // SESSION_SECRET is comma-separated, newest first: the first seals, every one
 // unseals, so a secret can rotate without signing anyone out.
 
-const SESSION_NAME = "desk-session";
+const SESSION_NAME = "admin-session";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
 function secrets(): string[] {
@@ -31,8 +31,8 @@ function sessionConfig(password: string): SessionConfig {
   };
 }
 
-/** The signed-in desk user of a request, or undefined. */
-function readSessionEffect(request: Request): Effect.Effect<DeskUser | undefined> {
+/** The signed-in admin user of a request, or undefined. */
+function readSessionEffect(request: Request): Effect.Effect<AdminUser | undefined> {
   return Effect.gen(function* () {
     // getSession leaves the session empty when the cookie doesn't unseal with
     // that secret, so at most one of them yields a user.
@@ -43,7 +43,7 @@ function readSessionEffect(request: Request): Effect.Effect<DeskUser | undefined
     );
 
     for (const session of sessions) {
-      const decoded = Schema.decodeUnknownOption(DeskUserSchema)(session.data.user);
+      const decoded = Schema.decodeUnknownOption(AdminUserSchema)(session.data.user);
 
       if (Option.isSome(decoded)) {
         return decoded.value;
@@ -57,7 +57,7 @@ function readSessionEffect(request: Request): Effect.Effect<DeskUser | undefined
 /** The Set-Cookie headers that sign a user in. */
 function writeSessionEffect(
   request: Request,
-  user: DeskUser,
+  user: AdminUser,
 ): Effect.Effect<string[], ConfigError> {
   return Effect.gen(function* () {
     const [newest] = secrets();
@@ -75,13 +75,13 @@ function writeSessionEffect(
 }
 
 /**
- * A desk session cookie, `name=value`, for the server's own Chrome to print
- * desk pages when no visitor's session is at hand (the scheduled page check).
+ * An admin session cookie, `name=value`, for the server's own Chrome to print
+ * admin pages when no visitor's session is at hand (the scheduled page check).
  * Never send it to a client.
  */
 function serverSessionCookieEffect(
   request: Request,
-  user: DeskUser,
+  user: AdminUser,
 ): Effect.Effect<string, ConfigError> {
   return Effect.gen(function* () {
     const [cookie] = yield* writeSessionEffect(request, user);
@@ -106,22 +106,22 @@ function clearSessionEffect(request: Request): Effect.Effect<string[]> {
   });
 }
 
-/** The signed-in desk user of a request, or undefined. */
-async function readDeskUser(request: Request): Promise<DeskUser | undefined> {
+/** The signed-in admin user of a request, or undefined. */
+async function readAdminUser(request: Request): Promise<AdminUser | undefined> {
   return runServerEffect(readSessionEffect(request));
 }
 
 /** The Set-Cookie headers that sign a user in. */
-async function signInCookies(request: Request, user: DeskUser): Promise<string[]> {
+async function signInCookies(request: Request, user: AdminUser): Promise<string[]> {
   return runServerEffect(writeSessionEffect(request, user));
 }
 
 /**
- * A desk session cookie, `name=value`, for the server's own Chrome to print
- * desk pages when no visitor's session is at hand (the scheduled page check).
+ * An admin session cookie, `name=value`, for the server's own Chrome to print
+ * admin pages when no visitor's session is at hand (the scheduled page check).
  * Never send it to a client.
  */
-async function serverSessionCookie(request: Request, user: DeskUser): Promise<string> {
+async function serverSessionCookie(request: Request, user: AdminUser): Promise<string> {
   return runServerEffect(serverSessionCookieEffect(request, user));
 }
 
@@ -132,7 +132,7 @@ async function signOutCookies(request: Request): Promise<string[]> {
 
 export {
   clearSessionEffect,
-  readDeskUser,
+  readAdminUser,
   readSessionEffect,
   serverSessionCookie,
   serverSessionCookieEffect,

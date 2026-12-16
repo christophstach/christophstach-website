@@ -36,7 +36,7 @@ function layoutWarnings(fills: number[]): string[] {
   return found;
 }
 
-/** A one-line page status for the desk overview, from the last page check. */
+/** A one-line page status for the admin overview, from the last page check. */
 function pageStatus(fills: number[]): { tone: "ok" | "warn" | "none"; text: string } {
   if (fills.length === 0) {
     return { tone: "none", text: "not checked" };

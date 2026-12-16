@@ -71,7 +71,7 @@ async function launchBrowser(): Promise<PdfBrowser> {
 
 interface RenderJob {
   url: string;
-  /** Cookies to send with the page request, e.g. the desk session for a private CV. */
+  /** Cookies to send with the page request, e.g. the admin session for a private CV. */
   cookies: Map<string, string>;
 }
 
@@ -176,7 +176,7 @@ function renderEffect({
 
 /**
  * Prints a page of this site to PDF as an Effect. Pass `withSession` for pages
- * under /desk, so Chrome gets past the desk guard with the requester's session.
+ * under /admin, so Chrome gets past the admin guard with the requester's session.
  */
 export function renderPdfEffect(
   request: Request,
@@ -185,9 +185,9 @@ export function renderPdfEffect(
 ): Effect.Effect<Uint8Array, PdfRenderError | ServiceUnavailableError> {
   const cookies = new Map([[COLOR_MODE_COOKIE, "light"]]);
   if (withSession) {
-    const session = readCookie(request.headers.get("cookie"), "desk-session");
+    const session = readCookie(request.headers.get("cookie"), "admin-session");
     if (session) {
-      cookies.set("desk-session", session);
+      cookies.set("admin-session", session);
     }
   }
 
@@ -196,8 +196,8 @@ export function renderPdfEffect(
 }
 
 /**
- * Prints a page of this site to PDF. Pass `withSession` for pages under /desk,
- * so Chrome gets past the desk guard with the requester's session.
+ * Prints a page of this site to PDF. Pass `withSession` for pages under /admin,
+ * so Chrome gets past the admin guard with the requester's session.
  */
 export function renderPdf(
   request: Request,

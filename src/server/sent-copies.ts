@@ -133,7 +133,7 @@ function requireSentCopyEffect(
 
     if (copy === undefined) {
       return yield* new NotFoundError({
-        message: `Application "${id}" has no sent copy the desk can show.`,
+        message: `Application "${id}" has no sent copy the admin can show.`,
       });
     }
 

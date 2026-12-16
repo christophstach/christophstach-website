@@ -343,7 +343,7 @@ const amount = Schema.Union([Schema.Finite, Schema.String]);
 const listOf = <Item extends Schema.Constraint>(item: Item) =>
   Schema.Union([item, Schema.Array(item)]);
 
-/** The parts of a schema.org JobPosting the desk keeps; anything else may be there too. */
+/** The parts of a schema.org JobPosting the admin keeps; anything else may be there too. */
 const jobPostingSchema = Schema.Struct({
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
@@ -739,7 +739,7 @@ function fetchPageEffect(
       const response = yield* Effect.tryPromise({
         try: (signal) =>
           fetch(currentUrl, {
-            headers: { accept: "text/html", "user-agent": "Mozilla/5.0 (compatible; desk)" },
+            headers: { accept: "text/html", "user-agent": "Mozilla/5.0 (compatible; admin)" },
             redirect: "manual",
             signal,
           }),

@@ -22,7 +22,7 @@ declare module 'virtual:solid-env/server' {
     readonly "SESSION_SECRET": __Out<__Schema["server"]["SESSION_SECRET"]>;
     readonly "GITHUB_CLIENT_ID": __Out<__Schema["server"]["GITHUB_CLIENT_ID"]>;
     readonly "GITHUB_CLIENT_SECRET": __Out<__Schema["server"]["GITHUB_CLIENT_SECRET"]>;
-    readonly "DESK_GITHUB_USER_ID": __Out<__Schema["server"]["DESK_GITHUB_USER_ID"]>;
+    readonly "ADMIN_GITHUB_USER_ID": __Out<__Schema["server"]["ADMIN_GITHUB_USER_ID"]>;
     readonly "CV_PDF_CHROME_PATH": __Out<__Schema["server"]["CV_PDF_CHROME_PATH"]>;
     readonly "CACHE_PURGE_TOKEN": __Out<__Schema["server"]["CACHE_PURGE_TOKEN"]>;
     readonly "CLOUDFLARE_ZONE_ID": __Out<__Schema["server"]["CLOUDFLARE_ZONE_ID"]>;

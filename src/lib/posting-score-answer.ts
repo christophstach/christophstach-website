@@ -55,7 +55,7 @@ function parseWorkersAiAnswer(raw: unknown): Effect.Effect<Answer, Schema.Schema
   const candidate = extractRawAnswer(raw);
 
   return typeof candidate === "string"
-    ? Schema.decodeUnknownEffect(Schema.fromJsonString(answerSchema))(candidate.trim())
+    ? Schema.decodeEffect(Schema.fromJsonString(answerSchema))(candidate.trim())
     : Schema.decodeUnknownEffect(answerSchema)(candidate);
 }
 

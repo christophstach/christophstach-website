@@ -48,7 +48,7 @@ function notFound(id: string) {
   return new NotFoundError({ message: `No application "${id}".` });
 }
 
-/** What the desk shows of a stored copy; null if there is none. */
+/** What the admin shows of a stored copy; null if there is none. */
 function sentSummary(value: unknown): SentSummary | null {
   if (value === null) {
     return null;

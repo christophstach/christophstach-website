@@ -11,7 +11,7 @@ import type { BadRequestError } from "../effect";
 /** A job ad as a collector reads it, before it is stored. */
 interface FoundPosting {
   source: PostingSource;
-  /** The source's id for it; with the source, it says whether the desk has it already. */
+  /** The source's id for it; with the source, it says whether the admin has it already. */
   externalId: string;
   url: string;
   company: string;
@@ -30,7 +30,7 @@ interface FoundPosting {
 }
 
 /**
- * A collector the desk is sent to (push): it reads a request body into
+ * A collector the admin is sent to (push): it reads a request body into
  * postings. Fails with `BadRequestError` (or throws `HttpError` 400 in sync
  * compat mode) for a body it doesn't understand.
  */

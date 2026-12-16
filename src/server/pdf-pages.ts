@@ -88,7 +88,7 @@ function pageFillsEffect(
       const pdf = yield* Effect.acquireRelease(
         Effect.tryPromise({
           // A copy: pdf.js takes over (detaches) the buffer it reads, and renderPdf
-          // shares one render, the same bytes, with the desk's PDF preview request.
+          // shares one render, the same bytes, with the admin's PDF preview request.
           try: () => getDocumentProxy(new Uint8Array(data)),
           catch: (cause) =>
             new PdfRenderError({

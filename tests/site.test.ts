@@ -47,7 +47,7 @@ await describe("normalizePathname", async () => {
   });
 
   await it("preserves nested path segments", () => {
-    assert.equal(normalizePathname("/desk/cvs/primary/"), "/desk/cvs/primary");
-    assert.equal(normalizePathname("desk/postings"), "/desk/postings");
+    assert.equal(normalizePathname("/admin/cvs/primary/"), "/admin/cvs/primary");
+    assert.equal(normalizePathname("admin/postings"), "/admin/postings");
   });
 });

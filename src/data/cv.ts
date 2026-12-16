@@ -26,15 +26,15 @@ export interface TimelineEntry {
 }
 
 /**
- * A timeline entry as the database and the desk keep it: bullets as an
+ * A timeline entry as the database and the admin keep it: bullets as an
  * ordered list, empty strings and lists for what TimelineEntry leaves out.
  */
 export interface EntryRecord {
   id: string;
   section: "experience" | "education";
-  /** Desk only: how the desk lists it. Never printed or shown on the site. */
+  /** Admin only: how the admin lists it. Never printed or shown on the site. */
   name: string;
-  /** Desk only: what it is for. Never printed or shown on the site. */
+  /** Admin only: what it is for. Never printed or shown on the site. */
   note: string;
   title: string;
   organization: string;
@@ -56,16 +56,16 @@ export interface SkillGroup {
   items: string[];
 }
 
-/** A skill group as the desk edits it, with its desk-only name and note. */
+/** A skill group as the admin edits it, with its admin-only name and note. */
 export interface SkillGroupRecord extends SkillGroup {
-  /** Desk only: how the desk lists it. */
+  /** Admin only: how the admin lists it. */
   name: string;
-  /** Desk only: what it is for. */
+  /** Admin only: what it is for. */
   note: string;
 }
 
 /**
- * The CV's building blocks, stored in the database and edited in the desk.
+ * The CV's building blocks, stored in the database and edited in the admin.
  * CVs pick from them by id; every CV prints the same profile.
  */
 export interface CvContent {
@@ -81,7 +81,7 @@ export interface ProfileLink {
   href: string;
 }
 
-/** The CV's header; one, stored in the database and edited in the desk. */
+/** The CV's header; one, stored in the database and edited in the admin. */
 export interface Profile {
   name: string;
   /** Not printed: each CV has its own role line. */

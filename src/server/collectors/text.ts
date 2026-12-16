@@ -28,7 +28,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   szlig: "ß",
 };
 
-/** Decodes HTML entities: named ones the desk meets, and every numeric one. */
+/** Decodes HTML entities: named ones the admin meets, and every numeric one. */
 function decodeEntities(text: string): string {
   return text.replaceAll(/&(#x[\da-f]+|#\d+|[a-z]+);/giu, (entity, name: string) => {
     if (name.startsWith("#x") || name.startsWith("#X")) {

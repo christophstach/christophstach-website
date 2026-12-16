@@ -71,7 +71,7 @@ function workplaceInLocation(location: string): Workplace | "" {
   return /\bhybrid\b/iu.test(location) ? "hybrid" : "";
 }
 
-/** Places, without repeats or blanks, joined as the desk shows several. */
+/** Places, without repeats or blanks, joined as the admin shows several. */
 function joinPlaces(places: readonly (string | undefined)[]): string {
   return [...new Set(places.map((place) => (place ?? "").trim()))]
     .filter((place) => place !== "")

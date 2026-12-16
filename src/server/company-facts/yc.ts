@@ -14,7 +14,7 @@ const YC_FETCH_TIMEOUT = "15 seconds" as const;
 const YC_CACHE_TTL = "6 hours" as const;
 const YC_CACHE_KEY = "yc-companies" as const;
 
-/** What the desk reads of a company in the list; other fields are ignored. */
+/** What the admin reads of a company in the list; other fields are ignored. */
 const ycCompanySchema = Schema.Struct({
   name: Schema.String,
   former_names: Schema.optional(Schema.Array(Schema.String)),
@@ -73,7 +73,7 @@ const AI_TAGS = new Set([
   "Reinforcement Learning",
 ]);
 
-/** YC's industry and subindustry, as the desk's field. */
+/** YC's industry and subindustry, as the admin's field. */
 function ycField(industry: string, subindustry: string, tags: readonly string[]): CompanyField {
   if (tags.some((tag) => AI_TAGS.has(tag))) {
     return "ai";
@@ -152,7 +152,7 @@ function fetchYcJsonEffect(): Effect.Effect<unknown, ExternalFetchError> {
     const response = yield* Effect.tryPromise({
       try: (signal) =>
         fetch(YC_LIST_URL, {
-          headers: { accept: "application/json", "user-agent": "desk-company-facts/1.0" },
+          headers: { accept: "application/json", "user-agent": "admin-company-facts/1.0" },
           signal,
         }),
       catch: (cause) =>
@@ -246,7 +246,7 @@ function fetchAndIndexYcListEffect(): Effect.Effect<
       }
     }
 
-    // Two YC companies with one name: the desk can't tell which is meant.
+    // Two YC companies with one name: the admin can't tell which is meant.
     for (const key of twice) {
       byKey.delete(key);
     }

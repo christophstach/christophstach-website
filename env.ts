@@ -26,7 +26,7 @@ function optionalSetting<S extends Schema.Codec<string, string>>(schema: S) {
 // no client variables. Generated types land in solid-env.d.ts.
 const schema = {
   server: {
-    // Signs and encrypts the desk session cookie. Comma-separated, newest first, so a secret
+    // Signs and encrypts the admin session cookie. Comma-separated, newest first, so a secret
     // can rotate; each one at least 32 characters (openssl rand -base64 32).
     SESSION_SECRET: toEnvSchema(
       Schema.String.check(
@@ -40,8 +40,8 @@ const schema = {
     // GitHub OAuth app. Callback URL: <origin>/auth/github
     GITHUB_CLIENT_ID: toEnvSchema(Schema.String.check(Schema.isMinLength(1))),
     GITHUB_CLIENT_SECRET: toEnvSchema(Schema.String.check(Schema.isMinLength(1))),
-    // The numeric GitHub user ID of the only account allowed into /desk.
-    DESK_GITHUB_USER_ID: toEnvSchema(
+    // The numeric GitHub user ID of the only account allowed into /admin.
+    ADMIN_GITHUB_USER_ID: toEnvSchema(
       Schema.String.check(Schema.isPattern(/^\d+$/u)).pipe(
         Schema.decodeTo(Schema.Int, {
           decode: SchemaGetter.transform((value) => Number(value)),

@@ -1,4 +1,4 @@
-// How the desk names a company's facts and finds the company of a posting.
+// How the admin names a company's facts and finds the company of a posting.
 import { COMPANY_FIELD_LABELS, COMPANY_FUNDING_LABELS } from "../data/companies";
 import type { Company, CompanyField, CompanyFunding, CompanyRecord } from "../data/companies";
 import { companyKey } from "./posting";

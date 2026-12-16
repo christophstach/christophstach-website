@@ -7,7 +7,7 @@ how things should look and why.
 ## Subject
 
 The site of a senior software engineer, read by recruiters and hiring engineers who decide
-quickly. Its job is to make the CV easy to find, read and download. The desk is a private
+quickly. Its job is to make the CV easy to find, read and download. The admin is a private
 tool for one person, who edits CV content and checks how it prints.
 
 ## Direction: Terminal
@@ -22,7 +22,7 @@ There are three surfaces, and each uses the direction differently:
 | Surface                     | Character                                           | Theme          |
 | --------------------------- | --------------------------------------------------- | -------------- |
 | Public (`/`, `/curriculum`) | The most expressive: terminal window, shell wording | Light and dark |
-| Desk (`/desk`)              | A calm work tool: panels, forms, plain wording      | Light and dark |
+| Admin (`/admin`)            | A calm work tool: panels, forms, plain wording      | Light and dark |
 | Paper (CV, cover letter)    | A printed document: the same fonts and green only   | Always light   |
 
 ## Color
@@ -74,26 +74,26 @@ automatically. No hex values or primitives in components; the paper is the one e
 ## Layout
 
 - Public pages sit in `.container` (`--container-max`, 68rem), with reading text narrower
-  (`--content-max`, 46rem). Desk pages use `.desk-page`.
+  (`--content-max`, 46rem). Admin pages use `.admin-page`.
 - Space comes from the `--space-*` scale. Corners stay crisp (`--radius-sm` to `--radius-lg`);
   only small tags and status dots are fully round.
 - Structure comes from hairline borders and rules (`--color-border`, `-strong`, `--color-rule`),
   not shadows. A control that only its outline shows (an input, an outline button, a step
   strip) takes `--color-border-control`, which keeps 3:1 against the page. Shadows are for what floats above the page (menus, the save bar, a dragged row,
-  the hero terminal) and the paper sheet in the desk, never for ordinary panels.
+  the hero terminal) and the paper sheet in the admin, never for ordinary panels.
 - Everything works from a phone upward; the shared breakpoints are 40rem and 48rem. Long text
   must not push a column past the screen (`minmax(0, 1fr)`, `overflow-wrap`).
 
-### In the desk, content sits on panels
+### In the admin, content sits on panels
 
 The graph-paper background is for the page, not for reading on. Lists, stats, forms and empty
-states all sit in a `.panel` above the background. Only the page head (`.desk-head`: path,
+states all sit in a `.panel` above the background. Only the page head (`.admin-head`: path,
 title, one line) sits directly on it.
 
-- Form sections: `DeskFormSection`.
+- Form sections: `AdminFormSection`.
 - Lists: `.panel__rows` with `.panel-row`, where each whole row is a link.
 - Nothing to list: `.panel__empty`, inside the panel, so the page keeps its shape.
-- Page checks: `.desk-status`, a dot and a short text in the tone of the result.
+- Page checks: `.admin-status`, a dot and a short text in the tone of the result.
 
 ## Components
 
@@ -117,8 +117,8 @@ Words stay plain and specific. The terminal voice has fixed places:
 
 - **Public pages** may speak shell where it reads as a command and still makes sense:
   `$ whoami`, `./curriculum`, `stats --summary`. Actual content is ordinary sentences.
-- **The desk** is sentence case and says what things do: "New CV", "No CVs yet."
-  Its only shell touches are the `~/desk` path and lowercase panel titles.
+- **The admin** is sentence case and says what things do: "New CV", "No CVs yet."
+  Its only shell touches are the `~/admin` path and lowercase panel titles.
 - **Paper** has no terminal wording at all.
 - Errors say what went wrong and how to fix it. Don't apologize.
 
@@ -129,7 +129,7 @@ Words stay plain and specific. The terminal voice has fixed places:
 - Everything else only answers an action: `--transition-fast` on hover and focus.
 - Respect reduced motion. `base.css` covers ordinary animations; scroll-driven ones need their
   own override, as `.reveal--scroll` has.
-- The desk doesn't animate on load: it's a work tool.
+- The admin doesn't animate on load: it's a work tool.
 
 ## Accessibility
 
@@ -148,6 +148,6 @@ the CSS spacing to move a page break.
 ## Before you finish
 
 1. Does it use semantic tokens and existing classes?
-2. In the desk, does the content sit on a panel?
+2. In the admin, does the content sit on a panel?
 3. Does it work in light, in dark, and at phone width?
 4. Does anything added only decorate? Take it out.

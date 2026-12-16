@@ -289,7 +289,7 @@ function printStoredCv(cv: Cv): Promise<PrintedCv> {
   return runServerEffect(printStoredCvEffect(cv));
 }
 
-/** Remembers the result of a page check, so the desk overview can show it. */
+/** Remembers the result of a page check, so the admin overview can show it. */
 function storePageFillsEffect(
   id: string,
   fills: number[],
@@ -304,7 +304,7 @@ function storePageFillsEffect(
   ).pipe(Effect.asVoid);
 }
 
-/** Remembers the result of a page check, so the desk overview can show it. */
+/** Remembers the result of a page check, so the admin overview can show it. */
 function storePageFills(id: string, fills: number[]): Promise<void> {
   return runServerEffect(storePageFillsEffect(id, fills));
 }

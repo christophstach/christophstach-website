@@ -36,9 +36,9 @@ import {
   updateFoundBatchEffect,
 } from "./postings";
 
-// The collectors: their rows, their secrets, and their runs. One the desk is
+// The collectors: their rows, their secrets, and their runs. One the admin is
 // sent to has a secret, shown once when made; the row keeps only its hash.
-// One the desk runs itself (a company's job board) has none, and runs from
+// One the admin runs itself (a company's job board) has none, and runs from
 // the scheduled job every few hours, or from "Run now".
 
 /** How long a job board rests between two scheduled runs. */
@@ -140,7 +140,7 @@ function listCollectorsEffect(): Effect.Effect<Collector[], DatabaseError | Conf
 
 /**
  * Makes a collector (409 if the id is taken). Answers its secret, which isn't
- * kept; one the desk runs itself has none, and answers "".
+ * kept; one the admin runs itself has none, and answers "".
  */
 function createCollectorEffect(
   id: string,
@@ -246,7 +246,7 @@ function renewSecretEffect(
 
     if (outcome._tag === "pullCollector") {
       return yield* new BadRequestError({
-        message: "The desk runs this collector itself: it has no secret.",
+        message: "The admin runs this collector itself: it has no secret.",
       });
     }
 
@@ -423,7 +423,7 @@ function runBoardEffect(
   );
 }
 
-/** Runs a collector the desk runs itself, now ("Run now"), also a paused one. */
+/** Runs a collector the admin runs itself, now ("Run now"), also a paused one. */
 function runCollectorEffect(
   id: string,
 ): Effect.Effect<
@@ -557,7 +557,7 @@ async function listCollectors(): Promise<Collector[]> {
 
 /**
  * Makes a collector (409 if the id is taken). Answers its secret, which isn't
- * kept; one the desk runs itself has none, and answers "".
+ * kept; one the admin runs itself has none, and answers "".
  */
 async function createCollector(
   id: string,
@@ -595,7 +595,7 @@ async function receive(id: string, request: Request): Promise<CollectorRun> {
   return runServerEffect(receiveEffect(id, request));
 }
 
-/** Runs a collector the desk runs itself, now ("Run now"), also a paused one. */
+/** Runs a collector the admin runs itself, now ("Run now"), also a paused one. */
 async function runCollector(id: string): Promise<CollectorRun> {
   return runServerEffect(runCollectorEffect(id));
 }

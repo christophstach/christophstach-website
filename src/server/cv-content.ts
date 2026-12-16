@@ -126,7 +126,7 @@ function entryColumns(entry: EntryRecord) {
   };
 }
 
-/** All timeline entries, newest first, as the desk edits them. */
+/** All timeline entries, newest first, as the admin edits them. */
 function listEntriesEffect(): Effect.Effect<EntryRecord[], DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
     const rows = yield* dbQuery(
@@ -138,7 +138,7 @@ function listEntriesEffect(): Effect.Effect<EntryRecord[], DatabaseError | Confi
   });
 }
 
-/** All skill groups, in order, as the desk edits them. */
+/** All skill groups, in order, as the admin edits them. */
 function listSkillGroupsEffect(): Effect.Effect<
   SkillGroupRecord[],
   DatabaseError | ConfigError,
@@ -185,7 +185,7 @@ function loadProfileEffect(): Effect.Effect<Profile, DatabaseError | ConfigError
 
 /**
  * Everything CVs pick from, in the shapes the site renders. Each field is
- * copied by name, so desk-only names and notes never reach the site or the PDF.
+ * copied by name, so admin-only names and notes never reach the site or the PDF.
  */
 function loadCvContentEffect(): Effect.Effect<CvContent, DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
@@ -221,7 +221,7 @@ function loadCvContentEffect(): Effect.Effect<CvContent, DatabaseError | ConfigE
 /**
  * Lean public query for the home page and single-source Person JSON-LD: selects
  * only entry dates/titles/organizations, skill groups, and profile role — never
- * bullets, links, desk notes, or projects.
+ * bullets, links, admin notes, or projects.
  */
 function loadCvHomeEffect(): Effect.Effect<CvHomeSummary, DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {

@@ -38,7 +38,7 @@ function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
   throw Cause.squash(exit.cause);
 }
 
-/** Checks the shape of a project sent by the desk; the route's id wins. */
+/** Checks the shape of a project sent by the admin; the route's id wins. */
 function parseProjectBodyEffect(
   id: string,
   body: unknown,
@@ -60,7 +60,7 @@ function parseProjectBodyEffect(
   });
 }
 
-/** Checks the shape of a project sent by the desk; the route's id wins. */
+/** Checks the shape of a project sent by the admin; the route's id wins. */
 function parseProjectBody(id: string, body: unknown): ProjectRecord {
   return runSyncBody(parseProjectBodyEffect(id, body));
 }

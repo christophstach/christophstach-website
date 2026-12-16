@@ -6,7 +6,7 @@ import { useSearchParams } from "@solidjs/router";
 
 const ERRORS: Partial<Record<string, string>> = {
   forbidden:
-    "This GitHub account doesn't have access to the desk. Sign in with the owner's account.",
+    "This GitHub account doesn't have access to the admin. Sign in with the owner's account.",
   oauth: "GitHub sign-in didn't complete. Try again.",
 };
 
@@ -20,9 +20,9 @@ export default function Login() {
 
   return (
     <div class={["container", styles.login]}>
-      <h1 class={styles.login__title}>Sign in to the desk</h1>
+      <h1 class={styles.login__title}>Sign in to the admin</h1>
 
-      <p class={styles.login__intro}>The desk is private. Sign in with GitHub to open it.</p>
+      <p class={styles.login__intro}>The admin is private. Sign in with GitHub to open it.</p>
 
       <Show when={error()}>
         {(message) => (

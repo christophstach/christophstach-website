@@ -131,14 +131,14 @@ function salaryChecks(
 
 // ---------- Tables ----------
 
-/** A printed CV, edited in the desk. Its entries are cvEntryPicks. */
+/** A printed CV, edited in the admin. Its entries are cvEntryPicks. */
 const cvs = sqliteTable(
   "cvs",
   {
-    /** URL slug, e.g. /desk/cv-print/frontend. */
+    /** URL slug, e.g. /admin/cv-print/frontend. */
     id: text().primaryKey(),
     label: text().notNull(),
-    /** Desk only: what it is for. Never printed or shown on the site. */
+    /** Admin only: what it is for. Never printed or shown on the site. */
     note: text().notNull().default(""),
     role: text().notNull(),
     /** Empty prints no summary line. */
@@ -168,7 +168,7 @@ const cvs = sqliteTable(
     /** The CV /curriculum shows, usually with every bullet; one at a time. */
     isWebsite: integer({ mode: "boolean" }).notNull().default(false),
     /**
-     * How full each page of its PDF was at the last check in the desk, 0 to 1;
+     * How full each page of its PDF was at the last check in the admin, 0 to 1;
      * empty until checked, and cleared when the CV is saved.
      */
     pageFills: text({ mode: "json" })
@@ -213,12 +213,12 @@ const cvs = sqliteTable(
 const cvEntries = sqliteTable(
   "cv_entries",
   {
-    /** Stable id, e.g. "mbition"; also the URL slug in the desk. */
+    /** Stable id, e.g. "mbition"; also the URL slug in the admin. */
     id: text().primaryKey(),
     section: text({ enum: SECTIONS }).notNull(),
-    /** Desk only: how the desk lists it. Never printed or shown on the site. */
+    /** Admin only: how the admin lists it. Never printed or shown on the site. */
     name: text().notNull().default(""),
-    /** Desk only: what it is for. Never printed or shown on the site. */
+    /** Admin only: what it is for. Never printed or shown on the site. */
     note: text().notNull().default(""),
     title: text().notNull(),
     organization: text().notNull(),
@@ -301,9 +301,9 @@ const skillGroups = sqliteTable(
   {
     /** Terminal-style label used on the site, e.g. "frontend"; CVs refer to it. */
     id: text().primaryKey(),
-    /** Desk only: how the desk lists it. Never printed or shown on the site. */
+    /** Admin only: how the admin lists it. Never printed or shown on the site. */
     name: text().notNull().default(""),
-    /** Desk only: what it is for. Never printed or shown on the site. */
+    /** Admin only: what it is for. Never printed or shown on the site. */
     note: text().notNull().default(""),
     /** Prose heading used in the PDF. */
     title: text().notNull(),
@@ -351,11 +351,11 @@ const cvProfile = sqliteTable(
 const projects = sqliteTable(
   "projects",
   {
-    /** URL slug, e.g. /desk/projects/ai-agent-platform. */
+    /** URL slug, e.g. /admin/projects/ai-agent-platform. */
     id: text().primaryKey(),
-    /** Desk only: how the desk lists it. Never printed or shown on the site. */
+    /** Admin only: how the admin lists it. Never printed or shown on the site. */
     name: text().notNull().default(""),
-    /** Desk only: what it is for. Never printed or shown on the site. */
+    /** Admin only: what it is for. Never printed or shown on the site. */
     note: text().notNull().default(""),
     title: text().notNull(),
     /** Public: /curriculum shows it. */
@@ -381,15 +381,15 @@ const projects = sqliteTable(
 );
 
 /**
- * A source of job postings, private to the desk: one that sends them (the
- * LinkedIn job alert mails a script in Gmail forwards) or one the desk reads
+ * A source of job postings, private to the admin: one that sends them (the
+ * LinkedIn job alert mails a script in Gmail forwards) or one the admin reads
  * itself (a company's job board). What each type understands is its module
  * in src/server/collectors/.
  */
 const collectors = sqliteTable(
   "collectors",
   {
-    /** URL slug, e.g. /desk/collectors/linkedin-alerts and /api/collectors/linkedin-alerts. */
+    /** URL slug, e.g. /admin/collectors/linkedin-alerts and /api/collectors/linkedin-alerts. */
     id: text().primaryKey(),
     type: text({ enum: COLLECTOR_TYPES }).notNull(),
     label: text().notNull(),
@@ -397,7 +397,7 @@ const collectors = sqliteTable(
     active: integer({ mode: "boolean" }).notNull().default(true),
     /**
      * SHA-256 (hex) of the secret it is sent with; the secret itself is shown
-     * once. Null for a collector the desk runs itself: nothing sends to it.
+     * once. Null for a collector the admin runs itself: nothing sends to it.
      */
     secretHash: text(),
     /** The job board an "ats-board" collector reads; null for the others. */
@@ -435,13 +435,13 @@ const collectors = sqliteTable(
 );
 
 /**
- * A job ad found by a collector or added by URL: the desk's inbox, private.
+ * A job ad found by a collector or added by URL: the admin's inbox, private.
  * One per ad: a source's id for it is unique.
  */
 const jobPostings = sqliteTable(
   "job_postings",
   {
-    /** URL slug, e.g. /desk/postings/linkedin-4012345678. */
+    /** URL slug, e.g. /admin/postings/linkedin-4012345678. */
     id: text().primaryKey(),
     /** The collector that found it; null if added by hand. */
     collectorId: text().references(() => collectors.id, {
@@ -533,7 +533,7 @@ const jobPostings = sqliteTable(
 
 /**
  * What the job search is after, in your own words: places, salary, roles,
- * companies. One row, private to the desk; the scoring model reads it with
+ * companies. One row, private to the admin; the scoring model reads it with
  * the CV content.
  */
 const jobSearch = sqliteTable(
@@ -555,7 +555,7 @@ const jobSearch = sqliteTable(
 const companies = sqliteTable(
   "companies",
   {
-    /** URL slug, e.g. /desk/companies/example-labs. */
+    /** URL slug, e.g. /admin/companies/example-labs. */
     id: text().primaryKey(),
     name: text().notNull(),
     /** companyKey(name): how postings match it. */
@@ -595,11 +595,11 @@ const companies = sqliteTable(
   ],
 );
 
-/** One job applied for, or about to be, private to the desk. */
+/** One job applied for, or about to be, private to the admin. */
 const applications = sqliteTable(
   "applications",
   {
-    /** URL slug, e.g. /desk/applications/acme-frontend. */
+    /** URL slug, e.g. /admin/applications/acme-frontend. */
     id: text().primaryKey(),
     company: text().notNull(),
     jobTitle: text().notNull().default(""),
@@ -675,13 +675,13 @@ const applications = sqliteTable(
 );
 
 /**
- * A cover letter for one application, private to the desk. Name and contact
+ * A cover letter for one application, private to the admin. Name and contact
  * details come from cv_profile.
  */
 const coverLetters = sqliteTable(
   "cover_letters",
   {
-    /** URL slug, e.g. /desk/cover-letters/acme-frontend. */
+    /** URL slug, e.g. /admin/cover-letters/acme-frontend. */
     id: text().primaryKey(),
     /**
      * The application it belongs to, which has at most this one letter: its job
@@ -692,9 +692,9 @@ const coverLetters = sqliteTable(
       .notNull()
       .unique()
       .references(() => applications.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    /** Desk only: how the desk lists it. Never printed. */
+    /** Admin only: how the admin lists it. Never printed. */
     label: text().notNull(),
-    /** Desk only: what it is for. Never printed. */
+    /** Admin only: what it is for. Never printed. */
     note: text().notNull().default(""),
     /** Printed above the date when set: a person, an address, one item per line. */
     recipient: text().notNull().default(""),

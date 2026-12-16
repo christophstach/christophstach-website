@@ -1,6 +1,6 @@
-/** A project shown on /curriculum, stored in the database and edited in the desk. */
+/** A project shown on /curriculum, stored in the database and edited in the admin. */
 interface Project {
-  /** URL slug, e.g. /desk/content/projects/ai-agent-platform. */
+  /** URL slug, e.g. /admin/content/projects/ai-agent-platform. */
   id: string;
   title: string;
   description: string;
@@ -9,11 +9,11 @@ interface Project {
   url: string;
 }
 
-/** A project as the desk edits it, with its desk-only name and note. */
+/** A project as the admin edits it, with its admin-only name and note. */
 interface ProjectRecord extends Project {
-  /** Desk only: how the desk lists it. Never shown on the site. */
+  /** Admin only: how the admin lists it. Never shown on the site. */
   name: string;
-  /** Desk only: what it is for. Never shown on the site. */
+  /** Admin only: what it is for. Never shown on the site. */
   note: string;
 }
 

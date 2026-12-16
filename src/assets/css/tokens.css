@@ -180,7 +180,7 @@
   --color-step-4: var(--blue-600);
   --color-step-5: var(--blue-700);
 
-  /* The CV sheet in the desk: paper in the PDF's own colors, in both themes. Its
+  /* The CV sheet in the admin: paper in the PDF's own colors, in both themes. Its
      muted text only clears 4.5:1 on white, so the paper stays white in dark mode. */
   --color-paper: var(--slate-0);
   --color-paper-rule: #d6dcda;

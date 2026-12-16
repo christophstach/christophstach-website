@@ -25,10 +25,10 @@ await test("Caches public PDFs with client revalidation and skips private or non
   assert.equal(await (await withPublicCache(request, render, cache)).text(), "1");
   await Promise.all(
     [
-      new Request(origin + "/api/desk/cv/test"),
+      new Request(origin + "/api/admin/cv/test"),
       new Request(origin + pdf + "?variant=1"),
       new Request(origin + pdf, { method: "POST" }),
-      new Request(origin + pdf, { headers: { cookie: "color-mode=dark; desk-session=secret" } }),
+      new Request(origin + pdf, { headers: { cookie: "color-mode=dark; admin-session=secret" } }),
       new Request(origin + pdf, { headers: { authorization: "Bearer token" } }),
     ].map(async (skip) => {
       assert.notEqual(await (await withPublicCache(skip, render, cache)).text(), "1");
@@ -54,7 +54,7 @@ await test("Caches public PDFs with client revalidation and skips private or non
 });
 
 await test("Purge globally targets the current hostname and fails on a rejected purge", async (t) => {
-  const request = new Request("https://staging.christophstach.dev/desk");
+  const request = new Request("https://staging.christophstach.dev/admin");
   t.mock.method(globalThis, "fetch", (url: string, init: RequestInit) => {
     assert.equal(url, "https://api.cloudflare.com/client/v4/zones/zone/purge_cache");
     assert.equal(

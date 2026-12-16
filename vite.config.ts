@@ -36,7 +36,7 @@ export default defineConfig({
         "/api/**": { headers: { "X-Robots-Tag": "noindex" } },
         "/auth/**": { headers: { "X-Robots-Tag": "noindex" } },
         "/cv-print": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
-        "/desk/**": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
+        "/admin/**": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
         "/login": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
         "/images/**": {
           headers: { "Cache-Control": "public, max-age=604800, stale-while-revalidate=2592000" },

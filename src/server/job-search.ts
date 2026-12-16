@@ -5,7 +5,7 @@ import { type Database, dbQuery } from "./effect/db";
 import type { ConfigError, DatabaseError } from "./effect/errors";
 import { runServerEffect } from "./effect/runtime";
 
-// What the desk is looking for, in its own words: one row, the scoring
+// What the admin is looking for, in its own words: one row, the scoring
 // model's brief beside the CV (src/server/posting-score.ts).
 
 interface JobSearch {

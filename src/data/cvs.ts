@@ -12,15 +12,15 @@ interface EntryPick {
  * A printed CV assembled from the building blocks in cv.ts. CVs choose
  * and order content, and pick layout steps (CV_LAYOUT_STEPS in cv-print-layout.ts) to fill their
  * pages; the design is the same CvDocument for all of them. CVs are
- * stored in the database (server/db) and edited in the desk; saving one with
+ * stored in the database (server/db) and edited in the admin; saving one with
  * an unknown id fails.
  */
 interface Cv {
-  /** URL slug, e.g. /desk/cv-print/frontend. */
+  /** URL slug, e.g. /admin/cv-print/frontend. */
   id: string;
-  /** Name shown in the desk. */
+  /** Name shown in the admin. */
   label: string;
-  /** Desk only: what it is for. Never printed. */
+  /** Admin only: what it is for. Never printed. */
   note: string;
   /** Not printed on the CV; a cover letter linked to this CV prints it under the name. */
   role: string;
@@ -41,7 +41,7 @@ interface Cv {
 /**
  * Shows the download buttons for the primary CV on the home and curriculum
  * pages. Set to false to hide them, for example while the CV is reworked. The
- * PDF route and the desk keep working either way.
+ * PDF route and the admin keep working either way.
  */
 const cvDownloadVisible = true;
 

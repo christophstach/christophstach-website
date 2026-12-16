@@ -76,9 +76,9 @@ jobs:
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          GITHUB_CLIENT_ID: ${{ vars.DESK_GITHUB_OAUTH_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.DESK_GITHUB_OAUTH_CLIENT_SECRET }}
-          DESK_GITHUB_USER_ID: ${{ vars.DESK_GITHUB_USER_ID }}
+          GITHUB_CLIENT_ID: ${{ vars.ADMIN_GITHUB_OAUTH_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.ADMIN_GITHUB_OAUTH_CLIENT_SECRET }}
+          ADMIN_GITHUB_USER_ID: ${{ vars.ADMIN_GITHUB_USER_ID }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
         run: |
@@ -86,7 +86,7 @@ jobs:
             echo "::error::Deploy the current main commit."
             exit 1
           }
-          for key in CLOUDFLARE_ZONE_ID CACHE_PURGE_TOKEN SESSION_SECRET GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET DESK_GITHUB_USER_ID CRON_SECRET; do
+          for key in CLOUDFLARE_ZONE_ID CACHE_PURGE_TOKEN SESSION_SECRET GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET ADMIN_GITHUB_USER_ID CRON_SECRET; do
             [[ -n "${!key}" ]] || { echo "::error::Missing $key"; exit 1; }
           done
           [[ -n "$JOB_SCORE_MODEL" ]] || unset JOB_SCORE_MODEL

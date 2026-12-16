@@ -5,8 +5,8 @@ import { NotFoundError, runApiEffect } from "../../server/effect";
 import { writeSessionEffect } from "../../server/session";
 import { env } from "virtual:solid-env/server";
 
-// Local development only: signs in as the desk owner without GitHub, so the
-// desk can be opened (by hand or by an agent) on the dev server. The session
+// Local development only: signs in as the admin owner without GitHub, so the
+// admin can be opened (by hand or by an agent) on the dev server. The session
 // is the same sealed cookie GitHub sign-in sets, so every guard runs as usual.
 // A production build answers 404: import.meta.env.DEV is false there.
 
@@ -22,11 +22,11 @@ export const GET: APIHandler = ({ request }) =>
       }
 
       const session = yield* writeSessionEffect(request, {
-        githubId: env.DESK_GITHUB_USER_ID,
+        githubId: env.ADMIN_GITHUB_USER_ID,
         login: "local-dev",
-        avatarUrl: `https://avatars.githubusercontent.com/u/${env.DESK_GITHUB_USER_ID}`,
+        avatarUrl: `https://avatars.githubusercontent.com/u/${env.ADMIN_GITHUB_USER_ID}`,
       });
-      const headers = new Headers({ Location: new URL(paths.desk(), url).href });
+      const headers = new Headers({ Location: new URL(paths.admin(), url).href });
 
       for (const cookie of session) {
         headers.append("Set-Cookie", cookie);
