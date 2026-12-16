@@ -47,11 +47,11 @@ export default function Datenschutz() {
 
         <section class={styles.section} aria-labelledby="datenschutz-hosting">
           <h2 id="datenschutz-hosting" class={styles.section__heading}>
-            2. Hosting und Server-Logfiles (Vercel)
+            2. Hosting und Server-Logfiles (Cloudflare)
           </h2>
           <p class={styles.section__body}>
-            Diese Website wird bei Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA)
-            über dessen globales Edge-Netzwerk gehostet. Beim Aufruf der Seiten verarbeitet der
+            Diese Website wird bei Cloudflare Inc. (101 Townsend Street, San Francisco, CA 94107,
+            USA) über dessen globales Edge-Netzwerk gehostet. Beim Aufruf der Seiten verarbeitet der
             Hosting-Anbieter automatisch technisch erforderliche Zugriffsdaten in Server-Logfiles,
             insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, angefragte URL, HTTP-Statuscode,
             übertragene Datenmenge, Referrer-URL sowie Browser- und Betriebssysteminformationen.
@@ -59,21 +59,27 @@ export default function Datenschutz() {
           <p class={styles.section__body}>
             Die Verarbeitung erfolgt zur sicheren und stabilen Bereitstellung der Website sowie zur
             Abwehr von Missbrauch auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
-            Interesse). Soweit dabei Daten in die USA übermittelt werden, stützt sich Vercel auf das
-            EU-US Data Privacy Framework sowie auf EU-Standardvertragsklauseln (SCC).
+            Interesse). Cloudflare kann Daten auch in den USA verarbeiten. Informationen zu den
+            Garantien für internationale Datenübermittlungen, einschließlich der
+            EU-Standardvertragsklauseln, enthält der{" "}
+            <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">
+              Auftragsverarbeitungsvertrag von Cloudflare
+            </a>
+            .
           </p>
         </section>
 
         <section class={styles.section} aria-labelledby="datenschutz-datenbank">
           <h2 id="datenschutz-datenbank" class={styles.section__heading}>
-            3. Öffentliche Lebenslauf-Daten und Edge-Caching (Neon Postgres)
+            3. Öffentliche Lebenslauf-Daten und Edge-Caching (Cloudflare D1)
           </h2>
           <p class={styles.section__body}>
             Die öffentlichen Inhalte dieser Website (berufliche Stationen, Ausbildung, Kenntnisse
-            und Projekte) werden in einer PostgreSQL-Datenbank bei Neon Inc. gespeichert und bei
-            Bedarf zur Auslieferung gelesen sowie über Incremental Static Regeneration (ISR) am Edge
-            zwischengespeichert. Beim Besuch der öffentlichen Seiten werden keinerlei
-            personenbezogene Daten von Besucherinnen und Besuchern in dieser Datenbank gespeichert.
+            und Projekte) werden in Cloudflare D1 gespeichert und bei Bedarf abgerufen. Cloudflare
+            Browser Run erstellt die PDF-Fassung des Lebenslaufs. Öffentliche Seiten, Daten und das
+            öffentliche PDF werden im Cloudflare-Netzwerk zwischengespeichert. Beim Besuch der
+            öffentlichen Seiten werden keinerlei personenbezogene Daten von Besucherinnen und
+            Besuchern in dieser Datenbank gespeichert.
           </p>
         </section>
 
