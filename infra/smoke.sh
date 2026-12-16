@@ -11,7 +11,7 @@ curl -fsS --max-time 30 -H "Authorization: Bearer $CACHE_PURGE_TOKEN" \
   jq -e '.success == true' >/dev/null
 
 for path in / /curriculum /sitemap.xml /api/cv-home /api/cv-website; do
-  [[ $(curl -sS --retry 3 --max-time 30 -o /dev/null -w '%{http_code}' "$origin$path") == 200 ]]
+  [[ $(curl -sS --retry 8 --retry-delay 3 --retry-all-errors --max-time 30 -o /dev/null -w '%{http_code}' "$origin$path") == 200 ]]
 done
 if [[ "$STAGE" == production ]]; then
   hosts=(www.christophstach.dev)
