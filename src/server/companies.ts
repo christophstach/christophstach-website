@@ -215,6 +215,28 @@ interface FoundFacts {
   sources: CompanySource[];
 }
 
+/** Inserts missing companies in a single D1 batch, ignoring concurrent duplicates. */
+function createCompaniesBatchEffect(
+  entries: ReadonlyArray<Company>,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  if (entries.length === 0) {
+    return Effect.void;
+  }
+
+  return dbQuery(async (db) => {
+    const queries = entries.map((company) =>
+      db
+        .insert(companies)
+        .values({ id: company.id, ...columns(company) })
+        .onConflictDoNothing(),
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not add missing companies.");
+}
+
 /** Stores what the sources found and when; leaves the save time alone. */
 function storeFactsEffect(
   id: string,
@@ -228,6 +250,30 @@ function storeFactsEffect(
         .where(eq(companies.id, id)),
     "Could not save company facts.",
   ).pipe(Effect.asVoid);
+}
+
+/** Stores found facts for multiple companies in a single D1 batch. */
+function storeFactsBatchEffect(
+  items: ReadonlyArray<{ id: string; facts: FoundFacts }>,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  if (items.length === 0) {
+    return Effect.void;
+  }
+
+  const checkedAt = new Date();
+
+  return dbQuery(async (db) => {
+    const queries = items.map(({ id, facts }) =>
+      db
+        .update(companies)
+        .set({ ...facts, checkedAt })
+        .where(eq(companies.id, id)),
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not save company facts.");
 }
 
 function deleteCompanyEffect(
@@ -280,6 +326,7 @@ async function deleteCompany(id: string): Promise<void> {
 }
 
 export {
+  createCompaniesBatchEffect,
   createCompany,
   createCompanyEffect,
   deleteCompany,
@@ -293,6 +340,7 @@ export {
   saveCompany,
   saveCompanyEffect,
   storeFacts,
+  storeFactsBatchEffect,
   storeFactsEffect,
 };
 export type { FoundFacts };

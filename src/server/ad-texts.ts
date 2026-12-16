@@ -29,11 +29,11 @@ import {
 /** Board names tried per company; each is tried at every provider. */
 const MAX_NAMES = 4;
 
+/** At most this many companies per run (2 * 4 names * 4 providers = 32 fetches <= 50 Workers free-tier subrequests). */
+const MAX_COMPANIES_PER_RUN = 2;
+
 /** Parallel ATS board probes per company. */
 const PROBE_CONCURRENCY = 4;
-
-/** Parallel database writes per company. */
-const WRITE_CONCURRENCY = 8;
 
 /** A company is only started with this much time left; a board read takes a few seconds. */
 const MIN_COMPANY_MS = 5000;
@@ -196,22 +196,25 @@ function waitingPostingsEffect(
   );
 }
 
-/** Stores a found text, which makes the posting's score stale, or notes that none was found. */
-function storeEffect(
-  posting: Waiting,
-  job: FoundPosting | undefined,
+/** Stores found texts (or notes none was found) in a single D1 batch. */
+function storeBatchEffect(
+  updates: ReadonlyArray<{ posting: Waiting; job: FoundPosting | undefined }>,
 ): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  const checked = { adTextCheckedAt: new Date() };
+  if (updates.length === 0) {
+    return Effect.void;
+  }
 
-  return dbQuery(
-    (db) =>
+  const now = new Date();
+
+  return dbQuery(async (db) => {
+    const queries = updates.map(({ posting, job }) =>
       db
         .update(jobPostings)
         .set(
           job === undefined
-            ? checked
+            ? { adTextCheckedAt: now }
             : {
-                ...checked,
+                adTextCheckedAt: now,
                 description: job.description,
                 adTextUrl: job.url,
                 // The board may say what the mail didn't.
@@ -219,12 +222,16 @@ function storeEffect(
                 // Read again with the text.
                 score: null,
                 scoredAt: null,
-                updatedAt: new Date(),
+                updatedAt: now,
               },
         )
         .where(eq(jobPostings.id, posting.id)),
-    "Could not save job posting ad text.",
-  ).pipe(Effect.asVoid);
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not save job posting ad texts.");
 }
 
 /**
@@ -256,9 +263,9 @@ function fillAdTextsEffect({
     const byCompany = Map.groupBy(waiting, (posting) => companyKey(posting.company));
     const known = companiesByKey(yield* listCompaniesEffect());
 
-    // One company at a time: the deadline is checked before each.
+    // One company at a time (capped for free-tier subrequests): the deadline is checked before each.
     yield* Effect.forEach(
-      [...byCompany],
+      [...byCompany].slice(0, MAX_COMPANIES_PER_RUN),
       ([key, postings]) =>
         Effect.gen(function* () {
           const now = yield* Clock.currentTimeMillis;
@@ -278,22 +285,21 @@ function fillAdTextsEffect({
                   deadline - 1000,
                 );
 
-          yield* Effect.forEach(
-            postings,
-            (posting) =>
-              Effect.gen(function* () {
-                const job = matchingJob(posting, jobs);
+          const updates = postings.map((posting) => ({
+            posting,
+            job: matchingJob(posting, jobs),
+          }));
 
-                yield* storeEffect(posting, job);
-                run.checked += 1;
-                run.left -= 1;
+          yield* storeBatchEffect(updates);
 
-                if (job !== undefined) {
-                  run.filled.push(posting.id);
-                }
-              }),
-            { concurrency: WRITE_CONCURRENCY, discard: true },
-          );
+          for (const { posting, job } of updates) {
+            run.checked += 1;
+            run.left -= 1;
+
+            if (job !== undefined) {
+              run.filled.push(posting.id);
+            }
+          }
         }),
       { concurrency: 1, discard: true },
     );

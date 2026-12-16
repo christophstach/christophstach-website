@@ -1,5 +1,5 @@
 import "server-only";
-import { lookup } from "node:dns/promises";
+import { resolve4, resolve6 } from "node:dns/promises";
 import { isIP } from "node:net";
 import { Effect, Option, Schema } from "effect";
 import { NO_SALARY } from "./salary";
@@ -575,6 +575,18 @@ function cancelBodyQuietlyEffect(response: Response): Effect.Effect<void> {
   }).pipe(Effect.ignore);
 }
 
+// Workers supports DNS resolution, but not the OS resolver lookup().
+async function resolveRecords(host: string, query: (name: string) => Promise<string[]>) {
+  try {
+    return await query(host);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENODATA") {
+      return [];
+    }
+    throw error;
+  }
+}
+
 /** Resolves a domain name and verifies none of its DNS records point at a disallowed IP. */
 function verifyPublicDnsEffect(
   url: URL,
@@ -587,7 +599,11 @@ function verifyPublicDnsEffect(
     }
 
     const records = yield* Effect.tryPromise({
-      try: () => lookup(host, { all: true, verbatim: true }),
+      try: async () => {
+        return (
+          await Promise.all([resolveRecords(host, resolve4), resolveRecords(host, resolve6)])
+        ).flat();
+      },
       catch: (cause) =>
         new ExternalFetchError({
           message: `${url.host} did not answer.`,
@@ -604,7 +620,7 @@ function verifyPublicDnsEffect(
     }
 
     for (const record of records) {
-      if (isDisallowedHost(record.address)) {
+      if (isDisallowedHost(record)) {
         return yield* new BadRequestError({
           message: `Addresses pointing to "${url.hostname}" cannot be read.`,
         });
@@ -659,14 +675,21 @@ function readBodyCappedEffect(
             return;
           }
 
-          totalBytes += next.value.byteLength;
+          const chunk: unknown = next.value;
+
+          if (!(chunk instanceof Uint8Array)) {
+            await reader.cancel();
+            throw new Error("Unexpected response chunk.");
+          }
+
+          totalBytes += chunk.byteLength;
 
           if (totalBytes > MAX_BYTES) {
             await reader.cancel();
             throw new PageTooLargeError();
           }
 
-          chunks.push(next.value);
+          chunks.push(chunk);
           await readNext();
         };
 

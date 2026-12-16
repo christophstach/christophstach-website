@@ -21,6 +21,7 @@ if [[ "$STAGE" == production ]]; then
   done
 else
   curl -fsS --max-time 30 -D - -o /dev/null "$origin/" | grep -i 'x-robots-tag:.*noindex'
+  curl -fsS --max-time 30 "$origin/robots.txt" | grep -q '^Disallow: /$'
 fi
 curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" \
   "$origin/api/desk/page-checks" | jq -e 'type == "object"' >/dev/null
