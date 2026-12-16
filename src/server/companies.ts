@@ -225,10 +225,7 @@ function createCompaniesBatchEffect(
 
   return dbQuery(async (db) => {
     const queries = entries.map((company) =>
-      db
-        .insert(companies)
-        .values({ id: company.id, ...columns(company) })
-        .onConflictDoNothing(),
+      db.insert(companies).values(columns(company)).onConflictDoNothing(),
     );
     const [first, ...rest] = queries;
     if (first !== undefined) {
