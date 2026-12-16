@@ -10,8 +10,7 @@ import {
   type DatabaseError,
   NotFoundError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 
@@ -99,34 +98,33 @@ function saveProjectEffect(
   { create }: { create: boolean },
 ): Effect.Effect<void, ConflictError | NotFoundError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<SaveProjectOutcome>(async (tx) => {
+    const outcome = yield* dbQuery<SaveProjectOutcome>(async (tx) => {
       const written = create
         ? await tx
             .insert(projects)
             .values({ id: project.id, ...projectColumns(project) })
             .onConflictDoNothing()
             .returning({ id: projects.id })
-        : await tx
-            .update(projects)
-            .set(projectColumns(project))
-            .where(eq(projects.id, project.id))
-            .returning({ id: projects.id });
-
-      if (written.length === 0) {
-        return { ok: false, reason: create ? "conflict" : "not_found" };
-      }
-
-      // CVs print their projects, so their page checks are out of date.
-      if (!create) {
-        await tx.update(cvs).set({ pageFillsBuild: "" });
-      }
-
+        : (
+            await tx.batch([
+              tx
+                .update(projects)
+                .set(projectColumns(project))
+                .where(eq(projects.id, project.id))
+                .returning({ id: projects.id }),
+              tx
+                .update(cvs)
+                .set({ pageFillsBuild: "" })
+                .where(sql`exists (select 1 from projects where id=${project.id})`),
+            ])
+          )[0];
+      if (!written.length) return { ok: false, reason: create ? "conflict" : "not_found" };
       return { ok: true };
     }, `Failed to save project "${project.id}".`).pipe(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `Project "${project.id}" exists.`, cause: error })
             : error,
       ),
@@ -154,21 +152,18 @@ function deleteProjectEffect(
   id: string,
 ): Effect.Effect<void, NotFoundError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<DeleteProjectOutcome>(async (tx) => {
-      const deleted = await tx
-        .delete(projects)
-        .where(eq(projects.id, id))
-        .returning({ id: projects.id });
-
-      if (deleted.length === 0) {
-        return { ok: false, reason: "not_found" };
-      }
-
-      await tx.update(cvs).set({
-        projects: sql`array_remove(${cvs.projects}, ${id})`,
-        pageFillsBuild: "",
-      });
-
+    const outcome = yield* dbQuery<DeleteProjectOutcome>(async (tx) => {
+      const [, deleted] = await tx.batch([
+        tx
+          .update(cvs)
+          .set({
+            projects: sql`(select json_group_array(value) from json_each(${cvs.projects}) where value <> ${id})`,
+            pageFillsBuild: "",
+          })
+          .where(sql`exists (select 1 from projects where id=${id})`),
+        tx.delete(projects).where(eq(projects.id, id)).returning({ id: projects.id }),
+      ]);
+      if (!deleted.length) return { ok: false, reason: "not_found" };
       return { ok: true };
     }, `Failed to delete project "${id}".`);
 

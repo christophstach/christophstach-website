@@ -1,6 +1,6 @@
 import "server-only";
 import { Clock, Duration, Effect, Option } from "effect";
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { jobPostings } from "../../server/db/schema";
 import { ATS_PROVIDERS } from "../data/postings";
 import type { AtsProvider } from "../data/postings";
@@ -186,7 +186,9 @@ function waitingPostingsEffect(
             eq(jobPostings.description, ""),
             isNull(jobPostings.adTextCheckedAt),
             ne(jobPostings.status, "dismissed"),
-            ids === undefined ? undefined : inArray(jobPostings.id, ids),
+            ids === undefined
+              ? undefined
+              : sql`${jobPostings.id} in (select value from json_each(${JSON.stringify(ids)}))`,
           ),
         )
         .orderBy(desc(jobPostings.createdAt), desc(jobPostings.id)),

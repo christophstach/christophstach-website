@@ -1,6 +1,6 @@
 import "server-only";
 import { Effect } from "effect";
-import { asc, desc, eq, max, notInArray, or, sql } from "drizzle-orm";
+import { asc, desc, eq, max, or, sql } from "drizzle-orm";
 import {
   coverLetters,
   cvEntries,
@@ -18,7 +18,7 @@ import type {
   SkillGroupRecord,
   TimelineEntry,
 } from "../data/cv";
-import type { DatabaseTransaction } from "./db";
+import type { DatabaseClient } from "./db";
 import {
   type ConfigError,
   ConflictError,
@@ -26,8 +26,7 @@ import {
   DatabaseError,
   NotFoundError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
 } from "./effect";
 import { listProjectsEffect } from "./projects";
 
@@ -97,16 +96,16 @@ function entryNotFound(id: string): NotFoundError {
 }
 
 /** Content changed, so every CV's page check is out of date. */
-async function forgetPageChecks(tx: DatabaseTransaction) {
-  await tx.update(cvs).set({ pageFillsBuild: "" });
+function forgetPageChecks(tx: DatabaseClient) {
+  return tx.update(cvs).set({ pageFillsBuild: "" });
 }
 
 /** Takes bullets an entry no longer has out of every CV that picks them. */
-async function dropBullets(tx: DatabaseTransaction, entryId: string, keep: string[]) {
-  await tx
+function dropBullets(tx: DatabaseClient, entryId: string, keep: string[]) {
+  return tx
     .update(cvEntryPicks)
     .set({
-      bullets: sql`array(select bullet from unnest(${cvEntryPicks.bullets}) as bullet where bullet = any(${sql.param(keep)}::text[]))`,
+      bullets: sql`(select json_group_array(value) from json_each(${cvEntryPicks.bullets}) where value in (select value from json_each(${JSON.stringify(keep)})))`,
     })
     .where(eq(cvEntryPicks.entryId, entryId));
 }
@@ -374,36 +373,33 @@ function saveEntryEffect(
   { create }: { create: boolean },
 ): Effect.Effect<void, ConflictError | NotFoundError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<SaveEntryOutcome>(async (tx) => {
-      const written = create
-        ? await tx
+    const outcome = yield* dbQuery<SaveEntryOutcome>(async (tx) => {
+      const write = create
+        ? tx
             .insert(cvEntries)
             .values({ id: entry.id, section: entry.section, ...entryColumns(entry) })
-            .onConflictDoNothing()
             .returning({ id: cvEntries.id })
-        : await tx
+        : tx
             .update(cvEntries)
             .set(entryColumns(entry))
             .where(eq(cvEntries.id, entry.id))
             .returning({ id: cvEntries.id });
-
-      if (written.length === 0) {
-        return { ok: false, reason: create ? "conflict" : "not_found" };
-      }
-
-      await dropBullets(
-        tx,
-        entry.id,
-        entry.bullets.map((bullet) => bullet.id),
-      );
-      await forgetPageChecks(tx);
-
+      const [written] = await tx.batch([
+        write,
+        dropBullets(
+          tx,
+          entry.id,
+          entry.bullets.map((bullet) => bullet.id),
+        ),
+        forgetPageChecks(tx).where(sql`exists (select 1 from cv_entries where id=${entry.id})`),
+      ]);
+      if (!written.length) return { ok: false, reason: "not_found" };
       return { ok: true };
     }, `Failed to save CV entry "${entry.id}".`).pipe(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `CV entry "${entry.id}" exists.`, cause: error })
             : error,
       ),
@@ -426,19 +422,13 @@ function deleteEntryEffect(
   id: string,
 ): Effect.Effect<void, NotFoundError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<DeleteEntryOutcome>(async (tx) => {
-      const deleted = await tx
-        .delete(cvEntries)
-        .where(eq(cvEntries.id, id))
-        .returning({ id: cvEntries.id });
-
-      if (deleted.length === 0) {
-        return { ok: false, reason: "not_found" };
-      }
-
-      await tx.delete(cvEntryPicks).where(eq(cvEntryPicks.entryId, id));
-      await forgetPageChecks(tx);
-
+    const outcome = yield* dbQuery<DeleteEntryOutcome>(async (tx) => {
+      // The composite foreign key cascades to cv_entry_picks.
+      const [, deleted] = await tx.batch([
+        forgetPageChecks(tx).where(sql`exists (select 1 from cv_entries where id=${id})`),
+        tx.delete(cvEntries).where(eq(cvEntries.id, id)).returning({ id: cvEntries.id }),
+      ]);
+      if (!deleted.length) return { ok: false, reason: "not_found" };
       return { ok: true };
     }, `Failed to delete CV entry "${id}".`);
 
@@ -459,33 +449,24 @@ function saveSkillGroupsEffect(
 ): Effect.Effect<void, DatabaseError | ConfigError, Database> {
   const ids = groups.map((group) => group.label);
 
-  return dbTransaction(async (tx) => {
-    await (ids.length > 0
-      ? tx.delete(skillGroups).where(notInArray(skillGroups.id, ids))
-      : tx.delete(skillGroups));
-
-    // One after the other: a transaction runs on a single connection.
-    await groups.reduce(async (previous, group, position) => {
-      await previous;
-
-      const columns = {
-        name: group.name,
-        note: group.note,
-        title: group.title,
-        items: group.items,
-        position,
-      };
-
-      await tx
-        .insert(skillGroups)
-        .values({ id: group.label, ...columns })
-        .onConflictDoUpdate({ target: skillGroups.id, set: columns });
-    }, Promise.resolve());
-
-    await tx.update(cvs).set({
-      skills: sql`array(select skill from unnest(${cvs.skills}) as skill where skill = any(${sql.param(ids)}::text[]))`,
-    });
-    await forgetPageChecks(tx);
+  return dbQuery(async (tx) => {
+    await tx.batch([
+      tx.delete(skillGroups),
+      ...groups.map((group, position) =>
+        tx.insert(skillGroups).values({
+          id: group.label,
+          name: group.name,
+          note: group.note,
+          title: group.title,
+          items: group.items,
+          position,
+        }),
+      ),
+      tx.update(cvs).set({
+        skills: sql`(select json_group_array(value) from json_each(${cvs.skills}) where value in (select value from json_each(${JSON.stringify(ids)})))`,
+        pageFillsBuild: "",
+      }),
+    ]);
   }, "Failed to save skill groups.");
 }
 
@@ -493,15 +474,17 @@ function saveSkillGroupsEffect(
 function saveProfileEffect(
   profile: Profile,
 ): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  return dbTransaction(async (tx) => {
+  return dbQuery(async (tx) => {
     const columns = { ...profile, updatedAt: new Date() };
 
-    await tx
-      .insert(cvProfile)
-      .values({ id: 1, ...columns })
-      .onConflictDoUpdate({ target: cvProfile.id, set: columns });
-    await forgetPageChecks(tx);
-    await tx.update(coverLetters).set({ pageFillsBuild: "" });
+    await tx.batch([
+      tx
+        .insert(cvProfile)
+        .values({ id: 1, ...columns })
+        .onConflictDoUpdate({ target: cvProfile.id, set: columns }),
+      forgetPageChecks(tx),
+      tx.update(coverLetters).set({ pageFillsBuild: "" }),
+    ]);
   }, "Failed to save CV profile.");
 }
 

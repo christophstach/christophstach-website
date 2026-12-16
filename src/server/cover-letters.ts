@@ -12,8 +12,7 @@ import {
   type DatabaseError,
   NotFoundError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 import { findApplicationEffect } from "./applications";
@@ -128,7 +127,7 @@ function saveCoverLetterEffect(
       return yield* new BadRequestError({ message: `No application "${letter.applicationId}".` });
     }
 
-    const outcome = yield* dbTransaction<SaveCoverLetterOutcome>(async (tx) => {
+    const outcome = yield* dbQuery<SaveCoverLetterOutcome>(async (tx) => {
       // An application has at most one letter.
       const [other] = await tx
         .select({ id: coverLetters.id })
@@ -161,7 +160,7 @@ function saveCoverLetterEffect(
     }, `Failed to save cover letter "${letter.id}".`).pipe(
       Effect.catchTag("DatabaseError", (error) =>
         Effect.gen(function* () {
-          if (isPgErrorCode(error, "23505")) {
+          if (isUniqueViolation(error)) {
             return yield* new ConflictError({
               message: `Application "${letter.applicationId}" has a cover letter already.`,
               cause: error,
