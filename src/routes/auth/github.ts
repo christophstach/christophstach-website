@@ -138,7 +138,7 @@ function githubUserEffect(
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${token.access_token}`,
-          "User-Agent": "christophstach.de desk",
+          "User-Agent": "christophstach.dev desk",
         },
       },
       "user profile",
