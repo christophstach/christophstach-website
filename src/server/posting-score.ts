@@ -1,6 +1,6 @@
 import "server-only";
 import type { Ai } from "@cloudflare/workers-types";
-import { Clock, Duration, Effect, Schema } from "effect";
+import { Clock, Duration, Effect } from "effect";
 import { and, desc, eq, isNotNull, isNull, lt, ne, notInArray, or } from "drizzle-orm";
 import { getRequestEvent } from "@solidjs/web";
 import { env } from "virtual:solid-env/server";
@@ -11,6 +11,7 @@ import type { JobPosting } from "../data/postings";
 import { SALARY_SYMBOLS, WORKPLACE_LABELS } from "../data/postings";
 import { companiesByKey, companyFacts } from "../lib/company";
 import { companyKey } from "../lib/posting";
+import { ANSWER_JSON_SCHEMA, type Answer, parseWorkersAiAnswer } from "../lib/posting-score-answer";
 import { fillAdTextsQuietlyEffect } from "./ad-texts";
 import { getBindings } from "./bindings";
 import { listCompaniesEffect } from "./companies";
@@ -22,8 +23,6 @@ import {
   type Database,
   type DatabaseError,
   dbQuery,
-  decodeJsonEffect,
-  decodeUnknownEffect,
   runServerEffect,
 } from "./effect";
 import { loadJobSearchEffect } from "./job-search";
@@ -46,42 +45,6 @@ const CALL_TIMEOUT_MS = 45_000;
 
 /** Leave enough time before the deadline to complete one Workers AI call. */
 const MIN_CALL_MS = 20_000;
-
-/** What the model answers; lenient on purpose, cleaned up in toScore. */
-const answerSchema = Schema.Struct({
-  score: Schema.Finite,
-  reasons: Schema.Array(Schema.String),
-  concerns: Schema.Array(Schema.String),
-  cvId: Schema.String,
-});
-
-type Answer = Schema.Schema.Type<typeof answerSchema>;
-
-const ANSWER_JSON_SCHEMA = {
-  type: "object",
-  properties: {
-    score: { type: "number" },
-    reasons: { type: "array", items: { type: "string" } },
-    concerns: { type: "array", items: { type: "string" } },
-    cvId: { type: "string" },
-  },
-  required: ["score", "reasons", "concerns", "cvId"],
-  additionalProperties: false,
-} as const;
-
-const responseFieldSchema = Schema.Struct({
-  response: Schema.Unknown,
-});
-
-const openAiChoicesSchema = Schema.Struct({
-  choices: Schema.Array(
-    Schema.Struct({
-      message: Schema.Struct({
-        content: Schema.Unknown,
-      }),
-    }),
-  ),
-});
 
 interface ScoreRun {
   model: string;
@@ -114,29 +77,9 @@ function failure(error: unknown): string {
   return error.message.replaceAll(/\u001b\[\d+m/gu, "");
 }
 
-function extractRawAnswer(raw: unknown): unknown {
-  const fromResponse = Schema.decodeUnknownOption(responseFieldSchema)(raw);
-  if (fromResponse._tag === "Some") {
-    return fromResponse.value.response;
-  }
-
-  const fromChoices = Schema.decodeUnknownOption(openAiChoicesSchema)(raw);
-  if (fromChoices._tag === "Some") {
-    return fromChoices.value.choices[0]?.message.content;
-  }
-
-  return raw;
-}
-
 /** Decodes Workers AI output (parsed JSON object, JSON string, or choices message). */
 function parseWorkersAiAnswerEffect(raw: unknown): Effect.Effect<Answer, AiScoringError> {
-  const candidate = extractRawAnswer(raw);
-  const decoded =
-    typeof candidate === "string"
-      ? decodeJsonEffect(answerSchema, candidate.trim())
-      : decodeUnknownEffect(answerSchema, candidate);
-
-  return decoded.pipe(
+  return parseWorkersAiAnswer(raw).pipe(
     Effect.mapError(
       (cause) =>
         new AiScoringError({
