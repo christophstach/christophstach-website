@@ -47,7 +47,8 @@ registerHooks({
       return {
         format: "module",
         shortCircuit: true,
-        source: "export const getRequestEvent = () => undefined;",
+        source:
+          "export const getRequestEvent = () => undefined; export const markSafeError = (e) => e;",
       };
     }
 
