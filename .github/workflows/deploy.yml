@@ -76,8 +76,8 @@ jobs:
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          GITHUB_CLIENT_ID: ${{ vars.OAUTH_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
+          GITHUB_CLIENT_ID: ${{ vars.DESK_GITHUB_OAUTH_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.DESK_GITHUB_OAUTH_CLIENT_SECRET }}
           DESK_GITHUB_USER_ID: ${{ vars.DESK_GITHUB_USER_ID }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
