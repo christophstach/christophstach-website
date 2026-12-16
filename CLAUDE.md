@@ -56,7 +56,7 @@ bodies, server function arguments, query strings, fetched JSON, env) is decoded 
 `src/server/input.ts` and `src/server/effect/schema.ts`).
 
 Server operations compose typed **Effect v4** effects backed by `src/server/effect/` (`Database`
-service with `dbQuery`/`dbTransaction` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
+service with `dbQuery` and Drizzle D1 `db.batch` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
 `errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect`/
 `decodeJsonEffect` in `schema.ts`).
 

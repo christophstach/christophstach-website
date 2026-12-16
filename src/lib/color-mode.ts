@@ -1,5 +1,5 @@
 // The color mode is remembered in a browser cookie. SSR stays cookie-free so
-// public pages can be cached at the edge (ISR): the inline head script in
+// public pages can be cached at the edge: the inline head script in
 // src/color-mode-script.ts resolves the cookie (or device preference) before
 // first paint, and ThemeToggle syncs its control state after hydration.
 

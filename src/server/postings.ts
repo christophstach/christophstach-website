@@ -337,21 +337,24 @@ function postingsWithRawEffect(
   );
 }
 
-/** Writes what a collector read again, keeping the desk's own edits to status. */
-function updateFoundEffect(
-  id: string,
-  found: FoundPosting,
+/** Writes what a collector read again for multiple postings in a single D1 batch. */
+function updateFoundBatchEffect(
+  items: ReadonlyArray<{ id: string; found: FoundPosting }>,
 ): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  return dbQuery(
-    (db) =>
+  if (items.length === 0) {
+    return Effect.void;
+  }
+
+  const now = new Date();
+
+  return dbQuery(async (db) => {
+    const queries = items.map(({ id, found }) =>
       db
         .update(jobPostings)
         .set({
           company: found.company,
           title: found.title,
           location: found.location,
-          // What the input doesn't state stays: a mail kept without its HTML body
-          // has no workplace or salary, which needn't mean the ad has none.
           ...(found.workplace === "" ? {} : { workplace: found.workplace }),
           ...(found.postedOn === ""
             ? {}
@@ -363,11 +366,23 @@ function updateFoundEffect(
                 salaryMax: found.salaryMax,
                 salaryCurrency: found.salaryCurrency,
               }),
-          updatedAt: new Date(),
+          updatedAt: now,
         })
         .where(eq(jobPostings.id, id)),
-    "Could not update job posting from collector.",
-  ).pipe(Effect.asVoid);
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not update job postings from collector.");
+}
+
+/** Writes what a collector read again, keeping the desk's own edits to status. */
+function updateFoundEffect(
+  id: string,
+  found: FoundPosting,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  return updateFoundBatchEffect([{ id, found }]);
 }
 
 /** All postings, newest first, each with the application made from it. */
@@ -449,5 +464,6 @@ export {
   setPostingsStatus,
   setPostingsStatusEffect,
   updateFound,
+  updateFoundBatchEffect,
   updateFoundEffect,
 };

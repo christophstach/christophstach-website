@@ -33,7 +33,7 @@ import {
   addPostingsEffect,
   dismissClosedEffect,
   postingsWithRawEffect,
-  updateFoundEffect,
+  updateFoundBatchEffect,
 } from "./postings";
 
 // The collectors: their rows, their secrets, and their runs. One the desk is
@@ -43,9 +43,6 @@ import {
 
 /** How long a job board rests between two scheduled runs. */
 const BOARD_INTERVAL_MS = 6 * 60 * 60 * 1000;
-
-/** Parallel database writes when rereading a collector's stored postings. */
-const REREAD_CONCURRENCY = 8;
 
 type CollectorRow = typeof collectors.$inferSelect;
 
@@ -278,8 +275,9 @@ function deleteCollectorEffect(
 /** Whether the request carries the collector's secret as `Authorization: Bearer <secret>`. */
 function hasSecret(request: Request, secretHash: string): boolean {
   const given = /^Bearer (.+)$/u.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
-  const expected = Buffer.from(secretHash, "hex");
-  const actual = Buffer.from(hashSecret(given), "hex");
+  const encoder = new TextEncoder();
+  const expected = encoder.encode(secretHash);
+  const actual = encoder.encode(hashSecret(given));
 
   return given !== "" && actual.length === expected.length && timingSafeEqual(actual, expected);
 }
@@ -546,11 +544,7 @@ function rereadCollectorEffect(
       return found === undefined ? [] : [{ id: posting.id, found }];
     });
 
-    yield* Effect.forEach(
-      reread,
-      ({ id: postingId, found }) => updateFoundEffect(postingId, found),
-      { concurrency: REREAD_CONCURRENCY, discard: true },
-    );
+    yield* updateFoundBatchEffect(reread);
 
     return reread.length;
   });

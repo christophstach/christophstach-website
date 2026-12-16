@@ -42,7 +42,7 @@ pnpm db:migrate     # apply migrations to local D1
 ## Cloudflare deployment
 
 Use Node 24 and the pinned pnpm version. Local Vite uses the DB binding in
-`wrangler.jsonc`. Migrations create the schema only. Populate sample content before
+`wrangler.json`. Migrations create the schema only. Populate sample content before
 checking public CV pages or running the accessibility audit.
 
 The Effect stack in `infra` manages a Worker, static assets, Browser Run and D1 per
@@ -53,11 +53,11 @@ Deploy workflow on the current main commit for production at `christophstach.dev
 
 Configure the staging and production GitHub environments independently.
 
-| Kind      | Names                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------- |
-| Variables | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID` (the .dev zone), `DESK_GITHUB_USER_ID`, `OAUTH_CLIENT_ID` |
-| Secrets   | `CLOUDFLARE_API_TOKEN`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `OAUTH_CLIENT_SECRET`     |
-| Optional  | `OPENROUTER_API_KEY` secret and `JOB_SCORE_MODEL` variable                                              |
+| Kind      | Names                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variables | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID` (the .dev zone), `DESK_GITHUB_USER_ID`, `OAUTH_CLIENT_ID`, plus production cutover flags `PRODUCTION_DATA_READY`, `PRODUCTION_LIVE`, `ENABLE_LEGACY_REDIRECTS` |
+| Secrets   | `CLOUDFLARE_API_TOKEN`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `OAUTH_CLIENT_SECRET`                                                                                                          |
+| Optional  | `OPENROUTER_API_KEY` secret and `JOB_SCORE_MODEL` variable                                                                                                                                                   |
 
 Create distinct GitHub OAuth apps with callback URLs ending in `/auth/github` on each
 HTTPS origin. Generate independent random session and cron secrets. Grant deployment
@@ -80,7 +80,8 @@ Scope the runtime purge token to cache purge on the .dev zone only.
 4. Freeze writes including scheduled jobs, back up Neon again and import into empty
    production D1. Compare counts, checksums and foreign keys before setting the production
    variable `PRODUCTION_DATA_READY=true`. Deploy production and verify TLS, routes,
-   downloads and authentication before enabling writes.
+   downloads and authentication before setting `PRODUCTION_LIVE=true` (switches the
+   scheduled page-checks workflow to `christophstach.dev`) and re-enabling writes.
 5. Confirm .de certificates and remove conflicting web records at cutover. Set
    `ENABLE_LEGACY_REDIRECTS=true` in production and redeploy. Verify single-hop 301s
    from both .de hosts and www.christophstach.dev with paths and queries intact.

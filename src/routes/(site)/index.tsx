@@ -15,8 +15,8 @@ interface HomeServerProps {
   contact: Slot<HomeContactCtaProps>;
 }
 
-// Server component: reads the lean CV summary directly from Postgres (cached at
-// the edge via ISR) without an internal HTTP loopback; only the interactive
+// Server component: reads the lean CV summary directly from D1 (cached at
+// the edge) without an internal HTTP loopback; only the interactive
 // contact CTA hydrates in the browser through the `contact` slot.
 const getHomeView = query(async () => {
   "use server";

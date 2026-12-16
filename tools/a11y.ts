@@ -290,7 +290,7 @@ const program = Effect.scoped(
     );
 
     const outcomes = yield* Effect.forEach(runs, (run) => check(browser, axeSource, baseUrl, run), {
-      concurrency: "unbounded",
+      concurrency: 4,
     });
 
     let failedRuns = 0;

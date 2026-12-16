@@ -5,8 +5,8 @@ import { renderPdfEffect } from "../server/cv-pdf";
 import { runApiEffect } from "../server/effect";
 
 // The public CV PDF: the primary CV, printed from /cv-print on request so
-// it always matches the CV data. On Vercel the response is cached (ISR), so
-// Chrome runs once per deployment or desk change, not once per download.
+// it always matches the CV data. The edge cache means
+// Chrome runs on cache misses.
 export const GET: APIHandler = (event) =>
   runApiEffect(
     renderPdfEffect(event.request, paths["cv-print"]()).pipe(

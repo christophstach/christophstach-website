@@ -27,7 +27,7 @@ function applyColorMode(mode: ColorMode) {
 }
 
 // Cycles system → light → dark. Starts at "system" on SSR and initial
-// hydration so public pages stay cookie-independent for Edge-ISR, then syncs
+// hydration so public pages stay cookie-independent for edge, then syncs
 // with the saved browser cookie on mount (the inline head script already
 // applied the class before first paint).
 export function ThemeToggle() {
