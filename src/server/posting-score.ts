@@ -1,8 +1,7 @@
 import "server-only";
-import { Cache, Clock, Duration, Effect, Exit, Schema } from "effect";
-import { Output, generateText } from "ai";
+import type { Ai } from "@cloudflare/workers-types";
+import { Clock, Duration, Effect, Schema } from "effect";
 import { and, desc, eq, isNotNull, isNull, lt, ne, notInArray, or } from "drizzle-orm";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { getRequestEvent } from "@solidjs/web";
 import { env } from "virtual:solid-env/server";
 import { applications, jobPostings } from "../../server/db/schema";
@@ -13,6 +12,7 @@ import { SALARY_SYMBOLS, WORKPLACE_LABELS } from "../data/postings";
 import { companiesByKey, companyFacts } from "../lib/company";
 import { companyKey } from "../lib/posting";
 import { fillAdTextsQuietlyEffect } from "./ad-texts";
+import { getBindings } from "./bindings";
 import { listCompaniesEffect } from "./companies";
 import { loadCvContentEffect } from "./cv-content";
 import { listCvsEffect } from "./cvs";
@@ -21,55 +21,31 @@ import {
   type ConfigError,
   type Database,
   type DatabaseError,
-  ExternalFetchError,
   dbQuery,
+  decodeJsonEffect,
+  decodeUnknownEffect,
   runServerEffect,
 } from "./effect";
 import { loadJobSearchEffect } from "./job-search";
 import { requirePostingEffect } from "./postings";
 
-// Scores how well each posting fits, with a language model on OpenRouter
-// (through the Vercel AI SDK): the CV content and the desk's search notes
-// against the ad. Only a free model runs: before a run, OpenRouter's public
-// price list must show every endpoint of the model at 0. The key is from an
-// account without credit, so nothing could be charged even then. Free models
-// allow 50 requests a day; the scheduled job takes the rest the next day.
+// Scores how well each posting fits using Cloudflare Workers AI (env.AI):
+// the CV content and the desk's search notes against the ad. Runs inside the
+// Cloudflare Workers AI free tier (10,000 Neurons/day, hard-capped on the Free
+// plan with no overage charges); the scheduled job picks up remaining postings
+// the next day.
 
-/** A free model on OpenRouter that answers in a JSON schema (NVIDIA's Nemotron 3.5 Super). */
-const DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+/** Default Cloudflare Workers AI model with JSON schema structured output support. */
+const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-const OPENROUTER = "https://openrouter.ai/api/v1";
-
-/** An ad's text beyond this adds little and slows the model. */
+/** An ad's text beyond this adds little and increases neuron usage. */
 const DESCRIPTION_CHARS = 12_000;
 
-/** One call never runs longer; a reasoning model can take a while. */
+/** One call never runs longer. */
 const CALL_TIMEOUT_MS = 45_000;
 
-/**
- * A call takes 10–20 s; with less time left before the deadline none starts,
- * since a call cut off still counts against the free model's daily requests.
- */
-const MIN_CALL_MS = 25_000;
-
-/** A model's prices are read again after this long. */
-const PRICE_CHECK_TTL = "1 hour" as const;
-
-const PRICE_CHECK_TIMEOUT = "10 seconds" as const;
-
-const PRICE_CHECK_CAPACITY = 32;
-
-const endpointsSchema = Schema.Struct({
-  data: Schema.Struct({
-    endpoints: Schema.Array(
-      Schema.Struct({
-        pricing: Schema.Record(Schema.String, Schema.Unknown),
-      }),
-    ),
-  }),
-});
-
-const decodeEndpoints = Schema.decodeUnknownEffect(endpointsSchema);
+/** Leave enough time before the deadline to complete one Workers AI call. */
+const MIN_CALL_MS = 20_000;
 
 /** What the model answers; lenient on purpose, cleaned up in toScore. */
 const answerSchema = Schema.Struct({
@@ -81,7 +57,31 @@ const answerSchema = Schema.Struct({
 
 type Answer = Schema.Schema.Type<typeof answerSchema>;
 
-const aiAnswerSchema = Schema.toStandardJSONSchemaV1(Schema.toStandardSchemaV1(answerSchema));
+const ANSWER_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    score: { type: "number" },
+    reasons: { type: "array", items: { type: "string" } },
+    concerns: { type: "array", items: { type: "string" } },
+    cvId: { type: "string" },
+  },
+  required: ["score", "reasons", "concerns", "cvId"],
+  additionalProperties: false,
+} as const;
+
+const responseFieldSchema = Schema.Struct({
+  response: Schema.Unknown,
+});
+
+const openAiChoicesSchema = Schema.Struct({
+  choices: Schema.Array(
+    Schema.Struct({
+      message: Schema.Struct({
+        content: Schema.Unknown,
+      }),
+    }),
+  ),
+});
 
 interface ScoreRun {
   model: string;
@@ -100,17 +100,11 @@ interface Brief {
   readonly notesAt: string;
 }
 
-type ScoreModel = ReturnType<ReturnType<typeof createOpenRouter>["chat"]>;
-
 function scoreModel(): string {
   return env.JOB_SCORE_MODEL ?? DEFAULT_MODEL;
 }
 
-function isZero(price: unknown): boolean {
-  return (typeof price === "string" || typeof price === "number") && Number(price) === 0;
-}
-
-/** Why a run failed, in plain words; the SDK's messages carry terminal colours. */
+/** Why a run failed, in plain words. */
 function failure(error: unknown): string {
   if (!(error instanceof Error)) {
     return "Scoring failed.";
@@ -120,96 +114,37 @@ function failure(error: unknown): string {
   return error.message.replaceAll(/\u001b\[\d+m/gu, "");
 }
 
-function checkModelFreeEffect(model: string): Effect.Effect<boolean, ExternalFetchError> {
-  const url = `${OPENROUTER}/models/${model}/endpoints`;
+function extractRawAnswer(raw: unknown): unknown {
+  const fromResponse = Schema.decodeUnknownOption(responseFieldSchema)(raw);
+  if (fromResponse._tag === "Some") {
+    return fromResponse.value.response;
+  }
 
-  return Effect.gen(function* () {
-    const response = yield* Effect.tryPromise({
-      try: (signal) => fetch(url, { signal }),
-      catch: (cause) =>
-        new ExternalFetchError({
-          message: `Could not check OpenRouter pricing for "${model}".`,
-          url,
-          cause,
-        }),
-    });
+  const fromChoices = Schema.decodeUnknownOption(openAiChoicesSchema)(raw);
+  if (fromChoices._tag === "Some") {
+    return fromChoices.value.choices[0]?.message.content;
+  }
 
-    if (!response.ok) {
-      return yield* new ExternalFetchError({
-        message: `OpenRouter doesn't list "${model}" (${response.status}).`,
-        url,
-        upstreamStatus: response.status,
-      });
-    }
+  return raw;
+}
 
-    const body = yield* Effect.tryPromise({
-      try: (): Promise<unknown> => response.json(),
-      catch: (cause) =>
-        new ExternalFetchError({
-          message: `OpenRouter pricing for "${model}" was not valid JSON.`,
-          url,
-          cause,
-        }),
-    });
-    const parsed = yield* decodeEndpoints(body).pipe(
-      Effect.mapError(
-        (cause) =>
-          new ExternalFetchError({
-            message: `OpenRouter pricing for "${model}" had an unexpected shape.`,
-            url,
-            cause,
-          }),
-      ),
-    );
-    const { endpoints } = parsed.data;
+/** Decodes Workers AI output (parsed JSON object, JSON string, or choices message). */
+function parseWorkersAiAnswerEffect(raw: unknown): Effect.Effect<Answer, AiScoringError> {
+  const candidate = extractRawAnswer(raw);
+  const decoded =
+    typeof candidate === "string"
+      ? decodeJsonEffect(answerSchema, candidate.trim())
+      : decodeUnknownEffect(answerSchema, candidate);
 
-    return (
-      endpoints.length > 0 &&
-      endpoints.every((endpoint) => Object.values(endpoint.pricing).every(isZero))
-    );
-  }).pipe(
-    Effect.timeout(PRICE_CHECK_TIMEOUT),
-    Effect.catchTag(
-      "TimeoutError",
+  return decoded.pipe(
+    Effect.mapError(
       (cause) =>
-        new ExternalFetchError({
-          message: `OpenRouter pricing check for "${model}" timed out.`,
-          url,
+        new AiScoringError({
+          message: "Workers AI returned an unexpected score payload.",
           cause,
         }),
     ),
   );
-}
-
-type FreeCheckCache = Cache.Cache<string, boolean, ExternalFetchError>;
-
-let freeCheckCache: FreeCheckCache | undefined;
-
-function getFreeCheckCacheEffect(): Effect.Effect<FreeCheckCache> {
-  return Effect.gen(function* () {
-    if (freeCheckCache !== undefined) {
-      return freeCheckCache;
-    }
-
-    // Only cache successful price checks for 1 hour; failed lookups expire
-    // immediately so transient OpenRouter outages aren't sticky.
-    const created = yield* Cache.makeWith(checkModelFreeEffect, {
-      capacity: PRICE_CHECK_CAPACITY,
-      timeToLive: (exit) => (Exit.isSuccess(exit) ? PRICE_CHECK_TTL : Duration.zero),
-    });
-
-    freeCheckCache ??= created;
-
-    return freeCheckCache;
-  });
-}
-
-/**
- * Whether every endpoint OpenRouter may route the model to is free. A model
- * free at one provider and paid at another isn't: OpenRouter may pick either.
- */
-function isFreeEffect(model: string): Effect.Effect<boolean, ExternalFetchError> {
-  return Effect.flatMap(getFreeCheckCacheEffect(), (cache) => Cache.get(cache, model));
 }
 
 function period(entry: TimelineEntry): string {
@@ -286,10 +221,11 @@ Score 0–100 how worthwhile it is for them to apply:
 Their notes outweigh the CV where they say what they want or don't want.
 Judge only what the ad and the CV state. Don't guess facts about the company.
 
-Answer in English:
+Answer in English as JSON matching the schema:
+- score: integer from 0 to 100.
 - reasons: up to 3 short lines (at most 12 words each) on why it fits, the strongest first.
-- concerns: up to 3 short lines on what speaks against it; none if nothing does.
-- cvId: the id of the CV that suits this job best, exactly as listed; empty if none is listed.`;
+- concerns: up to 3 short lines on what speaks against it; empty array if nothing does.
+- cvId: the id of the CV that suits this job best, exactly as listed; empty string if none is listed.`;
 
 /** Up to three non-empty lines. */
 function cleanLines(items: readonly string[]): string[] {
@@ -341,21 +277,27 @@ function loadBriefEffect(): Effect.Effect<Brief, DatabaseError | ConfigError, Da
 function scoreOneEffect(
   brief: Brief,
   posting: JobPosting,
-  model: ScoreModel,
+  ai: Ai,
+  model: string,
   timeout: number,
 ): Effect.Effect<void, AiScoringError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
     const company = brief.companies.get(companyKey(posting.company));
-    const { output } = yield* Effect.tryPromise({
-      try: (abortSignal) =>
-        generateText({
-          model,
-          instructions: INSTRUCTIONS,
-          prompt: `${brief.context}\n\n# The job ad\n\n${postingText(posting, company === undefined ? "" : companyFacts(company))}`,
-          output: Output.object({ schema: aiAnswerSchema, name: "fit" }),
-          reasoning: "high",
-          maxRetries: 1,
-          abortSignal,
+    const raw = yield* Effect.tryPromise({
+      try: () =>
+        ai.run(model, {
+          messages: [
+            { role: "system", content: INSTRUCTIONS },
+            {
+              role: "user",
+              content: `${brief.context}\n\n# The job ad\n\n${postingText(posting, company === undefined ? "" : companyFacts(company))}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: ANSWER_JSON_SCHEMA,
+          },
+          max_tokens: 512,
         }),
       catch: (cause) =>
         new AiScoringError({
@@ -363,16 +305,12 @@ function scoreOneEffect(
           cause,
         }),
     }).pipe(
-      Effect.timeout(Duration.millis(timeout)),
-      Effect.catchTag(
-        "TimeoutError",
-        (cause) =>
-          new AiScoringError({
-            message: "Scoring timed out.",
-            cause,
-          }),
-      ),
+      Effect.timeoutOrElse({
+        duration: Duration.millis(timeout),
+        orElse: () => Effect.fail(new AiScoringError({ message: "Scoring timed out." })),
+      }),
     );
+    const output = yield* parseWorkersAiAnswerEffect(raw);
     const score = toScore(output, brief.cvIds);
 
     yield* dbQuery(
@@ -384,7 +322,7 @@ function scoreOneEffect(
             scoreReasons: score.reasons,
             scoreConcerns: score.concerns,
             scoreCvId: score.cvId,
-            scoreModel: model.modelId,
+            scoreModel: model,
             scoredAt: new Date(),
           })
           .where(eq(jobPostings.id, posting.id)),
@@ -433,7 +371,7 @@ function dueIdsEffect(
 /**
  * Scores postings one at a time until the deadline: the ones due, or the
  * given ones. Stops at the first failure: the next would most likely fail
- * the same way (no sign-in, no network, the model gone).
+ * the same way (e.g. daily free-tier neuron quota exhausted).
  */
 function scorePostingsEffect({
   deadline,
@@ -445,31 +383,28 @@ function scorePostingsEffect({
   return Effect.gen(function* () {
     const model = scoreModel();
     const run: ScoreRun = { model, scored: [], error: "", left: 0 };
-    const apiKey = env.OPENROUTER_API_KEY;
-
-    if (apiKey === undefined) {
-      return Object.assign(run, {
-        error: "Set OPENROUTER_API_KEY: a key from an OpenRouter account without credit.",
-      });
-    }
 
     const execute = Effect.gen(function* () {
-      const free = yield* isFreeEffect(model);
+      const { AI: ai } = yield* Effect.tryPromise({
+        try: getBindings,
+        catch: (cause) =>
+          new AiScoringError({
+            message: "Could not access Cloudflare Workers AI binding.",
+            cause,
+          }),
+      });
 
-      if (!free) {
-        run.error = `"${model}" isn't free at every provider, so it doesn't run. Set JOB_SCORE_MODEL to a free model.`;
+      if (ai === undefined) {
+        run.error = "Cloudflare Workers AI binding (AI) is not available in this environment.";
 
         return;
       }
 
-      const llm = createOpenRouter({ apiKey }).chat(model);
       const brief = yield* loadBriefEffect();
       const due = yield* dueIdsEffect(brief.notesAt, ids);
 
       run.left = due.length;
 
-      // One at a time on purpose: free models allow 20 requests a minute. A
-      // failure ends the loop, so the rest are skipped.
       yield* Effect.forEach(
         due,
         (id) =>
@@ -483,7 +418,7 @@ function scorePostingsEffect({
 
             const posting = yield* requirePostingEffect(id);
 
-            yield* scoreOneEffect(brief, posting, llm, Math.min(CALL_TIMEOUT_MS, remaining));
+            yield* scoreOneEffect(brief, posting, ai, model, Math.min(CALL_TIMEOUT_MS, remaining));
             run.scored.push(id);
             run.left -= 1;
           }),
@@ -506,7 +441,7 @@ function scorePostingsEffect({
 /**
  * Scores postings one at a time until the deadline: the ones due, or the
  * given ones. Stops at the first failure: the next would most likely fail
- * the same way (no sign-in, no network, the model gone).
+ * the same way (e.g. daily free-tier neuron quota exhausted).
  */
 async function scorePostings(options: {
   deadline: number;
@@ -546,7 +481,7 @@ function textThenScoreEffect(
  * on after the response (waitUntil), that happens in the background;
  * elsewhere the caller waits. `started` is when the request began: all of it
  * ends inside the function's time. What doesn't fit the time or the day's
- * requests stays due for the scheduled job.
+ * neurons stays due for the scheduled job.
  */
 function scoreSoonEffect(
   ids: string[],
@@ -575,7 +510,7 @@ function scoreSoonEffect(
  * on after the response (waitUntil), that happens in the background;
  * elsewhere the caller waits. `started` is when the request began: all of it
  * ends inside the function's time. What doesn't fit the time or the day's
- * requests stays due for the scheduled job.
+ * neurons stays due for the scheduled job.
  */
 async function scoreSoon(
   ids: string[],
@@ -585,8 +520,8 @@ async function scoreSoon(
 }
 
 export {
-  isFreeEffect,
   loadBriefEffect,
+  parseWorkersAiAnswerEffect,
   scoreModel,
   scoreOneEffect,
   scorePostings,
@@ -594,4 +529,4 @@ export {
   scoreSoon,
   scoreSoonEffect,
 };
-export type { Brief, ScoreModel, ScoreRun };
+export type { Brief, ScoreRun };

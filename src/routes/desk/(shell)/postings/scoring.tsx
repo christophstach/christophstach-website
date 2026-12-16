@@ -119,7 +119,7 @@ export default function Scoring() {
 
         <DeskFormSection
           title="model"
-          description="Runs on OpenRouter, only while it's free at every provider."
+          description="Runs on Cloudflare Workers AI inside the 10,000 free Neurons/day limit."
           single
         >
           <dl class={["field", styles.facts]}>
@@ -132,17 +132,18 @@ export default function Scoring() {
             <dt>due</dt>
             <dd>{due()}</dd>
             <dt>today</dt>
-            <dd>{`${scoredToday(postings())} of ${FREE_SCORES_PER_DAY} free requests used`}</dd>
+            <dd>{`${scoredToday(postings())} of ~${FREE_SCORES_PER_DAY} free scores used`}</dd>
             <dt>ad texts</dt>
             <dd>
               found {textsFound()} of {textsSearched()} searched; {textsWaiting()} waiting
             </dd>
           </dl>
           <p class={styles.hint}>
-            The scheduled job scores what is due every 15 minutes, one or two at a time, up to 50 a
-            day. Set <code>JOB_SCORE_MODEL</code> for another free model. The free model's provider
-            may keep what it is sent. Postings that came without the ad's text (LinkedIn's mails)
-            are searched for on the company's own job board first, once each.
+            The scheduled job scores what is due every 15 minutes within Cloudflare Workers AI's
+            free 10,000 Neurons/day allowance (about {FREE_SCORES_PER_DAY} postings a day,
+            hard-capped with no overage charges). Set <code>JOB_SCORE_MODEL</code> for another
+            Workers AI model. Postings that came without the ad's text (LinkedIn's mails) are
+            searched for on the company's own job board first, once each.
           </p>
           <div class={styles.actions}>
             <button

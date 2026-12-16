@@ -24,9 +24,6 @@ export default Alchemy.Stack(
       name: name + "-db" + suffix,
       migrations: "../server/db/migrations",
     });
-    const key = Option.getOrUndefined(
-      yield* Config.Redacted("OPENROUTER_API_KEY").pipe(Config.option),
-    );
     const model = Option.getOrUndefined(
       yield* Config.NonEmptyString("JOB_SCORE_MODEL").pipe(Config.option),
     );
@@ -58,6 +55,7 @@ export default Alchemy.Stack(
         : "staging." + apex,
       env: {
         DB: database,
+        AI: Cloudflare.Workers.AI(),
         BROWSER: Cloudflare.Browser(),
         SESSION_SECRET: yield* Config.Redacted("SESSION_SECRET"),
         GITHUB_CLIENT_ID: yield* Config.NonEmptyString("GITHUB_CLIENT_ID"),
@@ -66,7 +64,6 @@ export default Alchemy.Stack(
         CRON_SECRET: yield* Config.Redacted("CRON_SECRET"),
         CLOUDFLARE_ZONE_ID: yield* Config.NonEmptyString("CLOUDFLARE_ZONE_ID"),
         CACHE_PURGE_TOKEN: yield* Config.Redacted("CACHE_PURGE_TOKEN"),
-        ...(key ? { OPENROUTER_API_KEY: key } : {}),
         ...(model ? { JOB_SCORE_MODEL: model } : {}),
       },
     });

@@ -206,12 +206,12 @@ function isScoreDue(
   );
 }
 
-/** Free models on OpenRouter allow this many requests a day, counted from midnight UTC. */
-const FREE_SCORES_PER_DAY = 50;
+/** Approximate daily postings within Cloudflare Workers AI's 10,000 free Neurons/day (resets 00:00 UTC). */
+const FREE_SCORES_PER_DAY = 100;
 
 /**
- * How many postings were scored since midnight UTC: about the free requests
- * used today. A failed request counts at OpenRouter but leaves no score.
+ * How many postings were scored since midnight UTC: approximate count against
+ * the daily free Workers AI neuron allowance.
  */
 function scoredToday(postings: readonly Pick<JobPosting, "score">[], now = new Date()): number {
   const since = now.toISOString().slice(0, 10);
