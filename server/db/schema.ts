@@ -1,19 +1,15 @@
 import {
-  boolean,
   check,
   foreignKey,
   index,
   integer,
-  jsonb,
-  pgTable,
+  sqliteTable,
   primaryKey,
-  real,
   text,
-  timestamp,
   unique,
   uniqueIndex,
-} from "drizzle-orm/pg-core";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { ApplicationContact, ApplicationEvent } from "../../src/data/applications";
@@ -63,13 +59,11 @@ const APPLICATION_STATUSES = ["preparing", "applied"] as const;
 const LANGUAGES = ["en", "de"] as const;
 const SALARY_CURRENCIES = ["", "EUR", "USD", "GBP", "CHF"] as const;
 
-/** A URL slug: lowercase words joined by single hyphens (requireSlug in src/server/input.ts). */
-const SLUG = "^[a-z0-9]+(-[a-z0-9]+)*$";
-/** A skill group's key: also allows underscores (KEY in src/server/cv-content-body.ts). */
-const KEY = "^[a-z0-9][a-z0-9_-]*$";
-const ISO_DATE = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
-const ISO_MONTH = "^[0-9]{4}-(0[1-9]|1[0-2])$";
-const WEB_ADDRESS = "^https?://.";
+const SLUG = "slug";
+const KEY = "key";
+const ISO_DATE = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]";
+const ISO_MONTH = "month";
+const WEB_ADDRESS = "url";
 /** The most a yearly salary may be, as in src/server/job-terms.ts. */
 const SALARY_MAX = 100_000_000;
 
@@ -79,34 +73,48 @@ function literal(value: string): SQL {
 }
 
 /** The column holds one of these values. */
-function oneOf(name: string, column: AnyPgColumn, values: readonly string[]) {
+function oneOf(name: string, column: AnySQLiteColumn, values: readonly string[]) {
   return check(name, sql`${column} in (${sql.join(values.map(literal), sql`, `)})`);
 }
 
-/** The column matches a POSIX regular expression. */
-function matches(name: string, column: AnyPgColumn, pattern: string) {
-  return check(name, sql`${column} ~ ${literal(pattern)}`);
+function formatCheck(column: AnySQLiteColumn, pattern: string): SQL {
+  switch (pattern) {
+    case SLUG:
+      return sql`${column} <> '' and ${column} not glob '*[^a-z0-9-]*' and ${column} not glob '-*' and ${column} not glob '*-' and ${column} not glob '*--*'`;
+    case KEY:
+      return sql`${column} glob '[a-z0-9]*' and ${column} not glob '*[^a-z0-9_-]*'`;
+    case ISO_MONTH:
+      return sql`${column} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(${column},6) between '01' and '12'`;
+    case WEB_ADDRESS:
+      return sql`${column} glob 'https://?*' or ${column} glob 'http://?*'`;
+    default:
+      return sql`${column} glob ${literal(pattern)}`;
+  }
 }
-
-/** The column is empty, or matches a POSIX regular expression. */
-function emptyOr(name: string, column: AnyPgColumn, pattern: string) {
-  return check(name, sql`${column} = '' or ${column} ~ ${literal(pattern)}`);
+function matches(name: string, column: AnySQLiteColumn, pattern: string) {
+  return check(name, formatCheck(column, pattern));
 }
-
+function emptyOr(name: string, column: AnySQLiteColumn, pattern: string) {
+  return check(name, sql`${column} = '' or (${formatCheck(column, pattern)})`);
+}
 /** The column holds more than whitespace. */
-function filled(name: string, column: AnyPgColumn) {
-  return check(name, sql`btrim(${column}) <> ''`);
+function filled(name: string, column: AnySQLiteColumn) {
+  return check(name, sql`trim(${column}) <> ''`);
 }
 
-/** The jsonb column holds an array. */
-function jsonArray(name: string, column: AnyPgColumn) {
-  return check(name, sql`jsonb_typeof(${column}) = 'array'`);
+/** The JSON column holds an array. */
+function jsonArray(name: string, column: AnySQLiteColumn) {
+  return check(name, sql`json_type(${column}) = 'array'`);
 }
 
 /** A yearly salary range: not negative, not too large, in order, in a known currency. */
 function salaryChecks(
   table: string,
-  columns: { salaryMin: AnyPgColumn; salaryMax: AnyPgColumn; salaryCurrency: AnyPgColumn },
+  columns: {
+    salaryMin: AnySQLiteColumn;
+    salaryMax: AnySQLiteColumn;
+    salaryCurrency: AnySQLiteColumn;
+  },
 ) {
   const { salaryMin, salaryMax, salaryCurrency } = columns;
 
@@ -124,7 +132,7 @@ function salaryChecks(
 // ---------- Tables ----------
 
 /** A printed CV, edited in the desk. Its entries are cvEntryPicks. */
-const cvs = pgTable(
+const cvs = sqliteTable(
   "cvs",
   {
     /** URL slug, e.g. /desk/cv-print/frontend. */
@@ -136,49 +144,58 @@ const cvs = pgTable(
     /** Empty prints no summary line. */
     summary: text().notNull().default(""),
     /** Project ids, in display order; /curriculum shows the website CV's. */
-    projects: text()
-      .array()
+    projects: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     /** Printed under the summary, in this order; empty prints none. */
-    coreTechnologies: text()
-      .array()
+    coreTechnologies: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     /** skill_groups ids, in print order; empty prints no skills. */
-    skills: text()
-      .array()
+    skills: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     /** Spacing, text size and page margin of its PDF; see CV_LAYOUT_STEPS. */
-    layout: jsonb()
+    layout: text({ mode: "json" })
       .$type<CvLayout>()
       .notNull()
-      .default(sql`'{"spacing":"normal","textSize":"normal","margin":"normal"}'::jsonb`),
+      .default(sql`'{"spacing":"normal","textSize":"normal","margin":"normal"}'`),
     /** The public CV behind /cv-print and /christoph-stach-cv.pdf; one at a time. */
-    isPrimary: boolean().notNull().default(false),
+    isPrimary: integer({ mode: "boolean" }).notNull().default(false),
     /** The CV /curriculum shows, usually with every bullet; one at a time. */
-    isWebsite: boolean().notNull().default(false),
+    isWebsite: integer({ mode: "boolean" }).notNull().default(false),
     /**
      * How full each page of its PDF was at the last check in the desk, 0 to 1;
      * empty until checked, and cleared when the CV is saved.
      */
-    pageFills: real()
-      .array()
+    pageFills: text({ mode: "json" })
+      .$type<number[]>()
       .notNull()
-      .default(sql`'{}'::real[]`),
+      .default(sql`'[]'`),
     /**
      * The build (BUILD_ID, src/build-id.ts) that made pageFills. A deploy can change the
      * layout, so a check from another build counts as not checked.
      */
     pageFillsBuild: text().notNull().default(""),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
+    jsonArray("cvs_core_technologies_check", table.coreTechnologies),
+    check("cvs_roles_check", sql`${table.isPrimary} in (0,1) and ${table.isWebsite} in (0,1)`),
+    jsonArray("cvs_projects_check", table.projects),
+    jsonArray("cvs_skills_check", table.skills),
+    jsonArray("cvs_pageFills_check", table.pageFills),
     matches("cvs_id_check", table.id, SLUG),
     filled("cvs_label_check", table.label),
-    check("cvs_layout_check", sql`jsonb_typeof(${table.layout}) = 'object'`),
+    check("cvs_layout_check", sql`json_type(${table.layout}) = 'object'`),
     // One primary and one website CV at most: a second one is refused.
     uniqueIndex("cvs_one_primary")
       .on(table.isPrimary)
@@ -193,7 +210,7 @@ const cvs = pgTable(
  * A timeline entry, a job or a degree, that CVs pick from. Its id and
  * section are fixed once created: CVs refer to the id.
  */
-const cvEntries = pgTable(
+const cvEntries = sqliteTable(
   "cv_entries",
   {
     /** Stable id, e.g. "mbition"; also the URL slug in the desk. */
@@ -211,25 +228,30 @@ const cvEntries = pgTable(
     from: text().notNull(),
     /** ISO month; empty means ongoing. */
     to: text().notNull().default(""),
-    tech: text()
-      .array()
+    tech: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     /** In display order; CVs pick them by id. */
-    bullets: jsonb()
+    bullets: text({ mode: "json" })
       .$type<{ id: string; text: string }[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
-    links: jsonb()
+      .default(sql`'[]'`),
+    links: text({ mode: "json" })
       .$type<{ text: string; href: string }[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+      .default(sql`'[]'`),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
     // What cv_entry_picks refers to: an entry and its section.
     unique("cv_entries_id_section_unique").on(table.id, table.section),
+    jsonArray("cv_entries_tech_check", table.tech),
     matches("cv_entries_id_check", table.id, SLUG),
     oneOf("cv_entries_section_check", table.section, SECTIONS),
     filled("cv_entries_title_check", table.title),
@@ -243,7 +265,7 @@ const cvEntries = pgTable(
 );
 
 /** One timeline entry of a CV, with the bullets it prints, in order. */
-const cvEntryPicks = pgTable(
+const cvEntryPicks = sqliteTable(
   "cv_entry_picks",
   {
     cvId: text()
@@ -254,7 +276,7 @@ const cvEntryPicks = pgTable(
     /** A cv_entries id, of an entry in the same section. */
     entryId: text().notNull(),
     /** Bullet ids of that entry, in print order. */
-    bullets: text().array().notNull(),
+    bullets: text({ mode: "json" }).$type<string[]>().notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.cvId, table.section, table.position] }),
@@ -266,6 +288,7 @@ const cvEntryPicks = pgTable(
     })
       .onDelete("cascade")
       .onUpdate("cascade"),
+    jsonArray("cv_entry_picks_bullets_check", table.bullets),
     oneOf("cv_entry_picks_section_check", table.section, SECTIONS),
     check("cv_entry_picks_position_check", sql`${table.position} >= 0`),
     index("cv_entry_picks_entry_section_idx").on(table.entryId, table.section),
@@ -273,7 +296,7 @@ const cvEntryPicks = pgTable(
 );
 
 /** A group of skills; the home page shows all, CVs pick which they print. */
-const skillGroups = pgTable(
+const skillGroups = sqliteTable(
   "skill_groups",
   {
     /** Terminal-style label used on the site, e.g. "frontend"; CVs refer to it. */
@@ -284,13 +307,14 @@ const skillGroups = pgTable(
     note: text().notNull().default(""),
     /** Prose heading used in the PDF. */
     title: text().notNull(),
-    items: text()
-      .array()
+    items: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     position: integer().notNull().default(0),
   },
   (table) => [
+    jsonArray("skill_groups_items_check", table.items),
     matches("skill_groups_id_check", table.id, KEY),
     filled("skill_groups_title_check", table.title),
     check("skill_groups_position_check", sql`${table.position} >= 0`),
@@ -298,7 +322,7 @@ const skillGroups = pgTable(
 );
 
 /** The CV's header: who it is about and how to reach them. A single row, id 1. */
-const cvProfile = pgTable(
+const cvProfile = sqliteTable(
   "cv_profile",
   {
     id: integer().primaryKey().default(1),
@@ -308,11 +332,13 @@ const cvProfile = pgTable(
     location: text().notNull().default(""),
     email: text().notNull().default(""),
     phone: text().notNull().default(""),
-    links: jsonb()
+    links: text({ mode: "json" })
       .$type<{ label: string; href: string }[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+      .default(sql`'[]'`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
     check("cv_profile_single_row_check", sql`${table.id} = 1`),
@@ -322,7 +348,7 @@ const cvProfile = pgTable(
 );
 
 /** A project shown on /curriculum when the website CV picks it. */
-const projects = pgTable(
+const projects = sqliteTable(
   "projects",
   {
     /** URL slug, e.g. /desk/projects/ai-agent-platform. */
@@ -334,16 +360,21 @@ const projects = pgTable(
     title: text().notNull(),
     /** Public: /curriculum shows it. */
     description: text().notNull(),
-    tech: text()
-      .array()
+    tech: text({ mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`'{}'::text[]`),
+      .default(sql`'[]'`),
     /** Optional link to the project; empty shows none. */
     url: text().notNull().default(""),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
+    jsonArray("projects_tech_check", table.tech),
     matches("projects_id_check", table.id, SLUG),
     filled("projects_title_check", table.title),
   ],
@@ -355,7 +386,7 @@ const projects = pgTable(
  * itself (a company's job board). What each type understands is its module
  * in src/server/collectors/.
  */
-const collectors = pgTable(
+const collectors = sqliteTable(
   "collectors",
   {
     /** URL slug, e.g. /desk/collectors/linkedin-alerts and /api/collectors/linkedin-alerts. */
@@ -363,36 +394,41 @@ const collectors = pgTable(
     type: text({ enum: COLLECTOR_TYPES }).notNull(),
     label: text().notNull(),
     /** A paused collector refuses what is sent to it, and isn't run. */
-    active: boolean().notNull().default(true),
+    active: integer({ mode: "boolean" }).notNull().default(true),
     /**
      * SHA-256 (hex) of the secret it is sent with; the secret itself is shown
      * once. Null for a collector the desk runs itself: nothing sends to it.
      */
     secretHash: text(),
     /** The job board an "ats-board" collector reads; null for the others. */
-    board: jsonb().$type<AtsBoard>(),
+    board: text({ mode: "json" }).$type<AtsBoard>(),
     /** The last time something was sent to it or it ran, and what came of it. */
-    lastRunAt: timestamp({ withTimezone: true }),
+    lastRunAt: integer({ mode: "timestamp_ms" }),
     lastFound: integer().notNull().default(0),
     lastAdded: integer().notNull().default(0),
     /** Why the last run failed; empty if it didn't. */
     lastError: text().notNull().default(""),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
+    check("collectors_active_check", sql`${table.active} in (0,1)`),
     matches("collectors_id_check", table.id, SLUG),
     oneOf("collectors_type_check", table.type, COLLECTOR_TYPES),
     filled("collectors_label_check", table.label),
     check(
       "collectors_secret_hash_check",
-      sql`${table.secretHash} is null or ${table.secretHash} ~ '^[0-9a-f]{64}$'`,
+      sql`${table.secretHash} is null or (length(${table.secretHash}) = 64 and ${table.secretHash} not glob '*[^0-9a-f]*')`,
     ),
     // A board is what a pulled collector reads; a pushed one has none.
     check(
       "collectors_board_check",
       sql`(${table.type} = 'ats-board') = (${table.board} is not null)
-        and (${table.board} is null or jsonb_typeof(${table.board}) = 'object')`,
+        and (${table.board} is null or json_type(${table.board}) = 'object')`,
     ),
     check("collectors_counts_check", sql`${table.lastFound} >= 0 and ${table.lastAdded} >= 0`),
   ],
@@ -402,7 +438,7 @@ const collectors = pgTable(
  * A job ad found by a collector or added by URL: the desk's inbox, private.
  * One per ad: a source's id for it is unique.
  */
-const jobPostings = pgTable(
+const jobPostings = sqliteTable(
   "job_postings",
   {
     /** URL slug, e.g. /desk/postings/linkedin-4012345678. */
@@ -437,28 +473,32 @@ const jobPostings = pgTable(
     /** How well the job fits, 0–100, from the scoring model; null until scored. */
     score: integer(),
     /** Why it fits, and what speaks against it: short lines from the model. */
-    scoreReasons: jsonb()
+    scoreReasons: text({ mode: "json" })
       .$type<string[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
-    scoreConcerns: jsonb()
+      .default(sql`'[]'`),
+    scoreConcerns: text({ mode: "json" })
       .$type<string[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
+      .default(sql`'[]'`),
     /** The CV the model would send; empty if none fits better than another. */
     scoreCvId: text().notNull().default(""),
     /** The model that scored it, e.g. "reflection/beam-free", and when. */
     scoreModel: text().notNull().default(""),
-    scoredAt: timestamp({ withTimezone: true }),
+    scoredAt: integer({ mode: "timestamp_ms" }),
     /**
      * The same job on the company's own board, whose text filled an empty
      * description (LinkedIn's mails carry none); empty if none was found.
      */
     adTextUrl: text().notNull().default(""),
     /** When the company's boards were searched for the ad's text; null until then. */
-    adTextCheckedAt: timestamp({ withTimezone: true }),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    adTextCheckedAt: integer({ mode: "timestamp_ms" }),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
     unique().on(table.source, table.externalId),
@@ -485,7 +525,7 @@ const jobPostings = pgTable(
       sql`${table.adTextUrl} = '' or ${table.adTextCheckedAt} is not null`,
     ),
     index("job_postings_collector_id_idx").on(table.collectorId),
-    index("job_postings_status_created_at_idx").on(table.status, table.createdAt.desc()),
+    index("job_postings_status_created_at_idx").on(table.status, table.createdAt),
     index("job_postings_scored_at_idx").on(table.scoredAt),
     index("job_postings_ad_text_checked_at_idx").on(table.adTextCheckedAt),
   ],
@@ -496,12 +536,14 @@ const jobPostings = pgTable(
  * companies. One row, private to the desk; the scoring model reads it with
  * the CV content.
  */
-const jobSearch = pgTable(
+const jobSearch = sqliteTable(
   "job_search",
   {
     id: integer().primaryKey().default(1),
     notes: text().notNull().default(""),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [check("job_search_single_row_check", sql`${table.id} = 1`)],
 );
@@ -510,7 +552,7 @@ const jobSearch = pgTable(
  * A company the postings come from, described once for all of them. Postings
  * find theirs by name: `key` is the name without legal form or punctuation.
  */
-const companies = pgTable(
+const companies = sqliteTable(
   "companies",
   {
     /** URL slug, e.g. /desk/companies/example-labs. */
@@ -527,30 +569,34 @@ const companies = pgTable(
     /** Its Y Combinator batch, e.g. "W25"; empty if none. Found, not typed. */
     batch: text().notNull().default(""),
     /** Where the facts were found: the YC list, Wikidata, its ads. */
-    sources: jsonb()
+    sources: text({ mode: "json" })
       .$type<CompanySource[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
+      .default(sql`'[]'`),
     /** When the free sources were last asked; null until the first time. */
-    checkedAt: timestamp({ withTimezone: true }),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    checkedAt: integer({ mode: "timestamp_ms" }),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
     matches("companies_id_check", table.id, SLUG),
     filled("companies_name_check", table.name),
     filled("companies_key_check", table.key),
     oneOf("companies_field_check", table.field, COMPANY_FIELDS),
-    emptyOr("companies_headquarters_check", table.headquarters, "^[A-Z]{2}$"),
+    emptyOr("companies_headquarters_check", table.headquarters, "[A-Z][A-Z]"),
     oneOf("companies_funding_check", table.funding, COMPANY_FUNDINGS),
     emptyOr("companies_website_check", table.website, WEB_ADDRESS),
-    emptyOr("companies_batch_check", table.batch, "^[A-Z][0-9]{2}$"),
+    emptyOr("companies_batch_check", table.batch, "[A-Z][0-9][0-9]"),
     jsonArray("companies_sources_check", table.sources),
   ],
 );
 
 /** One job applied for, or about to be, private to the desk. */
-const applications = pgTable(
+const applications = sqliteTable(
   "applications",
   {
     /** URL slug, e.g. /desk/applications/acme-frontend. */
@@ -584,23 +630,27 @@ const applications = pgTable(
     /** What to do next, and by when (ISO date); both may be empty. */
     nextStep: text().notNull().default(""),
     nextStepOn: text().notNull().default(""),
-    contacts: jsonb()
+    contacts: text({ mode: "json" })
       .$type<ApplicationContact[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
+      .default(sql`'[]'`),
     /** The history, oldest first. */
-    events: jsonb()
+    events: text({ mode: "json" })
       .$type<ApplicationEvent[]>()
       .notNull()
-      .default(sql`'[]'::jsonb`),
+      .default(sql`'[]'`),
     note: text().notNull().default(""),
     /**
      * The CV and cover letters as they printed when it was marked as sent
      * (SentCopy, src/data/sent-copy.ts); null until then. Parsed when read.
      */
-    sent: jsonb(),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    sent: text({ mode: "json" }),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
     matches("applications_id_check", table.id, SLUG),
@@ -615,7 +665,7 @@ const applications = pgTable(
     jsonArray("applications_events_check", table.events),
     check(
       "applications_sent_check",
-      sql`${table.sent} is null or jsonb_typeof(${table.sent}) = 'object'`,
+      sql`${table.sent} is null or json_type(${table.sent}) = 'object'`,
     ),
     index("applications_posting_id_idx")
       .on(table.postingId)
@@ -628,7 +678,7 @@ const applications = pgTable(
  * A cover letter for one application, private to the desk. Name and contact
  * details come from cv_profile.
  */
-const coverLetters = pgTable(
+const coverLetters = sqliteTable(
   "cover_letters",
   {
     /** URL slug, e.g. /desk/cover-letters/acme-frontend. */
@@ -658,16 +708,21 @@ const coverLetters = pgTable(
     body: text().notNull().default(""),
     closing: text().notNull().default(""),
     /** How full each page of its PDF was at the last check, 0 to 1. */
-    pageFills: real()
-      .array()
+    pageFills: text({ mode: "json" })
+      .$type<number[]>()
       .notNull()
-      .default(sql`'{}'::real[]`),
+      .default(sql`'[]'`),
     /** The build that made pageFills; a check from another build counts as none. */
     pageFillsBuild: text().notNull().default(""),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer({ mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [
+    jsonArray("cover_letters_pageFills_check", table.pageFills),
     matches("cover_letters_id_check", table.id, SLUG),
     filled("cover_letters_label_check", table.label),
     oneOf("cover_letters_language_check", table.language, LANGUAGES),

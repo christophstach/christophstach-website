@@ -1,6 +1,6 @@
 import "server-only";
 import { Effect } from "effect";
-import { asc, eq, ne, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { cvEntryPicks, cvs } from "../../server/db/schema";
 import { BUILD_ID } from "../build-id";
 import { DEFAULT_CV_LAYOUT, normalizeCvLayout } from "../data/cv-print-layout";
@@ -16,8 +16,7 @@ import {
   DatabaseError,
   NotFoundError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 
@@ -219,37 +218,31 @@ function saveCvEffect(
       ),
     );
 
-    const outcome = yield* dbTransaction<SaveCvOutcome>(async (tx) => {
-      const written = create
-        ? await tx
+    const outcome = yield* dbQuery<SaveCvOutcome>(async (tx) => {
+      // A duplicate INSERT must fail the entire batch before existing picks change.
+      const write = create
+        ? tx
             .insert(cvs)
             .values({ id: cv.id, ...cvColumns(cv) })
-            .onConflictDoNothing()
             .returning({ id: cvs.id })
-        : await tx
-            .update(cvs)
-            .set(cvColumns(cv))
-            .where(eq(cvs.id, cv.id))
-            .returning({ id: cvs.id });
-
-      if (written.length === 0) {
-        return { ok: false, reason: create ? "conflict" : "not_found" };
-      }
-
+        : tx.update(cvs).set(cvColumns(cv)).where(eq(cvs.id, cv.id)).returning({ id: cvs.id });
       const rows = entryRows(cv);
-
-      await tx.delete(cvEntryPicks).where(eq(cvEntryPicks.cvId, cv.id));
-
-      if (rows.length > 0) {
-        await tx.insert(cvEntryPicks).values(rows);
-      }
-
+      const [written] = await tx.batch([
+        write,
+        tx.delete(cvEntryPicks).where(eq(cvEntryPicks.cvId, cv.id)),
+        ...rows.map((row) =>
+          tx.insert(cvEntryPicks)
+            .select(sql`select ${row.cvId}, ${row.section}, ${row.position}, ${row.entryId}, ${JSON.stringify(row.bullets)}
+           where exists (select 1 from cvs where id = ${cv.id})`),
+        ),
+      ]);
+      if (written.length === 0) return { ok: false, reason: "not_found" };
       return { ok: true };
     }, `Failed to save CV "${cv.id}".`).pipe(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `CV "${cv.id}" exists.`, cause: error })
             : error,
       ),
@@ -322,27 +315,32 @@ function markCvEffect(
   mark: Mark,
 ): Effect.Effect<void, NotFoundError | ConflictError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    yield* requireCvEffect(id);
-
-    // In two steps: a unique index allows one CV per role, and Postgres checks it row by row.
-    yield* dbTransaction(async (tx) => {
-      await tx
-        .update(cvs)
-        .set({ [mark]: false })
-        .where(ne(cvs.id, id));
-      await tx
-        .update(cvs)
-        .set({ [mark]: true })
-        .where(eq(cvs.id, id));
-    }, `Failed to mark CV "${id}" as ${mark}.`).pipe(
+    // Guard both statements against a missing target. Each role has a partial unique index.
+    const [, assigned] = yield* dbQuery(
+      (tx) =>
+        tx.batch([
+          tx
+            .update(cvs)
+            .set({ [mark]: false })
+            .where(sql`${cvs.id} <> ${id} and exists (select 1 from cvs where id = ${id})`),
+          tx
+            .update(cvs)
+            .set({ [mark]: true })
+            .where(eq(cvs.id, id))
+            .returning({ id: cvs.id }),
+        ]),
+      `Failed to mark CV "${id}" as ${mark}.`,
+    ).pipe(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `Another CV already holds ${mark}.`, cause: error })
             : error,
       ),
     );
+    if (!assigned.length) return yield* cvNotFound(id);
+    return undefined;
   });
 }
 
