@@ -1,6 +1,6 @@
 import "server-only";
 
-export { Database, DatabaseLive, dbQuery, dbTransaction, isPgErrorCode } from "./db";
+export { Database, DatabaseLive, dbQuery, isUniqueViolation } from "./db";
 export type { DatabaseService } from "./db";
 export {
   AiScoringError,
