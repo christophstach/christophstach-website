@@ -28,6 +28,13 @@ export default defineConfig({
     // role="status" on a div is valid ARIA; <output> would be taste, not access.
     "jsx-a11y/prefer-tag-over-role": "off",
   },
-  ignorePatterns: [".vercel", "file-routes.d.ts", "solid-env.d.ts"],
+  ignorePatterns: [
+    ".output",
+    ".alchemy",
+    ".wrangler",
+    ".nitro",
+    "file-routes.d.ts",
+    "solid-env.d.ts",
+  ],
   overrides: [{ files: ["src/server/**"], env: { node: true, browser: false } }],
 });

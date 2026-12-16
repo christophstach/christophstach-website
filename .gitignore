@@ -1,5 +1,9 @@
 # Build output
-.vercel
+.output
+.alchemy
+.wrangler
+.dev.vars
+.nitro
 
 # Dependencies
 node_modules

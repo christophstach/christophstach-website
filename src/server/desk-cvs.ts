@@ -12,11 +12,11 @@ import {
 } from "./cvs";
 import { pageFillsEffect, points } from "./pdf-pages";
 import { renderPdfEffect, revalidatePathsEffect } from "./cv-pdf";
-import { BadGatewayError, NotFoundError, type PdfRenderError, runServerEffect } from "./effect";
+import { NotFoundError, runServerEffect } from "./effect";
 import { CV_PDF_PATH } from "../data/endpoints";
 import type { CvLayout } from "../data/cv-print-layout";
 import { currentRequestEffect } from "./desk-write";
-import { previewProtectionHeaders } from "./fetch-public";
+import { workerCache } from "./edge-cache";
 import { parseCvBodyEffect } from "./cv-body";
 import { paths } from "../router";
 import { publicPaths } from "./cv-public-paths";
@@ -100,65 +100,17 @@ function printForDesk(id: string, layout: CvLayout | undefined) {
   return runServerEffect(printForDeskEffect(id, layout));
 }
 
-const PDF_FETCH_TIMEOUT = "45 seconds" as const;
-
-/**
- * The primary CV is read from the public PDF, so this reads the cached
- * file that visitors download and only runs Chrome when that cache is cold.
- * Other CVs are private and rendered for the request.
- */
-function cvPdfEffect(
-  request: Request,
-  id: string,
-  primaryId: string,
-): Effect.Effect<Uint8Array, PdfRenderError | BadGatewayError> {
+/** Reuse the anonymous public PDF for the primary CV, without a Worker self-fetch. */
+function cvPdfEffect(request: Request, id: string, primaryId: string) {
   return Effect.gen(function* () {
     if (id !== primaryId) {
       return yield* renderPdfEffect(request, paths.desk["cv-print"](id)(), true);
     }
-
-    const url = new URL(CV_PDF_PATH, request.url);
-    const headers = previewProtectionHeaders(request);
-
-    return yield* Effect.gen(function* () {
-      const response = yield* Effect.tryPromise({
-        try: (signal) => fetch(url, { headers, signal }),
-        catch: (cause) =>
-          new BadGatewayError({
-            message: "The PDF route could not be reached.",
-            cause,
-          }),
-      });
-
-      // Errors carry their cause to the desk, which shows it: the PDF route runs
-      // Chrome on Vercel, and its failures are otherwise only in the function logs.
-      if (!response.ok) {
-        return yield* new BadGatewayError({
-          message: `The PDF route answered ${response.status} ${response.statusText}.`,
-        });
-      }
-
-      const buffer = yield* Effect.tryPromise({
-        try: () => response.arrayBuffer(),
-        catch: (cause) =>
-          new BadGatewayError({
-            message: "Reading the PDF response failed.",
-            cause,
-          }),
-      });
-
-      return new Uint8Array(buffer);
-    }).pipe(
-      Effect.timeout(PDF_FETCH_TIMEOUT),
-      Effect.catchTag(
-        "TimeoutError",
-        (cause) =>
-          new BadGatewayError({
-            message: "The PDF route timed out.",
-            cause,
-          }),
-      ),
-    );
+    const cached = yield* Effect.promise(async () => {
+      const response = await workerCache()?.match(new Request(new URL(CV_PDF_PATH, request.url)));
+      return response ? new Uint8Array(await response.arrayBuffer()) : undefined;
+    });
+    return cached ?? (yield* renderPdfEffect(request, paths["cv-print"]()));
   });
 }
 

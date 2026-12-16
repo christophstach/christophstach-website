@@ -11,7 +11,7 @@ import {
   type DatabaseError,
   NotFoundError,
   dbQuery,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 import { SALARY_CURRENCIES } from "../data/postings";
@@ -164,7 +164,7 @@ function saveApplicationEffect(
     ).pipe(
       Effect.catchTag("DatabaseError", (error) =>
         Effect.gen(function* () {
-          if (create && isPgErrorCode(error, "23505")) {
+          if (create && isUniqueViolation(error)) {
             return yield* new ConflictError({
               message: `Application "${application.id}" exists.`,
               cause: error,

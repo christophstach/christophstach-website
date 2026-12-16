@@ -5,7 +5,7 @@ import { printStoredCvEffect, requireMarkedCvEffect } from "../../server/cvs";
 import { runApiEffect } from "../../server/effect";
 
 // What /curriculum shows: the website CV's experience, education and
-// projects. Cached with ISR and renewed when the desk changes the CV or
+// projects. Cached at the edge and renewed when the desk changes the CV or
 // its content.
 export const GET: APIHandler = () =>
   runApiEffect(

@@ -20,13 +20,13 @@ versioned with them; read the matching one before changing code:
 
 ## What this is
 
-Personal CV website for Christoph Stach (christophstach.de), built with **Solid 2**
+Personal CV website for Christoph Stach (christophstach.dev), built with **Solid 2**
 (`solid-js`, `@solidjs/web`, `@solidjs/router`) in the SSR start mode of
 `@solidjs/vite-plugin`, with **Nitro 3** (`nitro/vite`)
-as the Vercel adapter. The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
-endpoints, and the CV PDF are cached at the edge with ISR. The private `/desk` area is
+as the Cloudflare Workers adapter. The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
+endpoints, and the CV PDF are cached at the edge with the Cache API. The private `/desk` area is
 server-rendered behind GitHub auth. CV content (entries, bullets, skills, projects) and the CVs,
-which pick from it for `/curriculum` and the printed CV, live in Postgres (Neon), accessed with
+which pick from it for `/curriculum` and the printed CV, live in Cloudflare D1, accessed with
 Drizzle ORM and edited in the desk. Styling is a hand-rolled pure-CSS design system.
 
 ## Commands
@@ -36,12 +36,11 @@ for the script list.
 
 Unit tests run with zero extra dependencies via Node's built-in test runner: `pnpm test`
 (`node --test tests/*.test.ts`, covering `tests/`). `pnpm build` is the deploy build: Vite builds
-the client and the SSR handler, Nitro wraps them into `.vercel/output`. On Vercel the
-`vercel-build` script runs `drizzle-kit migrate`, then `vite build`.
+the client and the SSR handler, Nitro wraps them into `.output`. GitHub Actions runs Alchemy for the selected stage.
 
 Database: the schema is `server/db/schema.ts`; after changing it run `pnpm db:generate` and
 commit the SQL migration in `server/db/migrations`. `pnpm db:migrate` applies migrations to
-`DATABASE_URL_UNPOOLED` (or `DATABASE_URL`). Data changes that must ship with the code are
+local D1. Data changes that must ship with the code are
 custom migrations (`drizzle-kit generate --custom`). The schema is strict: every rule the app's
 Effect schemas enforce (enum values, slugs, ISO dates, non-empty names, salary ranges) is also a
 named CHECK there, built with the helpers at the top of `schema.ts`; a new rule goes into both,
@@ -57,7 +56,7 @@ bodies, server function arguments, query strings, fetched JSON, env) is decoded 
 `src/server/input.ts` and `src/server/effect/schema.ts`).
 
 Server operations compose typed **Effect v4** effects backed by `src/server/effect/` (`Database`
-service with `dbQuery`/`dbTransaction` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
+service with `dbQuery` and Drizzle D1 `db.batch` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
 `errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect`/
 `decodeJsonEffect` in `schema.ts`).
 
@@ -110,8 +109,8 @@ revalidates active queries after `action()`-wrapped server function calls, so an
 runs Chrome (page checks) is a plain `"use server"` function, not a query or action. Every desk server function and desk endpoint
 calls `requireUser()` first (`src/server/auth.ts`); the page guard doesn't cover them. The one
 exception is the scheduled page check (`/api/desk/page-checks`, `src/server/page-check-job.ts`):
-Vercel Cron calls it daily and a GitHub Action (`.github/workflows/page-checks.yml`) every 15
-minutes and after each production deploy, both with `CRON_SECRET`, and it seals a session only for its own Chrome
+A GitHub Action (`.github/workflows/page-checks.yml`) every 15
+minutes and after each deploy with `CRON_SECRET`, and it seals a session only for its own Chrome
 to measure every CV and letter without a page check on this build; first it reads the company
 job boards that are due (`runDueCollectors`), then describes the postings' new companies
 (`checkCompanies`), then finds the text of ads that came without one (`fillAdTexts`), then
@@ -162,7 +161,7 @@ classes through `styles.x` or `styles["x--y"]`. Don't mix them up: a global clas
 through `styles` is `undefined`, a module class written as a string never matches.
 
 **Dark mode** is a `color-mode` cookie (`light`/`dark`/`system`, `src/lib/color-mode.ts`).
-SSR stays cookie-independent (`src/Document.tsx`) so public pages can be Edge-ISR cached without
+SSR stays cookie-independent (`src/Document.tsx`) so public pages can be edge cached without
 varying by cookie; a tiny blocking inline script as the first child of `<head>`
 (`src/color-mode-script.ts`) reads the `color-mode` cookie (or `prefers-color-scheme` when
 `system`/unset) and toggles `<html class="dark">` synchronously before first paint.
@@ -171,13 +170,9 @@ varying by cookie; a tiny blocking inline script as the first child of `<head>`
 **Icons** are Tabler SVG paths inlined as components in `src/components/icons.tsx`; no icon
 runtime ships.
 
-**Caching and route rules** live in `nitro({ routeRules })` in `vite.config.ts`: ISR on
-`/`, `/curriculum`, `/sitemap.xml`, `/api/cv-home`, `/api/cv-website` and `/christoph-stach-cv.pdf`;
-`X-Robots-Tag` on `/api/**`, `/auth/**`, `/cv-print`, `/desk/**` and `/login`; long-lived
-`Cache-Control` on `/images/**` and `/favicon.svg`; `/about-me` 301-redirects to `/`;
-`maxDuration: 60` for the PDF. When the desk changes content, `revalidatePaths`
-(`src/server/cv-pdf.ts`, paths from `src/server/cv-public-paths.ts`) renews those caches with
-`ISR_BYPASS_TOKEN`. The sitemap is served dynamically from `src/routes/sitemap.xml.ts`.
+**Caching and route rules** are split between `src/server/edge-cache.ts` and
+`vite.config.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API.
+The desk and deploy workflow purge affected URLs via Cloudflare. See the README for bindings.
 
 **Desk and auth.** GitHub OAuth (`src/routes/auth/github.ts`, with a `state` cookie) creates a
 session only for `DESK_GITHUB_USER_ID`. The session is h3's sealed cookie, from `nitro/h3`
@@ -267,7 +262,7 @@ file.) Due are postings
 not dismissed, not applied to, and unscored or scored before the notes last changed; the
 scheduled job scores them newest first, one at a time, "Score now" and a posting's "Score
 again" on demand. New postings from a collector or "Add by URL" are scored as they come in
-(`scoreSoon`: after the response through Vercel's `waitUntil` where the request has it). A run stops at the first failure.
+(`scoreSoon`: after the response through the Worker's `waitUntil` where the request has it). A run stops at the first failure.
 
 **Ad texts** fill postings that came without one (LinkedIn's mails; `src/server/ad-texts.ts`):
 the company's boards at Greenhouse, Lever, Ashby and Personio are read under names guessed from
@@ -304,8 +299,8 @@ layout (`COVER_LETTER_MARGIN_MM`), and its page check flags more than one page. 
   `google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=public/images/og.png tools/og-card.html`
 - The downloadable CV (`/christoph-stach-cv.pdf`) is not a file in the repo. Its route prints
   the `/cv-print` page through `src/server/cv-pdf.ts` (one Chrome at a time per instance) with
-  `puppeteer-core` (`@sparticuz/chromium`, or the Chrome in `CV_PDF_CHROME_PATH` off Linux), and
-  ISR caches it. Page breaks are CSS rules in `CvDocument.module.css`; don't tune the spacing to
+  `puppeteer-core` locally and `@cloudflare/puppeteer` on Browser Run, and
+  the Cache API caches it. Page breaks are CSS rules in `CvDocument.module.css`; don't tune the spacing to
   move a break (a CV fills its pages with its layout steps). The CV editor shows how
   full each page is (`src/server/desk-cvs.ts`, `DeskCvPdf.tsx`, rules in
   `src/lib/cv-layout.ts`); the result is stored as `page_fills` with the `BUILD_ID` that made

@@ -5,8 +5,8 @@ import { companies } from "../../server/db/schema";
 import { COMPANY_FIELDS, COMPANY_FUNDINGS } from "../data/companies";
 import type { Company, CompanyRecord, CompanySource } from "../data/companies";
 import { companyKey } from "../lib/posting";
-import type { DatabaseTransaction } from "./db";
-import { type Database, dbQuery, dbTransaction, isPgErrorCode } from "./effect/db";
+import type { DatabaseClient } from "./db";
+import { type Database, dbQuery, isUniqueViolation } from "./effect/db";
 import {
   type ConfigError,
   ConflictError,
@@ -52,7 +52,7 @@ function notFound(id: string): NotFoundError {
 
 /** The id of the company with this matching key; undefined if none, or only `except` has it. */
 async function findCompanyWithKey(
-  tx: DatabaseTransaction,
+  tx: DatabaseClient,
   key: string,
   except = "",
 ): Promise<string | undefined> {
@@ -115,7 +115,7 @@ function conflictOnDuplicateKey(
   companyName: string,
 ): (error: DatabaseError) => Effect.Effect<never, ConflictError | DatabaseError> {
   return (error) =>
-    isPgErrorCode(error, "23505")
+    isUniqueViolation(error)
       ? new ConflictError({
           message: `"${companyName}" is described already.`,
           cause: error,
@@ -128,7 +128,7 @@ function createCompanyEffect(
   company: Company,
 ): Effect.Effect<void, ConflictError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<CreateCompanyOutcome>(async (tx) => {
+    const outcome = yield* dbQuery<CreateCompanyOutcome>(async (tx) => {
       const twin = await findCompanyWithKey(tx, companyKey(company.name));
 
       if (twin !== undefined) {
@@ -169,7 +169,7 @@ function saveCompanyEffect(
   company: Company,
 ): Effect.Effect<void, NotFoundError | ConflictError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<SaveCompanyOutcome>(async (tx) => {
+    const outcome = yield* dbQuery<SaveCompanyOutcome>(async (tx) => {
       const twin = await findCompanyWithKey(tx, companyKey(company.name), company.id);
 
       if (twin !== undefined) {
@@ -215,6 +215,28 @@ interface FoundFacts {
   sources: CompanySource[];
 }
 
+/** Inserts missing companies in a single D1 batch, ignoring concurrent duplicates. */
+function createCompaniesBatchEffect(
+  entries: ReadonlyArray<Company>,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  if (entries.length === 0) {
+    return Effect.void;
+  }
+
+  return dbQuery(async (db) => {
+    const queries = entries.map((company) =>
+      db
+        .insert(companies)
+        .values({ id: company.id, ...columns(company) })
+        .onConflictDoNothing(),
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not add missing companies.");
+}
+
 /** Stores what the sources found and when; leaves the save time alone. */
 function storeFactsEffect(
   id: string,
@@ -228,6 +250,30 @@ function storeFactsEffect(
         .where(eq(companies.id, id)),
     "Could not save company facts.",
   ).pipe(Effect.asVoid);
+}
+
+/** Stores found facts for multiple companies in a single D1 batch. */
+function storeFactsBatchEffect(
+  items: ReadonlyArray<{ id: string; facts: FoundFacts }>,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  if (items.length === 0) {
+    return Effect.void;
+  }
+
+  const checkedAt = new Date();
+
+  return dbQuery(async (db) => {
+    const queries = items.map(({ id, facts }) =>
+      db
+        .update(companies)
+        .set({ ...facts, checkedAt })
+        .where(eq(companies.id, id)),
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not save company facts.");
 }
 
 function deleteCompanyEffect(
@@ -280,6 +326,7 @@ async function deleteCompany(id: string): Promise<void> {
 }
 
 export {
+  createCompaniesBatchEffect,
   createCompany,
   createCompanyEffect,
   deleteCompany,
@@ -293,6 +340,7 @@ export {
   saveCompany,
   saveCompanyEffect,
   storeFacts,
+  storeFactsBatchEffect,
   storeFactsEffect,
 };
 export type { FoundFacts };

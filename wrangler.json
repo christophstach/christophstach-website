@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "christophstach-website-local",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "christophstach-website-local",
+      "database_id": "local",
+      "migrations_dir": "server/db/migrations"
+    }
+  ]
+}

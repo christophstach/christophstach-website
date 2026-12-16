@@ -24,8 +24,7 @@ import {
   NotFoundError,
   UnauthorizedError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 import { readJsonEffect } from "./input";
@@ -34,7 +33,7 @@ import {
   addPostingsEffect,
   dismissClosedEffect,
   postingsWithRawEffect,
-  updateFoundEffect,
+  updateFoundBatchEffect,
 } from "./postings";
 
 // The collectors: their rows, their secrets, and their runs. One the desk is
@@ -44,9 +43,6 @@ import {
 
 /** How long a job board rests between two scheduled runs. */
 const BOARD_INTERVAL_MS = 6 * 60 * 60 * 1000;
-
-/** Parallel database writes when rereading a collector's stored postings. */
-const REREAD_CONCURRENCY = 8;
 
 type CollectorRow = typeof collectors.$inferSelect;
 
@@ -172,7 +168,7 @@ function createCollectorEffect(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `Collector "${id}" exists.`, cause: error })
             : error,
       ),
@@ -193,22 +189,22 @@ function updateCollectorEffect(
 ): Effect.Effect<void, NotFoundError | BadRequestError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
     const { board, ...rest } = change;
-    const outcome = yield* dbTransaction<UpdateCollectorOutcome>(async (tx) => {
-      const [row] = await tx.select().from(collectors).where(eq(collectors.id, id));
-
-      if (row === undefined) {
-        return { _tag: "notFound" };
-      }
-
-      if (board !== undefined && !isPullCollector(row.type)) {
-        return { _tag: "invalidBoard" };
-      }
-
-      await tx
-        .update(collectors)
-        .set({ ...rest, ...(board === undefined ? {} : { board }), updatedAt: new Date() })
-        .where(eq(collectors.id, id));
-
+    const outcome = yield* dbQuery<UpdateCollectorOutcome>(async (tx) => {
+      const [rows] = await tx.batch([
+        tx.select({ type: collectors.type }).from(collectors).where(eq(collectors.id, id)),
+        tx
+          .update(collectors)
+          .set({ ...rest, ...(board === undefined ? {} : { board }), updatedAt: new Date() })
+          .where(
+            and(
+              eq(collectors.id, id),
+              board === undefined ? undefined : eq(collectors.type, "ats-board"),
+            ),
+          ),
+      ]);
+      const [row] = rows;
+      if (!row) return { _tag: "notFound" };
+      if (board !== undefined && !isPullCollector(row.type)) return { _tag: "invalidBoard" };
       return { _tag: "updated" };
     }, "Could not update collector.");
 
@@ -229,24 +225,18 @@ function renewSecretEffect(
   id: string,
 ): Effect.Effect<string, NotFoundError | BadRequestError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<RenewSecretOutcome>(async (tx) => {
-      const [row] = await tx.select().from(collectors).where(eq(collectors.id, id));
-
-      if (row === undefined) {
-        return { _tag: "notFound" };
-      }
-
-      if (isPullCollector(row.type)) {
-        return { _tag: "pullCollector" };
-      }
-
+    const outcome = yield* dbQuery<RenewSecretOutcome>(async (tx) => {
       const { secret, secretHash } = newSecret();
-
-      await tx
-        .update(collectors)
-        .set({ secretHash, updatedAt: new Date() })
-        .where(eq(collectors.id, id));
-
+      const [rows] = await tx.batch([
+        tx.select({ type: collectors.type }).from(collectors).where(eq(collectors.id, id)),
+        tx
+          .update(collectors)
+          .set({ secretHash, updatedAt: new Date() })
+          .where(and(eq(collectors.id, id), eq(collectors.type, "linkedin-email"))),
+      ]);
+      const [row] = rows;
+      if (!row) return { _tag: "notFound" };
+      if (isPullCollector(row.type)) return { _tag: "pullCollector" };
       return { _tag: "renewed", secret };
     }, "Could not renew collector secret.");
 
@@ -285,8 +275,9 @@ function deleteCollectorEffect(
 /** Whether the request carries the collector's secret as `Authorization: Bearer <secret>`. */
 function hasSecret(request: Request, secretHash: string): boolean {
   const given = /^Bearer (.+)$/u.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
-  const expected = Buffer.from(secretHash, "hex");
-  const actual = Buffer.from(hashSecret(given), "hex");
+  const encoder = new TextEncoder();
+  const expected = encoder.encode(secretHash);
+  const actual = encoder.encode(hashSecret(given));
 
   return given !== "" && actual.length === expected.length && timingSafeEqual(actual, expected);
 }
@@ -553,11 +544,7 @@ function rereadCollectorEffect(
       return found === undefined ? [] : [{ id: posting.id, found }];
     });
 
-    yield* Effect.forEach(
-      reread,
-      ({ id: postingId, found }) => updateFoundEffect(postingId, found),
-      { concurrency: REREAD_CONCURRENCY, discard: true },
-    );
+    yield* updateFoundBatchEffect(reread);
 
     return reread.length;
   });

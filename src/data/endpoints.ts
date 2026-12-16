@@ -10,13 +10,13 @@ export const GITHUB_SIGN_IN_PATH = "/auth/github";
 /** Desk sign-in without GitHub, on the local dev server only (404 elsewhere). */
 export const DEV_SIGN_IN_PATH = "/auth/dev";
 
-/** What the home page shows of the CV (ISR-cached JSON). */
+/** What the home page shows of the CV (edge-cached JSON). */
 export const CV_HOME_API_PATH = "/api/cv-home";
 
-/** What /curriculum shows of the website CV (ISR-cached JSON). */
+/** What /curriculum shows of the website CV (edge-cached JSON). */
 export const CV_WEBSITE_API_PATH = "/api/cv-website";
 
-/** The scheduled page check, called by Vercel Cron with CRON_SECRET. */
+/** The scheduled page check, called by GitHub Actions with CRON_SECRET. */
 export const PAGE_CHECKS_API_PATH = "/api/desk/page-checks";
 
 /** Where a collector is sent job postings, with its secret (POST). */

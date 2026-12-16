@@ -15,21 +15,10 @@ export function AppHeader() {
   return (
     <header class={styles.header}>
       <div class={["container", styles.inner]}>
-        <a
-          id="header-brand"
-          href={paths()}
-          class={styles.brand}
-          aria-label="Christoph Stach — Home"
-        >
-          <span class={styles.brandLong} aria-hidden="true">
-            Christoph
-          </span>
-          <span class={styles.brandShort} aria-hidden="true">
-            C.
-          </span>
-          <span class={styles.brandAccent} aria-hidden="true">
-            Stach
-          </span>
+        <a id="header-brand" href={paths()} class={styles.brand}>
+          <span class={styles.brandLong}>Christoph</span>
+          <span class={styles.brandShort}>C.</span>
+          <span class={styles.brandAccent}>Stach</span>
         </a>
 
         <div class={styles.actions}>

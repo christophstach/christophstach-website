@@ -1,4 +1,4 @@
-export const SITE_URL = "https://christophstach.de";
+export const SITE_URL = "https://christophstach.dev";
 
 export const SITE_OWNER = {
   name: "Christoph Stach",

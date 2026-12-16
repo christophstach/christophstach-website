@@ -31,13 +31,13 @@ import { env } from "virtual:solid-env/server";
 // ad-texts.ts), scores the postings due for it (see posting-score.ts),
 // then measures every CV and cover letter that
 // has no page check on this build (all of them after a deploy, and any written
-// straight to the database), without anyone opening the desk. Vercel Cron
+// straight to the database), without anyone opening the desk. GitHub Actions
 // calls it with CRON_SECRET; it is the one desk endpoint without requireUser().
 
-/** Starts no further check after this long, so a run ends inside the function's 60 s. */
+/** Starts no further check after this long, so a run ends inside the job deadline. */
 const BUDGET_MS = 40_000;
 
-/** Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`. Unset, the endpoint doesn't exist. */
+/** GitHub Actions sends `Authorization: Bearer <CRON_SECRET>`. Unset, the endpoint doesn't exist. */
 function requireCronEffect(
   request: Request,
 ): Effect.Effect<void, NotFoundError | UnauthorizedError> {
@@ -48,8 +48,9 @@ function requireCronEffect(
       return yield* new NotFoundError({ message: "Not found." });
     }
 
-    const given = Buffer.from(request.headers.get("authorization") ?? "");
-    const expected = Buffer.from(`Bearer ${secret}`);
+    const encoder = new TextEncoder();
+    const given = encoder.encode(request.headers.get("authorization") ?? "");
+    const expected = encoder.encode(`Bearer ${secret}`);
 
     if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
       return yield* new UnauthorizedError({ message: "Unauthorized." });
