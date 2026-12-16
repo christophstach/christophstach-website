@@ -24,8 +24,7 @@ import {
   NotFoundError,
   UnauthorizedError,
   dbQuery,
-  dbTransaction,
-  isPgErrorCode,
+  isUniqueViolation,
   runServerEffect,
 } from "./effect";
 import { readJsonEffect } from "./input";
@@ -172,7 +171,7 @@ function createCollectorEffect(
       Effect.catchTag(
         "DatabaseError",
         (error): Effect.Effect<never, ConflictError | DatabaseError> =>
-          isPgErrorCode(error, "23505")
+          isUniqueViolation(error)
             ? new ConflictError({ message: `Collector "${id}" exists.`, cause: error })
             : error,
       ),
@@ -193,22 +192,22 @@ function updateCollectorEffect(
 ): Effect.Effect<void, NotFoundError | BadRequestError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
     const { board, ...rest } = change;
-    const outcome = yield* dbTransaction<UpdateCollectorOutcome>(async (tx) => {
-      const [row] = await tx.select().from(collectors).where(eq(collectors.id, id));
-
-      if (row === undefined) {
-        return { _tag: "notFound" };
-      }
-
-      if (board !== undefined && !isPullCollector(row.type)) {
-        return { _tag: "invalidBoard" };
-      }
-
-      await tx
-        .update(collectors)
-        .set({ ...rest, ...(board === undefined ? {} : { board }), updatedAt: new Date() })
-        .where(eq(collectors.id, id));
-
+    const outcome = yield* dbQuery<UpdateCollectorOutcome>(async (tx) => {
+      const [rows] = await tx.batch([
+        tx.select({ type: collectors.type }).from(collectors).where(eq(collectors.id, id)),
+        tx
+          .update(collectors)
+          .set({ ...rest, ...(board === undefined ? {} : { board }), updatedAt: new Date() })
+          .where(
+            and(
+              eq(collectors.id, id),
+              board === undefined ? undefined : eq(collectors.type, "ats-board"),
+            ),
+          ),
+      ]);
+      const [row] = rows;
+      if (!row) return { _tag: "notFound" };
+      if (board !== undefined && !isPullCollector(row.type)) return { _tag: "invalidBoard" };
       return { _tag: "updated" };
     }, "Could not update collector.");
 
@@ -229,24 +228,18 @@ function renewSecretEffect(
   id: string,
 ): Effect.Effect<string, NotFoundError | BadRequestError | DatabaseError | ConfigError, Database> {
   return Effect.gen(function* () {
-    const outcome = yield* dbTransaction<RenewSecretOutcome>(async (tx) => {
-      const [row] = await tx.select().from(collectors).where(eq(collectors.id, id));
-
-      if (row === undefined) {
-        return { _tag: "notFound" };
-      }
-
-      if (isPullCollector(row.type)) {
-        return { _tag: "pullCollector" };
-      }
-
+    const outcome = yield* dbQuery<RenewSecretOutcome>(async (tx) => {
       const { secret, secretHash } = newSecret();
-
-      await tx
-        .update(collectors)
-        .set({ secretHash, updatedAt: new Date() })
-        .where(eq(collectors.id, id));
-
+      const [rows] = await tx.batch([
+        tx.select({ type: collectors.type }).from(collectors).where(eq(collectors.id, id)),
+        tx
+          .update(collectors)
+          .set({ secretHash, updatedAt: new Date() })
+          .where(and(eq(collectors.id, id), eq(collectors.type, "linkedin-email"))),
+      ]);
+      const [row] = rows;
+      if (!row) return { _tag: "notFound" };
+      if (isPullCollector(row.type)) return { _tag: "pullCollector" };
       return { _tag: "renewed", secret };
     }, "Could not renew collector secret.");
 
