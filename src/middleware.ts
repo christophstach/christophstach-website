@@ -6,6 +6,7 @@ import type { StartMiddleware } from "@solidjs/vite-plugin";
 import { createAPIHandler } from "filesystem-routing/api";
 import { paths } from "./router";
 import { readSessionEffect } from "./server/session";
+import { withPublicCache, workerCache } from "./server/edge-cache";
 import routes from "virtual:file-routes";
 
 /**
@@ -60,6 +61,10 @@ const securityHeaders: StartMiddleware = async (event, next) => {
 
   const url = new URL(event.request.url);
 
+  if (url.hostname === "staging.christophstach.dev") {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   if (url.protocol === "https:" && !headers.has("Strict-Transport-Security")) {
     headers.set("Strict-Transport-Security", HSTS_HEADER);
   }
@@ -78,4 +83,12 @@ const deskGuard: StartMiddleware = async (event, next) => {
   return target === undefined ? next() : Response.redirect(new URL(target, url), 302);
 };
 
-export default [securityHeaders, deskGuard, createAPIHandler(routes)] satisfies StartMiddleware[];
+const edgeCache: StartMiddleware = (event, next) =>
+  withPublicCache(event.request, next, workerCache());
+
+export default [
+  securityHeaders,
+  deskGuard,
+  edgeCache,
+  createAPIHandler(routes),
+] satisfies StartMiddleware[];

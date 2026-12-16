@@ -6,7 +6,7 @@ import monoLatin from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400
 import plexLatin from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
 
 // The document shell, picked up by the src/Document.* convention. It stays
-// cookie-independent on SSR so public pages can be Edge-ISR cached; the inline
+// cookie-independent on SSR so public pages can be edge cached; the inline
 // head script resolves the `color-mode` cookie synchronously before first paint.
 export default function Document(props: ParentProps) {
   return (

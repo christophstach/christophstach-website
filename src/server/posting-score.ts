@@ -515,7 +515,7 @@ async function scorePostings(options: {
   return runServerEffect(scorePostingsEffect(options));
 }
 
-/** A request on Vercel can keep its function running after the response. */
+/** A request with waitUntil can keep its function running after the response. */
 interface Lingering {
   waitUntil: (promise: Promise<unknown>) => void;
 }
@@ -524,7 +524,7 @@ function canLinger(request: Request): request is Request & Lingering {
   return "waitUntil" in request && typeof request.waitUntil === "function";
 }
 
-/** A function ends after 60 s (maxDuration in vite.config.ts), the time after its response included. */
+/** Keep each scoring run within the scheduled HTTP timeout. */
 const FUNCTION_MS = 55_000;
 
 function textThenScoreEffect(
@@ -543,7 +543,7 @@ function textThenScoreEffect(
  * Scores postings that just came in, so a new posting needn't wait for the
  * scheduled job: first their ad's text from the company's board where they
  * came without one, then the score. Where the platform lets the function run
- * on after the response (Vercel's waitUntil), that happens in the background;
+ * on after the response (waitUntil), that happens in the background;
  * elsewhere the caller waits. `started` is when the request began: all of it
  * ends inside the function's time. What doesn't fit the time or the day's
  * requests stays due for the scheduled job.
@@ -572,7 +572,7 @@ function scoreSoonEffect(
  * Scores postings that just came in, so a new posting needn't wait for the
  * scheduled job: first their ad's text from the company's board where they
  * came without one, then the score. Where the platform lets the function run
- * on after the response (Vercel's waitUntil), that happens in the background;
+ * on after the response (waitUntil), that happens in the background;
  * elsewhere the caller waits. `started` is when the request began: all of it
  * ends inside the function's time. What doesn't fit the time or the day's
  * requests stays due for the scheduled job.

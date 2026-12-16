@@ -1,6 +1,6 @@
 # Design
 
-The design brief for christophstach.de. Read it before changing or adding UI, and follow it
+The design brief for christophstach.dev. Read it before changing or adding UI, and follow it
 over any general design advice. `CLAUDE.md` covers how the CSS is organized; this file covers
 how things should look and why.
 

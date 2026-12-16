@@ -6,9 +6,9 @@ import { slugify } from "../lib/cover-letter";
 import { companyKey } from "../lib/posting";
 import {
   type FoundFacts,
-  createCompanyEffect,
+  createCompaniesBatchEffect,
   listCompaniesEffect,
-  storeFactsEffect,
+  storeFactsBatchEffect,
 } from "./companies";
 import { adFacts } from "./company-facts/ad-text";
 import { type WikidataFacts, wikidataFactsEffect } from "./company-facts/wikidata";
@@ -26,9 +26,6 @@ const RECHECK_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** At most this many companies a run; the next run takes the rest. */
 const MAX_PER_RUN = 40;
-
-/** Parallel database writes per company-check batch. */
-const WRITE_CONCURRENCY = 8;
 
 interface CompanyCheckRun {
   /** Company ids checked in this run. */
@@ -78,22 +75,16 @@ function addMissingEffect(
     entries.push({ id, name });
   }
 
-  return Effect.forEach(
-    entries,
-    ({ id, name }) =>
-      createCompanyEffect({
-        id,
-        name,
-        field: "",
-        headquarters: "",
-        funding: "",
-        website: "",
-        note: "",
-      }).pipe(
-        // Another run added it meanwhile.
-        Effect.catchTag("ConflictError", () => Effect.void),
-      ),
-    { concurrency: WRITE_CONCURRENCY, discard: true },
+  return createCompaniesBatchEffect(
+    entries.map(({ id, name }) => ({
+      id,
+      name,
+      field: "",
+      headquarters: "",
+      funding: "",
+      website: "",
+      note: "",
+    })),
   ).pipe(Effect.as(entries.length > 0));
 }
 
@@ -203,28 +194,26 @@ function checkCompaniesEffect(
 
     const postingsByKey = Map.groupBy(postings, (posting) => companyKey(posting.company));
 
-    yield* Effect.forEach(
-      batch,
-      (company) =>
-        Effect.gen(function* () {
-          const key = companyKey(company.name);
-          const ycFacts = yc.get(key);
+    const updates: { id: string; facts: FoundFacts }[] = [];
 
-          // Not in YC and not searched on Wikidata (out of time, or it failed): next run.
-          if (ycFacts === undefined && !wikidata.has(key)) {
-            run.left += 1;
+    for (const company of batch) {
+      const key = companyKey(company.name);
+      const ycFacts = yc.get(key);
 
-            return;
-          }
+      // Not in YC and not searched on Wikidata (out of time, or it failed): next run.
+      if (ycFacts === undefined && !wikidata.has(key)) {
+        run.left += 1;
+        continue;
+      }
 
-          yield* storeFactsEffect(
-            company.id,
-            merge(company, ycFacts, wikidata.get(key), postingsByKey.get(key) ?? []),
-          );
-          run.checked.push(company.id);
-        }),
-      { concurrency: WRITE_CONCURRENCY, discard: true },
-    );
+      updates.push({
+        id: company.id,
+        facts: merge(company, ycFacts, wikidata.get(key), postingsByKey.get(key) ?? []),
+      });
+    }
+
+    yield* storeFactsBatchEffect(updates);
+    run.checked.push(...updates.map(({ id }) => id));
 
     return run;
   });

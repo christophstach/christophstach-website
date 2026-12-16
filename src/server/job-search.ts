@@ -1,6 +1,5 @@
 import "server-only";
 import { Effect } from "effect";
-import { sql } from "drizzle-orm";
 import { jobSearch } from "../../server/db/schema";
 import { type Database, dbQuery } from "./effect/db";
 import type { ConfigError, DatabaseError } from "./effect/errors";
@@ -36,7 +35,7 @@ function saveJobSearchEffect(
       db
         .insert(jobSearch)
         .values({ id: 1, notes })
-        .onConflictDoUpdate({ target: jobSearch.id, set: { notes, updatedAt: sql`now()` } }),
+        .onConflictDoUpdate({ target: jobSearch.id, set: { notes, updatedAt: new Date() } }),
     "Could not save job search notes.",
   ).pipe(Effect.asVoid);
 }

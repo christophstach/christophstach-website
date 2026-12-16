@@ -1,9 +1,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { applications, jobPostings } from "../../server/db/schema";
 import { SALARY_CURRENCIES } from "../data/postings";
 import type { JobPosting, JobPostingRecord, PostingEdit } from "../data/postings";
@@ -134,7 +134,7 @@ function requirePostingEffect(
 }
 
 /** A text column that keeps its value, or takes the new read's if it is empty. */
-function fillEmpty(column: AnyPgColumn, name: string) {
+function fillEmpty(column: AnySQLiteColumn, name: string) {
   return sql`coalesce(nullif(${column}, ''), excluded.${sql.identifier(name)})`;
 }
 
@@ -142,12 +142,12 @@ function fillEmpty(column: AnyPgColumn, name: string) {
  * The earlier of two ISO days, either may be empty. A job in several alerts
  * was posted by the first; Gmail sends the newest mails first.
  */
-function earliestDay(stored: AnyPgColumn, read: SQL) {
-  return sql`coalesce(least(nullif(${stored}, ''), nullif(${read}, '')), '')`;
+function earliestDay(stored: AnySQLiteColumn, read: SQL) {
+  return sql`case when ${stored} = '' then ${read} when ${read} = '' then ${stored} else min(${stored}, ${read}) end`;
 }
 
 /** A salary column that takes the new read's only while no salary is stored. */
-function fillSalary(column: AnyPgColumn, name: string) {
+function fillSalary(column: AnySQLiteColumn, name: string) {
   return sql`case when ${jobPostings.salaryMin} is null and ${jobPostings.salaryMax} is null
     then excluded.${sql.identifier(name)} else ${column} end`;
 }
@@ -172,11 +172,13 @@ function addPostingsEffect(
       return [];
     }
 
-    const rows = yield* dbQuery(
-      (db) =>
+    // Read existing keys in the same D1 batch as the upserts so concurrent
+    // collectors cannot both count a new posting. Keep statements below 100 binds.
+    return yield* dbQuery(async (db) => {
+      const writes = Array.from({ length: Math.ceil(values.length / 3) }, (_, i) =>
         db
           .insert(jobPostings)
-          .values(values)
+          .values(values.slice(i * 3, i * 3 + 3))
           .onConflictDoUpdate({
             target: [jobPostings.source, jobPostings.externalId],
             set: {
@@ -193,12 +195,23 @@ function addPostingsEffect(
               raw: sql`coalesce(nullif(excluded.raw, ''), ${jobPostings.raw})`,
             },
           })
-          // xmax is 0 for a row the insert made, not for one it updated.
-          .returning({ id: jobPostings.id, added: sql<boolean>`(xmax = 0)` }),
-      "Could not save found job postings.",
-    );
-
-    return rows.filter((row) => row.added).map((row) => row.id);
+          .returning({ id: jobPostings.id }),
+      );
+      const [old, ...written] = await db.batch([
+        db
+          .select({ id: jobPostings.id })
+          .from(jobPostings)
+          .where(
+            sql`${jobPostings.id} in (select value from json_each(${JSON.stringify([...byId.keys()])}))`,
+          ),
+        ...writes,
+      ]);
+      const existing = new Set(old.map((row) => row.id));
+      return written
+        .flat()
+        .map((row) => row.id)
+        .filter((id) => !existing.has(id));
+    }, "Could not save found job postings.");
   });
 }
 
@@ -241,7 +254,7 @@ function setPostingsStatusEffect(
         db
           .update(jobPostings)
           .set({ status, updatedAt: new Date() })
-          .where(inArray(jobPostings.id, ids)),
+          .where(sql`${jobPostings.id} in (select value from json_each(${JSON.stringify(ids)}))`),
       "Could not update job postings status.",
     );
   });
@@ -295,7 +308,7 @@ function dismissClosedEffect(
           and(
             eq(jobPostings.collectorId, collectorId),
             eq(jobPostings.status, "new"),
-            notInArray(jobPostings.externalId, openExternalIds),
+            sql`${jobPostings.externalId} not in (select value from json_each(${JSON.stringify(openExternalIds)}))`,
             notInArray(jobPostings.id, applied),
           ),
         )
@@ -324,21 +337,24 @@ function postingsWithRawEffect(
   );
 }
 
-/** Writes what a collector read again, keeping the desk's own edits to status. */
-function updateFoundEffect(
-  id: string,
-  found: FoundPosting,
+/** Writes what a collector read again for multiple postings in a single D1 batch. */
+function updateFoundBatchEffect(
+  items: ReadonlyArray<{ id: string; found: FoundPosting }>,
 ): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  return dbQuery(
-    (db) =>
+  if (items.length === 0) {
+    return Effect.void;
+  }
+
+  const now = new Date();
+
+  return dbQuery(async (db) => {
+    const queries = items.map(({ id, found }) =>
       db
         .update(jobPostings)
         .set({
           company: found.company,
           title: found.title,
           location: found.location,
-          // What the input doesn't state stays: a mail kept without its HTML body
-          // has no workplace or salary, which needn't mean the ad has none.
           ...(found.workplace === "" ? {} : { workplace: found.workplace }),
           ...(found.postedOn === ""
             ? {}
@@ -350,11 +366,23 @@ function updateFoundEffect(
                 salaryMax: found.salaryMax,
                 salaryCurrency: found.salaryCurrency,
               }),
-          updatedAt: new Date(),
+          updatedAt: now,
         })
         .where(eq(jobPostings.id, id)),
-    "Could not update job posting from collector.",
-  ).pipe(Effect.asVoid);
+    );
+    const [first, ...rest] = queries;
+    if (first !== undefined) {
+      await db.batch([first, ...rest]);
+    }
+  }, "Could not update job postings from collector.");
+}
+
+/** Writes what a collector read again, keeping the desk's own edits to status. */
+function updateFoundEffect(
+  id: string,
+  found: FoundPosting,
+): Effect.Effect<void, DatabaseError | ConfigError, Database> {
+  return updateFoundBatchEffect([{ id, found }]);
 }
 
 /** All postings, newest first, each with the application made from it. */
@@ -436,5 +464,6 @@ export {
   setPostingsStatus,
   setPostingsStatusEffect,
   updateFound,
+  updateFoundBatchEffect,
   updateFoundEffect,
 };

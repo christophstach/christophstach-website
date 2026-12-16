@@ -49,17 +49,13 @@ const schema = {
         }),
       ),
     ),
-    // Chrome for printing PDFs off Linux, where the serverless Chromium can't run.
+    // Chrome executable for local printing.
     CV_PDF_CHROME_PATH: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
-    // Renews ISR-cached responses on demand (Vercel). Optional locally.
-    ISR_BYPASS_TOKEN: optionalSetting(Schema.String.check(Schema.isMinLength(32))),
-    // Vercel Cron sends it to the scheduled page check (/api/desk/page-checks).
-    // Unset, that endpoint answers 404.
+    // Zone-scoped cache purge token. Local development skips edge caching.
+    CACHE_PURGE_TOKEN: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
+    CLOUDFLARE_ZONE_ID: optionalSetting(Schema.String.check(Schema.isPattern(/^[a-f0-9]{32}$/iu))),
+    // GitHub Actions authenticates page checks with this secret.
     CRON_SECRET: optionalSetting(Schema.String.check(Schema.isMinLength(16))),
-    // Postgres (Neon). Optional at boot; the database code throws when it's
-    // missing at use. Migrations prefer the unpooled URL.
-    DATABASE_URL: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
-    DATABASE_URL_UNPOOLED: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
     // An OpenRouter key for scoring postings (src/server/posting-score.ts),
     // from an account without credit, so it can't be charged. Unset, scoring
     // doesn't run.

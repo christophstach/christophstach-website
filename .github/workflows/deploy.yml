@@ -1,0 +1,108 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Target environment
+        type: choice
+        options: [production, staging]
+        required: true
+      database_only:
+        description: Only provision and migrate D1 (before data import)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.stage || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.stage || 'staging' }}
+    env:
+      STAGE: ${{ inputs.stage || 'staging' }}
+      DATABASE_ONLY: ${{ inputs.database_only || false }}
+      ENABLE_LEGACY_REDIRECTS: ${{ vars.ENABLE_LEGACY_REDIRECTS || 'false' }}
+    steps:
+      - name: Check deployment setup
+        id: setup
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          READY: ${{ vars.PRODUCTION_DATA_READY }}
+        run: |
+          if [[ -z "$TOKEN" || -z "$ACCOUNT" ]]; then
+            echo "Cloudflare deploy skipped. Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the $STAGE environment." >> "$GITHUB_STEP_SUMMARY"
+            [[ "$GITHUB_EVENT_NAME" == push ]] && exit 0
+            exit 1
+          fi
+          if [[ "$STAGE" == production && "$DATABASE_ONLY" != true && "$READY" != true ]]; then
+            echo "::error::Import and verify production data before setting PRODUCTION_DATA_READY=true."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready
+      - uses: pnpm/action-setup@v4
+        if: steps.setup.outputs.ready
+      - uses: actions/setup-node@v4
+        if: steps.setup.outputs.ready
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Build Worker
+        if: steps.setup.outputs.ready
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Provision with Alchemy
+        if: steps.setup.outputs.ready
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          GITHUB_CLIENT_ID: ${{ vars.OAUTH_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
+          DESK_GITHUB_USER_ID: ${{ vars.DESK_GITHUB_USER_ID }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
+        run: |
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]] || {
+            echo "::error::Deploy the current main commit."
+            exit 1
+          }
+          for key in CLOUDFLARE_ZONE_ID CACHE_PURGE_TOKEN SESSION_SECRET GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET DESK_GITHUB_USER_ID CRON_SECRET; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing $key"; exit 1; }
+          done
+          [[ -n "$OPENROUTER_API_KEY" ]] || unset OPENROUTER_API_KEY
+          [[ -n "$JOB_SCORE_MODEL" ]] || unset JOB_SCORE_MODEL
+          args=()
+          if [[ "$DATABASE_ONLY" == true ]]; then
+            args+=(--include Database)
+          elif [[ "$STAGE" == production && "$ENABLE_LEGACY_REDIRECTS" == true ]]; then
+            curl -fsS https://christophstach.dev/api/cv-website | jq -e 'type == "object"' >/dev/null
+          fi
+          pnpm --filter @christophstach/infra run deploy --stage "$STAGE" --yes "${args[@]}"
+      - name: Purge and verify public routes
+        if: steps.setup.outputs.ready && !inputs.database_only
+        env:
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: bash infra/smoke.sh

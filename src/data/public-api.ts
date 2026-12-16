@@ -1,5 +1,5 @@
 // The public data endpoints' answers, shared by the routes that build them
-// and the pages that read them (through the ISR cache, so they arrive as JSON).
+// and the pages that read them (through the edge cache, so they arrive as JSON).
 import { Schema } from "effect";
 
 const MutableStringsSchema = Schema.mutable(Schema.Array(Schema.String));

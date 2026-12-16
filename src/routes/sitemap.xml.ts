@@ -26,7 +26,7 @@ function formatSitemapXml(updatedAt: string | null): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-// Dynamic XML sitemap for the public indexable pages, cached with ISR and
+// Dynamic XML sitemap for the public indexable pages, cached at the edge and
 // renewed whenever CV content changes in the desk. Falls back safely without
 // `<lastmod>` if the database is unreachable.
 export const GET: APIHandler = () =>

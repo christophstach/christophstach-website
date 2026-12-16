@@ -334,6 +334,13 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/robots.txt";
+      page: false;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/robots.txt"), Extract<"GET", keyof typeof import("./src/routes/robots.txt")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/robots.txt"), Extract<"GET", keyof typeof import("./src/routes/robots.txt")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/sitemap.xml";
       page: false;
       $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/sitemap.xml"), Extract<"GET", keyof typeof import("./src/routes/sitemap.xml")>>>;
