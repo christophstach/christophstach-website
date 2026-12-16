@@ -1,8 +1,9 @@
 import "server-only";
-import type { D1Database } from "@cloudflare/workers-types";
+import type { Ai, D1Database } from "@cloudflare/workers-types";
 
 interface Bindings {
   DB: D1Database;
+  AI?: Ai;
   BROWSER?: Parameters<typeof import("@cloudflare/puppeteer").launch>[0];
 }
 

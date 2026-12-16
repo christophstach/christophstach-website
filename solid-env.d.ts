@@ -27,7 +27,6 @@ declare module 'virtual:solid-env/server' {
     readonly "CACHE_PURGE_TOKEN": __Out<__Schema["server"]["CACHE_PURGE_TOKEN"]>;
     readonly "CLOUDFLARE_ZONE_ID": __Out<__Schema["server"]["CLOUDFLARE_ZONE_ID"]>;
     readonly "CRON_SECRET": __Out<__Schema["server"]["CRON_SECRET"]>;
-    readonly "OPENROUTER_API_KEY": __Out<__Schema["server"]["OPENROUTER_API_KEY"]>;
     readonly "JOB_SCORE_MODEL": __Out<__Schema["server"]["JOB_SCORE_MODEL"]>;
   };
   export { env };

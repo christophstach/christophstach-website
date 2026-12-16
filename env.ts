@@ -56,14 +56,11 @@ const schema = {
     CLOUDFLARE_ZONE_ID: optionalSetting(Schema.String.check(Schema.isPattern(/^[a-f0-9]{32}$/iu))),
     // GitHub Actions authenticates page checks with this secret.
     CRON_SECRET: optionalSetting(Schema.String.check(Schema.isMinLength(16))),
-    // An OpenRouter key for scoring postings (src/server/posting-score.ts),
-    // from an account without credit, so it can't be charged. Unset, scoring
-    // doesn't run.
-    OPENROUTER_API_KEY: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
-    // The OpenRouter model that scores postings, e.g.
-    // "nvidia/nemotron-3.5-super-vl:free". Only a model whose every endpoint
-    // is free runs; unset, the default one does.
-    JOB_SCORE_MODEL: optionalSetting(Schema.String.check(Schema.isPattern(/^[\w.-]+\/[\w.:-]+$/u))),
+    // Optional Cloudflare Workers AI model for scoring postings
+    // (src/server/posting-score.ts), e.g. "@cf/meta/llama-3.3-70b-instruct-fp8-fast".
+    JOB_SCORE_MODEL: optionalSetting(
+      Schema.String.check(Schema.isPattern(/^@(?:cf|hf)\/[\w.-]+\/[\w.:-]+$/u)),
+    ),
   },
 };
 
