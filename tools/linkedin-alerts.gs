@@ -4,7 +4,7 @@
  * at script.google.com, signed in to the Gmail account that gets the alerts.
  *
  * Project Settings → Script Properties:
- *   DESK_ENDPOINT  the collector's address, e.g. https://christophstach.de/api/collectors/linkedin-alerts
+ *   DESK_ENDPOINT  the collector's address, e.g. https://christophstach.dev/api/collectors/linkedin-alerts
  *   DESK_SECRET    the collector's secret, shown once when it's made
  *
  * Run `install` once: it allows the script into Gmail and runs `collect` every

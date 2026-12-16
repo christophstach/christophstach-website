@@ -31,14 +31,14 @@ const PAGE_META: Partial<Record<string, PageMetaConfig>> = {
   [paths.impressum()]: {
     title: "Impressum",
     description:
-      "Impressum und Angaben gemäß § 5 DDG sowie § 18 Abs. 2 MStV für christophstach.de.",
+      "Impressum und Angaben gemäß § 5 DDG sowie § 18 Abs. 2 MStV für christophstach.dev.",
     ogLocale: "de_DE",
     noindex: true,
   },
   [paths.datenschutz()]: {
     title: "Datenschutz",
     ogTitle: "Datenschutz · Christoph Stach",
-    description: "Datenschutzerklärung gemäß Art. 13 DSGVO und § 25 TDDDG für christophstach.de.",
+    description: "Datenschutzerklärung gemäß Art. 13 DSGVO und § 25 TDDDG für christophstach.dev.",
     ogLocale: "de_DE",
   },
   [paths.login()]: {
