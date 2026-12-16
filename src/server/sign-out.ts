@@ -4,7 +4,7 @@ import { getRequestEvent } from "@solidjs/web";
 import { runServerEffect } from "./effect/runtime";
 import { clearSessionEffect } from "./session";
 
-// The body of the desk's sign-out server function (src/lib/desk/session.ts),
+// The body of the admin's sign-out server function (src/lib/admin/session.ts),
 // which imports this module dynamically. Its own module, imported nowhere
 // else, so the dynamic import splits it off; session.ts itself is imported
 // statically by the middleware and the auth routes.

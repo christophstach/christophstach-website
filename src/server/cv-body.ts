@@ -12,7 +12,7 @@ import {
 } from "./input";
 
 /**
- * A CV as the desk sends it. A tab opened before a deploy may lack the
+ * A CV as the admin sends it. A tab opened before a deploy may lack the
  * newer fields: no note counts as empty, no core technologies or layout keeps
  * the stored ones.
  */
@@ -64,7 +64,7 @@ function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
 }
 
 /**
- * Checks the shape of a CV sent by the desk; the route's id wins over
+ * Checks the shape of a CV sent by the admin; the route's id wins over
  * any id in the body. Whether its ids exist in the content is saveCv's check.
  */
 function parseCvBodyEffect(id: string, body: unknown): Effect.Effect<CvBody, BadRequestError> {
@@ -93,7 +93,7 @@ function parseCvBodyEffect(id: string, body: unknown): Effect.Effect<CvBody, Bad
 }
 
 /**
- * Checks the shape of a CV sent by the desk; the route's id wins over
+ * Checks the shape of a CV sent by the admin; the route's id wins over
  * any id in the body. Whether its ids exist in the content is saveCv's check.
  */
 function parseCvBody(id: string, body: unknown): CvBody {

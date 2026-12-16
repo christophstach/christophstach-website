@@ -2,13 +2,13 @@ import type { Profile } from "./cv";
 
 type CoverLetterLanguage = "en" | "de";
 
-/** A cover letter for one application, stored in the database and edited in the desk. */
+/** A cover letter for one application, stored in the database and edited in the admin. */
 interface CoverLetter {
-  /** URL slug, e.g. /desk/cover-letters/acme-frontend. */
+  /** URL slug, e.g. /admin/cover-letters/acme-frontend. */
   id: string;
-  /** Desk only: how the desk lists it. Never printed. */
+  /** Admin only: how the admin lists it. Never printed. */
   label: string;
-  /** Desk only: what it is for. Never printed. */
+  /** Admin only: what it is for. Never printed. */
   note: string;
   /** The application it belongs to: its job, and its CV, whose role prints under the name. */
   applicationId: string;
@@ -25,7 +25,7 @@ interface CoverLetter {
   closing: string;
 }
 
-/** A letter as the desk lists it, with its last page check and its application's job. */
+/** A letter as the admin lists it, with its last page check and its application's job. */
 interface CoverLetterRecord extends CoverLetter {
   /** How full each page was, 0 to 1; empty if there was no check on this build. */
   pageFills: number[];
@@ -41,7 +41,7 @@ type PrintedFields =
   | "body"
   | "closing";
 
-/** What a letter prints: no desk-only field reaches the page. */
+/** What a letter prints: no admin-only field reaches the page. */
 interface PrintedCoverLetter extends Pick<CoverLetter, PrintedFields> {
   profile: Profile;
   role: string;

@@ -8,8 +8,8 @@ import { checkCompaniesEffect } from "./company-check";
 import type { CompanyCheckRun } from "./company-check";
 import { listCoverLettersEffect } from "./cover-letters";
 import { listCvsEffect } from "./cvs";
-import { storedPagesEffect } from "./desk-cvs";
-import { letterPagesEffect } from "./desk-letters";
+import { storedPagesEffect } from "./admin-cvs";
+import { letterPagesEffect } from "./admin-letters";
 import {
   type AppError,
   type ConfigError,
@@ -31,8 +31,8 @@ import { env } from "virtual:solid-env/server";
 // ad-texts.ts), scores the postings due for it (see posting-score.ts),
 // then measures every CV and cover letter that
 // has no page check on this build (all of them after a deploy, and any written
-// straight to the database), without anyone opening the desk. GitHub Actions
-// calls it with CRON_SECRET; it is the one desk endpoint without requireUser().
+// straight to the database), without anyone opening the admin. GitHub Actions
+// calls it with CRON_SECRET; it is the one admin endpoint without requireUser().
 
 /** Starts no further check after this long, so a run ends inside the job deadline. */
 const BUDGET_MS = 40_000;
@@ -92,10 +92,10 @@ function runPageCheckJobEffect(
     yield* requireCronEffect(request);
 
     const started = yield* Clock.currentTimeMillis;
-    // Chrome prints desk pages, which need a session; the server seals one for
-    // the desk's own account, and only Chrome gets it.
+    // Chrome prints admin pages, which need a session; the server seals one for
+    // the admin's own account, and only Chrome gets it.
     const cookie = yield* serverSessionCookieEffect(request, {
-      githubId: env.DESK_GITHUB_USER_ID,
+      githubId: env.ADMIN_GITHUB_USER_ID,
       login: "page-check",
       avatarUrl: "",
     });

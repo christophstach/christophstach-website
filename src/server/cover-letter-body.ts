@@ -27,7 +27,7 @@ const CoverLetterBodySchema = Schema.Struct({
   closing: trimmedSchema(NOT_LETTER),
 }).annotate({ message: NOT_LETTER });
 
-/** Checks the shape of a cover letter sent by the desk; the route's id wins. */
+/** Checks the shape of a cover letter sent by the admin; the route's id wins. */
 function parseCoverLetterBodyEffect(
   id: string,
   body: unknown,
@@ -41,7 +41,7 @@ function parseCoverLetterBodyEffect(
   });
 }
 
-/** Checks the shape of a cover letter sent by the desk; the route's id wins. */
+/** Checks the shape of a cover letter sent by the admin; the route's id wins. */
 function parseCoverLetterBody(id: string, body: unknown): CoverLetter {
   const exit = Effect.runSyncExit(parseCoverLetterBodyEffect(id, body));
 

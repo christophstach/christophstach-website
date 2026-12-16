@@ -112,7 +112,7 @@ function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
   throw Cause.squash(exit.cause);
 }
 
-/** Checks a timeline entry sent by the desk; the route's id wins. */
+/** Checks a timeline entry sent by the admin; the route's id wins. */
 function parseEntryBodyEffect(
   id: string,
   body: unknown,
@@ -144,12 +144,12 @@ function parseEntryBodyEffect(
   });
 }
 
-/** Checks a timeline entry sent by the desk; the route's id wins. */
+/** Checks a timeline entry sent by the admin; the route's id wins. */
 function parseEntryBody(id: string, body: unknown): EntryRecord {
   return runSyncBody(parseEntryBodyEffect(id, body));
 }
 
-/** Checks the full, ordered list of skill groups sent by the desk. */
+/** Checks the full, ordered list of skill groups sent by the admin. */
 function parseSkillGroupsBodyEffect(
   body: unknown,
 ): Effect.Effect<SkillGroupRecord[], BadRequestError> {
@@ -172,12 +172,12 @@ function parseSkillGroupsBodyEffect(
   });
 }
 
-/** Checks the full, ordered list of skill groups sent by the desk. */
+/** Checks the full, ordered list of skill groups sent by the admin. */
 function parseSkillGroupsBody(body: unknown): SkillGroupRecord[] {
   return runSyncBody(parseSkillGroupsBodyEffect(body));
 }
 
-/** Checks the profile sent by the desk. */
+/** Checks the profile sent by the admin. */
 function parseProfileBodyEffect(body: unknown): Effect.Effect<Profile, BadRequestError> {
   return Effect.map(decodeBodyEffect(ProfileBodySchema, body ?? {}), (profile) => ({
     name: profile.name,
@@ -189,7 +189,7 @@ function parseProfileBodyEffect(body: unknown): Effect.Effect<Profile, BadReques
   }));
 }
 
-/** Checks the profile sent by the desk. */
+/** Checks the profile sent by the admin. */
 function parseProfileBody(body: unknown): Profile {
   return runSyncBody(parseProfileBodyEffect(body));
 }

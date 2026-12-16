@@ -27,7 +27,7 @@ const ATS_READERS: Record<AtsProvider, AtsReader> = { greenhouse, lever, ashby, 
 
 const NOT_BOARD = "Not a job board.";
 
-/** A board as the desk stores and sends it (Effect v4 Schema). */
+/** A board as the admin stores and sends it (Effect v4 Schema). */
 const AtsBoardSchema = Schema.Struct({
   provider: Schema.Literals(ATS_PROVIDERS).annotate({ message: "Pick the board's provider." }),
   board: matchingSchema(BOARD_NAME, "The board's name is letters, digits, dots and hyphens."),

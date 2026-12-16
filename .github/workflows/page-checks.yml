@@ -23,8 +23,8 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           LIVE: ${{ vars.PRODUCTION_LIVE }}
         run: |
-          origin=https://christophstach.de
-          if [[ "$LIVE" == true ]]; then origin=https://christophstach.dev; fi
+          url=https://christophstach.de/api/desk/page-checks
+          if [[ "$LIVE" == true ]]; then url=https://christophstach.dev/api/admin/page-checks; fi
           curl --fail-with-body --silent --show-error --max-time 90 \
             --header "Authorization: Bearer ${CRON_SECRET:?}" \
-            "$origin/api/desk/page-checks" | jq -e 'type == "object"' >/dev/null
+            "$url" | jq -e 'type == "object"' >/dev/null

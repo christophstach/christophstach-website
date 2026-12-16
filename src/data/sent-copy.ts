@@ -100,7 +100,7 @@ interface SentCopy {
 
 const decodeSentCopy = Schema.decodeUnknownResult(SentCopySchema);
 
-/** Parses a stored copy; undefined when it no longer fits what the desk renders. */
+/** Parses a stored copy; undefined when it no longer fits what the admin renders. */
 function readSentCopy(value: unknown): SentCopy | undefined {
   const parsed = decodeSentCopy(value);
 

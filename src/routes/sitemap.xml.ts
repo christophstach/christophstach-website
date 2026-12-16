@@ -27,7 +27,7 @@ function formatSitemapXml(updatedAt: string | null): string {
 }
 
 // Dynamic XML sitemap for the public indexable pages, cached at the edge and
-// renewed whenever CV content changes in the desk. Falls back safely without
+// renewed whenever CV content changes in the admin. Falls back safely without
 // `<lastmod>` if the database is unreachable.
 export const GET: APIHandler = () =>
   runApiEffect(

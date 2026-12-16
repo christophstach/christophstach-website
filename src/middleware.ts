@@ -10,28 +10,28 @@ import { withPublicCache, workerCache } from "./server/edge-cache";
 import routes from "virtual:file-routes";
 
 /**
- * Keeps signed-out requests out of /desk and signed-in ones off /login, before
- * anything renders. Desk server functions and endpoints check the session
+ * Keeps signed-out requests out of /admin and signed-in ones off /login, before
+ * anything renders. Admin server functions and endpoints check the session
  * themselves (requireUser): this only guards the pages.
  */
 /** Where a request for this path has to go instead, given the session; undefined lets it through. */
 function guardedPathEffect(request: Request, path: string): Effect.Effect<string | undefined> {
   return Effect.gen(function* () {
-    const desk = paths.desk();
+    const admin = paths.admin();
     const login = paths.login();
-    const isDesk = path === desk || path === `${desk}/` || path.startsWith(`${desk}/`);
+    const isAdmin = path === admin || path === `${admin}/` || path.startsWith(`${admin}/`);
 
-    if (!isDesk && path !== login) {
+    if (!isAdmin && path !== login) {
       return undefined;
     }
 
     const signedIn = (yield* readSessionEffect(request)) !== undefined;
 
-    if (isDesk) {
+    if (isAdmin) {
       return signedIn ? undefined : login;
     }
 
-    return signedIn ? desk : undefined;
+    return signedIn ? admin : undefined;
   });
 }
 
@@ -76,7 +76,7 @@ const securityHeaders: StartMiddleware = async (event, next) => {
   });
 };
 
-const deskGuard: StartMiddleware = async (event, next) => {
+const adminGuard: StartMiddleware = async (event, next) => {
   const url = new URL(event.request.url);
   const target = await Effect.runPromise(guardedPathEffect(event.request, url.pathname));
 
@@ -88,7 +88,7 @@ const edgeCache: StartMiddleware = (event, next) =>
 
 export default [
   securityHeaders,
-  deskGuard,
+  adminGuard,
   edgeCache,
   createAPIHandler(routes),
 ] satisfies StartMiddleware[];

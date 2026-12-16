@@ -2,7 +2,7 @@ import "server-only";
 
 // What a company's own job ads say about its funding: a YC batch ("YC W25",
 // "Y Combinator S24"), a round ("Series A", "seed-funded") or well-known
-// investors. Free: the text is in the desk already.
+// investors. Free: the text is in the admin already.
 
 /** What the ads say, with the sentence that says it. */
 interface AdFacts {

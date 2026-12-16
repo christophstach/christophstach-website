@@ -18,7 +18,7 @@ type CompanyFunding = "vc" | "public" | "private" | "subsidiary";
 
 /** A company the postings come from, described once for all its postings. */
 interface Company {
-  /** URL slug, e.g. /desk/companies/example-labs. */
+  /** URL slug, e.g. /admin/companies/example-labs. */
   id: string;
   /** As the postings name it, e.g. "Example Labs GmbH". */
   name: string;
@@ -37,13 +37,13 @@ type CompanySourceKind = "yc" | "wikidata" | "ad";
 /** One place a company's facts come from: its YC page, its Wikidata item, or one of its ads. */
 interface CompanySource {
   kind: CompanySourceKind;
-  /** The page; for an ad, the posting's desk id. */
+  /** The page; for an ad, the posting's admin id. */
   url: string;
   /** What it says, e.g. "YC W25" or a sentence from the ad. */
   text: string;
 }
 
-/** A company as the desk lists it, with what the free sources found. */
+/** A company as the admin lists it, with what the free sources found. */
 interface CompanyRecord extends Company {
   /** Its Y Combinator batch, e.g. "W25"; empty if none. */
   batch: string;

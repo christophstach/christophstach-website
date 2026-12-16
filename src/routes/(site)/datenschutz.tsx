@@ -104,9 +104,9 @@ export default function Datenschutz() {
             </li>
             <li>
               <code class={styles.section__code}>oauth-state</code> und{" "}
-              <code class={styles.section__code}>desk-session</code>: Ausschließlich für die
+              <code class={styles.section__code}>admin-session</code>: Ausschließlich für die
               Anmeldung des Website-Betreibers am geschützten Verwaltungsbereich (
-              <code class={styles.section__code}>/desk</code>) über GitHub OAuth. Reguläre
+              <code class={styles.section__code}>/admin</code>) über GitHub OAuth. Reguläre
               Besucherinnen und Besucher dieser Website erhalten diese Cookies nicht; eine
               Verbindung zu GitHub entsteht erst bei aktivem Aufruf der Betreiber-Anmeldung.
             </li>

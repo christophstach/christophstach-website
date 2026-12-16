@@ -18,7 +18,7 @@ type SalaryCurrency = "EUR" | "USD" | "GBP" | "CHF";
 /** Collectors something sends postings to, with their secret. */
 type PushCollectorType = "linkedin-email";
 
-/** Collectors the desk runs itself, on a schedule or from "Run now". */
+/** Collectors the admin runs itself, on a schedule or from "Run now". */
 type PullCollectorType = "ats-board";
 
 /** What a collector understands; each is a module in src/server/collectors/. */
@@ -69,9 +69,9 @@ interface PostingScore {
   scoredAt: string;
 }
 
-/** A job ad in the desk's inbox, private to the desk. */
+/** A job ad in the admin's inbox, private to the admin. */
 interface JobPosting extends JobTerms {
-  /** URL slug, e.g. /desk/postings/linkedin-4012345678. */
+  /** URL slug, e.g. /admin/postings/linkedin-4012345678. */
   id: string;
   /** The collector that found it; empty if added by hand. */
   collectorId: string;
@@ -95,7 +95,7 @@ interface JobPosting extends JobTerms {
   score: PostingScore | null;
 }
 
-/** A posting as the desk lists it. */
+/** A posting as the admin lists it. */
 interface JobPostingRecord extends JobPosting {
   /** The application created from it; empty if none. Having one means it was applied to. */
   applicationId: string;
@@ -105,7 +105,7 @@ interface JobPostingRecord extends JobPosting {
   createdAt: string;
 }
 
-/** What the desk edits of a posting; the rest comes from its source. */
+/** What the admin edits of a posting; the rest comes from its source. */
 type PostingEdit = Pick<
   JobPosting,
   | "company"
@@ -120,9 +120,9 @@ type PostingEdit = Pick<
   | "status"
 >;
 
-/** A collector as the desk lists it. Its secret is never read back. */
+/** A collector as the admin lists it. Its secret is never read back. */
 interface Collector {
-  /** URL slug, e.g. /desk/collectors/linkedin-alerts. */
+  /** URL slug, e.g. /admin/collectors/linkedin-alerts. */
   id: string;
   type: CollectorType;
   label: string;
@@ -186,12 +186,12 @@ const PULL_COLLECTOR_TYPES: readonly PullCollectorType[] = ["ats-board"];
 
 const COLLECTOR_TYPES: readonly CollectorType[] = ["linkedin-email", ...PULL_COLLECTOR_TYPES];
 
-/** Whether the desk runs the collector itself, instead of being sent to. */
+/** Whether the admin runs the collector itself, instead of being sent to. */
 function isPullCollector(type: CollectorType): type is PullCollectorType {
   return PULL_COLLECTOR_TYPES.some((pull) => pull === type);
 }
 
-/** How the desk names each collector type, and what it takes. */
+/** How the admin names each collector type, and what it takes. */
 const COLLECTOR_TYPE_LABELS: Record<CollectorType, { name: string; hint: string }> = {
   "linkedin-email": {
     name: "LinkedIn job alert mails",
@@ -199,7 +199,7 @@ const COLLECTOR_TYPE_LABELS: Record<CollectorType, { name: string; hint: string 
   },
   "ats-board": {
     name: "Company job board",
-    hint: "The desk reads a company's public job board (Greenhouse, Lever, Ashby or Personio) every few hours.",
+    hint: "The admin reads a company's public job board (Greenhouse, Lever, Ashby or Personio) every few hours.",
   },
 };
 

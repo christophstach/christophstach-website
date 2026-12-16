@@ -153,7 +153,7 @@ function fillSalary(column: AnySQLiteColumn, name: string) {
 }
 
 /**
- * Stores what a collector found. A posting the desk has already (same source
+ * Stores what a collector found. A posting the admin has already (same source
  * and id) keeps its status and edits, and only fills what it lacks: an older
  * read may have had no workplace or salary. Answers which were new.
  */
@@ -215,7 +215,7 @@ function addPostingsEffect(
   });
 }
 
-/** Writes what the desk edits of a posting (404 if missing). */
+/** Writes what the admin edits of a posting (404 if missing). */
 function savePostingEffect(
   id: string,
   edit: PostingEdit,
@@ -377,7 +377,7 @@ function updateFoundBatchEffect(
   }, "Could not update job postings from collector.");
 }
 
-/** Writes what a collector read again, keeping the desk's own edits to status. */
+/** Writes what a collector read again, keeping the admin's own edits to status. */
 function updateFoundEffect(
   id: string,
   found: FoundPosting,
@@ -399,7 +399,7 @@ async function requirePosting(id: string): Promise<JobPosting> {
 }
 
 /**
- * Stores what a collector found. A posting the desk has already (same source
+ * Stores what a collector found. A posting the admin has already (same source
  * and id) keeps its status and edits, and only fills what it lacks: an older
  * read may have had no workplace or salary. Answers which were new.
  */
@@ -407,7 +407,7 @@ async function addPostings(found: FoundPosting[], collectorId: string | null): P
   return runServerEffect(addPostingsEffect(found, collectorId));
 }
 
-/** Writes what the desk edits of a posting (404 if missing). */
+/** Writes what the admin edits of a posting (404 if missing). */
 async function savePosting(id: string, edit: PostingEdit): Promise<void> {
   return runServerEffect(savePostingEffect(id, edit));
 }
@@ -438,7 +438,7 @@ async function postingsWithRaw(collectorId: string) {
   return runServerEffect(postingsWithRawEffect(collectorId));
 }
 
-/** Writes what a collector read again, keeping the desk's own edits to status. */
+/** Writes what a collector read again, keeping the admin's own edits to status. */
 async function updateFound(id: string, found: FoundPosting): Promise<void> {
   return runServerEffect(updateFoundEffect(id, found));
 }

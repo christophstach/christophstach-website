@@ -11,7 +11,7 @@ function today(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-/** How the desk names an application, e.g. "Acme, Frontend Engineer". */
+/** How the admin names an application, e.g. "Acme, Frontend Engineer". */
 function applicationName(application: Pick<Application, "company" | "jobTitle">): string {
   return [application.company, application.jobTitle].filter((part) => part !== "").join(", ");
 }
@@ -21,7 +21,7 @@ function isDue(application: Pick<Application, "nextStepOn">, on = today()): bool
   return application.nextStepOn !== "" && application.nextStepOn <= on;
 }
 
-/** The status as a .desk-status: sent is done (green), preparing is neutral. */
+/** The status as a .admin-status: sent is done (green), preparing is neutral. */
 function statusTone(status: ApplicationStatus) {
   return {
     tone: status === "applied" ? ("ok" as const) : ("none" as const),

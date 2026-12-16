@@ -36,7 +36,7 @@ function fetchBoardEffect(
     const response = yield* Effect.tryPromise({
       try: (signal) =>
         fetch(url, {
-          headers: { "user-agent": "Mozilla/5.0 (compatible; desk)" },
+          headers: { "user-agent": "Mozilla/5.0 (compatible; admin)" },
           redirect: "follow",
           signal,
         }),

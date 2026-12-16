@@ -49,7 +49,7 @@ export async function withPublicCache(
     url.search ||
     request.headers.has("authorization") ||
     request.headers.has("range") ||
-    /(?:^|;\s*)desk-session=/u.test(request.headers.get("cookie") ?? "")
+    /(?:^|;\s*)admin-session=/u.test(request.headers.get("cookie") ?? "")
   ) {
     return next();
   }

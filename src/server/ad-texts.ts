@@ -19,9 +19,9 @@ import {
 } from "./effect";
 
 // The text of ads that came without one. LinkedIn's alert mails carry only a
-// job's title, company and place, and the desk never fetches LinkedIn. Many
+// job's title, company and place, and the admin never fetches LinkedIn. Many
 // companies, startups above all, post the same job on their own board at
-// Greenhouse, Lever, Ashby or Personio, which the desk reads anyway: the
+// Greenhouse, Lever, Ashby or Personio, which the admin reads anyway: the
 // board's name is guessed from the company's name and website, and a job
 // with the same title lends its text. A posting is searched for once; a
 // found text makes its score stale, so the model reads it.

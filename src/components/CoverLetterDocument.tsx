@@ -8,9 +8,9 @@ import { paragraphs } from "../lib/cover-letter";
 import styles from "./CoverLetterDocument.module.css";
 
 /**
- * A cover letter: the print page prints it, the desk editor shows it live
+ * A cover letter: the print page prints it, the admin editor shows it live
  * while writing. The print page owns the @page rule, so this never affects
- * the desk.
+ * the admin.
  */
 export function CoverLetterDocument(props: { letter: PrintedCoverLetter }) {
   return (

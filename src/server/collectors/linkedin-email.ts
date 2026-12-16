@@ -12,7 +12,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 // LinkedIn's job alert mails, as the script in Gmail sends them
 // (tools/linkedin-alerts.gs). LinkedIn has no job search API for its
-// members; the alerts are the way its jobs reach the desk. A mail lists each
+// members; the alerts are the way its jobs reach the admin. A mail lists each
 // job as a few lines (title, company, location) and a link to
 // linkedin.com/jobs/view/<id>, whose id says which job it is.
 
@@ -44,7 +44,7 @@ const rawSchema = Schema.fromJsonString(
 const decodeBodyResult = Schema.decodeUnknownResult(bodySchema);
 const decodeRawMail = Schema.decodeUnknownOption(rawSchema);
 
-/** A mail as the desk reads it: its bodies as text and its day (YYYY-MM-DD), each may be empty. */
+/** A mail as the admin reads it: its bodies as text and its day (YYYY-MM-DD), each may be empty. */
 interface Mail {
   plain: string;
   html: string;

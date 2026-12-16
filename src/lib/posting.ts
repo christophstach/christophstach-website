@@ -1,4 +1,4 @@
-// How the desk shows and groups postings: salary, workplace, likely duplicates.
+// How the admin shows and groups postings: salary, workplace, likely duplicates.
 import { SALARY_SYMBOLS, WORKPLACE_LABELS } from "../data/postings";
 import type { JobPosting, JobTerms, Workplace } from "../data/postings";
 
@@ -168,7 +168,7 @@ function fromTermsForm(form: JobTermsForm): JobTerms {
   };
 }
 
-/** How the desk groups fit scores: 75+ fits well, under 50 hardly; "none" is unscored. */
+/** How the admin groups fit scores: 75+ fits well, under 50 hardly; "none" is unscored. */
 type FitTone = "high" | "mid" | "low" | "none";
 
 const FIT_TONES: readonly { value: FitTone; label: string }[] = [

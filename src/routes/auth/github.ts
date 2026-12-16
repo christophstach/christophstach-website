@@ -11,8 +11,8 @@ import {
 import { writeSessionEffect } from "../../server/session";
 import { env } from "virtual:solid-env/server";
 
-// GitHub OAuth for the desk: without a code, send the browser to GitHub; with
-// one, exchange it, and sign in only the account in DESK_GITHUB_USER_ID.
+// GitHub OAuth for the admin: without a code, send the browser to GitHub; with
+// one, exchange it, and sign in only the account in ADMIN_GITHUB_USER_ID.
 
 const STATE_COOKIE = "oauth-state";
 const GITHUB_OAUTH_TIMEOUT = Duration.seconds(10);
@@ -138,7 +138,7 @@ function githubUserEffect(
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${token.access_token}`,
-          "User-Agent": "christophstach.dev desk",
+          "User-Agent": "christophstach.dev admin",
         },
       },
       "user profile",
@@ -155,8 +155,8 @@ function signInEffect(request: Request, url: URL, code: string): Effect.Effect<R
   return Effect.gen(function* () {
     const user = yield* githubUserEffect(url, code);
 
-    // The desk is single-user: only the configured GitHub account gets a session.
-    if (user.id !== env.DESK_GITHUB_USER_ID) {
+    // The admin is single-user: only the configured GitHub account gets a session.
+    if (user.id !== env.ADMIN_GITHUB_USER_ID) {
       return redirect(new URL(paths.login({ error: "forbidden" }), url), [clearState]);
     }
 
@@ -166,7 +166,7 @@ function signInEffect(request: Request, url: URL, code: string): Effect.Effect<R
       avatarUrl: user.avatar_url,
     });
 
-    return redirect(new URL(paths.desk(), url), [clearState, ...session]);
+    return redirect(new URL(paths.admin(), url), [clearState, ...session]);
   }).pipe(
     Effect.orElseSucceed(() =>
       redirect(new URL(paths.login({ error: "oauth" }), url), [clearState]),

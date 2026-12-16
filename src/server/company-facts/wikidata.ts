@@ -7,7 +7,7 @@ import { webAddress } from "./yc";
 
 // Wikidata, the free database behind Wikipedia: it knows larger companies, with
 // their country, stock exchange, parent and website. No key. One query searches
-// many names at once (its search runs inside the query service), so the desk
+// many names at once (its search runs inside the query service), so the admin
 // stays well under Wikidata's limits.
 
 const SPARQL_URL = "https://query.wikidata.org/sparql";
@@ -106,7 +106,7 @@ function queryNamesEffect(
         fetch(url, {
           headers: {
             accept: "application/sparql-results+json",
-            "user-agent": "desk-company-facts/1.0",
+            "user-agent": "admin-company-facts/1.0",
           },
           signal,
         }),

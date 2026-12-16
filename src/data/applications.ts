@@ -11,7 +11,7 @@ type ApplicationSource = "portal" | "linkedin" | "recruiter" | "referral" | "dir
 
 /** A person at the company or a recruiter, kept with the application. */
 interface ApplicationContact {
-  /** Stable within the application: keys the desk's list. */
+  /** Stable within the application: keys the admin's list. */
   id: string;
   name: string;
   role: string;
@@ -21,16 +21,16 @@ interface ApplicationContact {
 
 /** One step of the history: a call, an interview, a reply. */
 interface ApplicationEvent {
-  /** Stable within the application: keys the desk's list. */
+  /** Stable within the application: keys the admin's list. */
   id: string;
   /** ISO date, e.g. "2026-11-02". */
   date: string;
   text: string;
 }
 
-/** One job applied for, or about to be, private to the desk. */
+/** One job applied for, or about to be, private to the admin. */
 interface Application extends JobTerms {
-  /** URL slug, e.g. /desk/applications/acme-frontend. */
+  /** URL slug, e.g. /admin/applications/acme-frontend. */
   id: string;
   company: string;
   jobTitle: string;
@@ -54,15 +54,15 @@ interface Application extends JobTerms {
   note: string;
 }
 
-/** What the desk shows of what an application sent (the frozen copy itself is SentCopy). */
+/** What the admin shows of what an application sent (the frozen copy itself is SentCopy). */
 interface SentSummary {
-  /** ISO timestamp; empty when the copy no longer fits what the desk renders. */
+  /** ISO timestamp; empty when the copy no longer fits what the admin renders. */
   sentAt: string;
   hasCv: boolean;
   letters: { id: string; label: string }[];
 }
 
-/** An application as the desk lists it, with its letter. */
+/** An application as the admin lists it, with its letter. */
 interface ApplicationRecord extends Application {
   /** Its cover letter, at most one; null if it has none. */
   letter: { id: string; label: string } | null;
@@ -85,13 +85,13 @@ const APPLICATION_SOURCES: readonly ApplicationSource[] = [
   "other",
 ];
 
-/** How the desk names each status. */
+/** How the admin names each status. */
 const STATUS_LABELS: Record<ApplicationStatus, string> = {
   preparing: "Preparing",
   applied: "Applied",
 };
 
-/** How the desk names each source. */
+/** How the admin names each source. */
 const SOURCE_LABELS: Record<ApplicationSource, string> = {
   portal: "Job portal",
   linkedin: "LinkedIn",

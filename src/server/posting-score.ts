@@ -29,7 +29,7 @@ import { loadJobSearchEffect } from "./job-search";
 import { requirePostingEffect } from "./postings";
 
 // Scores how well each posting fits using Cloudflare Workers AI (env.AI):
-// the CV content and the desk's search notes against the ad. Runs inside the
+// the CV content and the admin's search notes against the ad. Runs inside the
 // Cloudflare Workers AI free tier (10,000 Neurons/day, hard-capped on the Free
 // plan with no overage charges); the scheduled job picks up remaining postings
 // the next day.

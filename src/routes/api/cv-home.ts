@@ -6,7 +6,7 @@ import { runApiEffect } from "../../server/effect";
 
 // What the home page shows of the CV: when and where each job ran (for the
 // years of experience and the companies) and every skill group. Cached with
-// the Cache API, renewed by the desk.
+// the Cache API, renewed by the admin.
 export const GET: APIHandler = () =>
   runApiEffect(
     loadCvHomeEffect().pipe(

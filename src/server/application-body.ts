@@ -52,7 +52,7 @@ const ApplicationBodySchema = Schema.Struct({
   .pipe(Schema.check(salaryInOrderCheck));
 
 /**
- * Checks the shape of an application sent by the desk; the route's id wins.
+ * Checks the shape of an application sent by the admin; the route's id wins.
  * A contact without a name is dropped, the history is sorted by date.
  */
 function parseApplicationBodyEffect(
@@ -83,7 +83,7 @@ function parseApplicationBodyEffect(
 }
 
 /**
- * Checks the shape of an application sent by the desk; the route's id wins.
+ * Checks the shape of an application sent by the admin; the route's id wins.
  * A contact without a name is dropped, the history is sorted by date.
  */
 function parseApplicationBody(id: string, body: unknown): Application {
