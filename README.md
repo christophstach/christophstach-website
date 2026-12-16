@@ -53,11 +53,11 @@ Deploy workflow on the current main commit for production at `christophstach.dev
 
 Configure the staging and production GitHub environments independently.
 
-| Kind      | Names                                                                                                                                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Variables | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID` (the .dev zone), `DESK_GITHUB_USER_ID`, `OAUTH_CLIENT_ID`, plus production cutover flags `PRODUCTION_DATA_READY`, `PRODUCTION_LIVE`, `ENABLE_LEGACY_REDIRECTS` |
-| Secrets   | `CLOUDFLARE_API_TOKEN`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `OAUTH_CLIENT_SECRET`                                                                                                          |
-| Optional  | `JOB_SCORE_MODEL` variable (defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via the Workers AI binding; no API key required)                                                                          |
+| Kind      | Names                                                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variables | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID` (the .dev zone), `DESK_GITHUB_USER_ID`, `DESK_GITHUB_OAUTH_CLIENT_ID`, plus production cutover flags `PRODUCTION_DATA_READY`, `PRODUCTION_LIVE`, `ENABLE_LEGACY_REDIRECTS` |
+| Secrets   | `CLOUDFLARE_API_TOKEN`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `DESK_GITHUB_OAUTH_CLIENT_SECRET`                                                                                                          |
+| Optional  | `JOB_SCORE_MODEL` variable (defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via the Workers AI binding; no API key required)                                                                                      |
 
 Create distinct GitHub OAuth apps with callback URLs ending in `/auth/github` on each
 HTTPS origin. Generate independent random session and cron secrets. Grant deployment
