@@ -254,12 +254,12 @@ a language model reads the CV content, the search notes (one row of `job_search`
 `src/server/job-search.ts`, edited at `/admin/postings/scoring`, query key `admin-job-search`) and
 the CV list, and answers 0–100, up to three reasons and concerns, and the CV to send, which
 "Create application" then picks. It runs through the native Cloudflare Workers AI binding (`env.AI`)
-with `JOB_SCORE_MODEL` (default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`) inside the free tier
+with `JOB_SCORE_MODEL` (default `@cf/google/gemma-4-26b-a4b-it`) inside the free tier
 (10,000 Neurons/day, hard-capped on Free with no overage charges). Due are postings
-not dismissed, not applied to, and unscored or scored before the notes last changed; the
+not dismissed, not applied to, and unscored, scored with another model, or scored before the notes last changed; the
 scheduled job scores them newest first, one at a time, "Score now" and a posting's "Score
 again" on demand. New postings from a collector or "Add by URL" are scored as they come in
-(`scoreSoon`: after the response through the Worker's `waitUntil` where the request has it). A run stops at the first failure.
+(`scoreSoon`: after the response through the Worker's `waitUntil` where the request has it). A run stops early on fatal errors (e.g. quota exhausted) and skips isolated per-posting failures.
 
 **Ad texts** fill postings that came without one (LinkedIn's mails; `src/server/ad-texts.ts`):
 the company's boards at Greenhouse, Lever, Ashby and Personio are read under names guessed from

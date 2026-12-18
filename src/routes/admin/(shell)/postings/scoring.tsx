@@ -16,8 +16,8 @@ import { useDraft } from "../../../../lib/admin/draft";
 
 const PLACEHOLDER = `e.g.
 Senior or staff frontend / full-stack roles, TypeScript, React or Solid.
-Berlin or remote in Germany; no relocation.
-At least €85K a year.
+Remote anywhere (EU, US or worldwide); avoid on-site or location-locked roles.
+High base salary; equity or stock options are a strong plus.
 Product companies over agencies; AI and developer tools welcome.
 No consulting, no on-call heavy ops roles.`;
 
@@ -30,7 +30,8 @@ export default function Scoring() {
   );
   const request = useAdminRequest();
   const [run, setRun] = createSignal<AdminScoreRun>();
-  const due = () => postings().filter((posting) => isScoreDue(posting, search().updatedAt)).length;
+  const due = () =>
+    postings().filter((posting) => isScoreDue(posting, search().updatedAt, search().model)).length;
   const scored = () => postings().filter((posting) => posting.score !== null).length;
   // Ad texts from company boards, for postings that came without one (see ad-texts.ts).
   const textsSearched = () => postings().filter((posting) => posting.adTextCheckedAt !== "").length;

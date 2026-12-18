@@ -408,7 +408,7 @@ function PostingsPanel() {
   const collectors = createMemo(() => getAdminCollectors());
   const fresh = () => postings().filter(isFresh).length;
   const dueForScore = () =>
-    postings().filter((posting) => isScoreDue(posting, search().updatedAt)).length;
+    postings().filter((posting) => isScoreDue(posting, search().updatedAt, search().model)).length;
   // The best fits still to decide on, newest first among equals.
   const best = () =>
     postings()

@@ -192,22 +192,26 @@ function fitTone(posting: Pick<JobPosting, "score">): FitTone {
 
 /**
  * Whether a posting waits for a score, as the server picks them: not
- * dismissed, not applied to, and unscored or scored before the search notes
- * last changed (`notesAt`, an ISO timestamp; empty if never saved).
+ * dismissed, not applied to, and unscored, scored with another model, or
+ * scored before the search notes last changed (`notesAt`, an ISO timestamp;
+ * empty if never saved).
  */
 function isScoreDue(
   posting: Pick<JobPosting, "status" | "score"> & { applicationId: string },
   notesAt: string,
+  model?: string,
 ): boolean {
   return (
     posting.status !== "dismissed" &&
     posting.applicationId === "" &&
-    (posting.score === null || (notesAt !== "" && posting.score.scoredAt < notesAt))
+    (posting.score === null ||
+      (model !== undefined && model !== "" && posting.score.model !== model) ||
+      (notesAt !== "" && posting.score.scoredAt < notesAt))
   );
 }
 
 /** Approximate daily postings within Cloudflare Workers AI's 10,000 free Neurons/day (resets 00:00 UTC). */
-const FREE_SCORES_PER_DAY = 100;
+const FREE_SCORES_PER_DAY = 300;
 
 /**
  * How many postings were scored since midnight UTC: approximate count against
