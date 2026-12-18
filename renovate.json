@@ -7,8 +7,11 @@
   "minimumReleaseAge": "3 days",
   "prConcurrentLimit": 5,
   "rangeStrategy": "bump",
+  "platformAutomerge": true,
+  "automergeStrategy": "squash",
   "lockFileMaintenance": {
     "enabled": true,
+    "automerge": true,
     "schedule": ["before 7am on the first day of the month"]
   },
   "packageRules": [
@@ -18,9 +21,15 @@
       "allowedVersions": "<25"
     },
     {
+      "description": "Auto-merge non-major updates once CI passes",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
       "description": "Require Dependency Dashboard approval before opening major update PRs",
       "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "groupName": "SolidJS",
