@@ -57,7 +57,7 @@ const schema = {
     // GitHub Actions authenticates page checks with this secret.
     CRON_SECRET: optionalSetting(Schema.String.check(Schema.isMinLength(16))),
     // Optional Cloudflare Workers AI model for scoring postings
-    // (src/server/posting-score.ts), e.g. "@cf/meta/llama-3.3-70b-instruct-fp8-fast".
+    // (src/server/posting-score.ts), e.g. "@cf/google/gemma-4-26b-a4b-it".
     JOB_SCORE_MODEL: optionalSetting(
       Schema.String.check(Schema.isPattern(/^@(?:cf|hf)\/[\w.-]+\/[\w.:-]+$/u)),
     ),
