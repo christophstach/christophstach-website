@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits"],
+  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
   "timezone": "Europe/Berlin",
   "schedule": ["before 7am on monday"],
   "labels": ["dependencies"],
@@ -9,6 +9,9 @@
   "rangeStrategy": "bump",
   "platformAutomerge": true,
   "automergeStrategy": "squash",
+  "vulnerabilityAlerts": {
+    "labels": ["security"]
+  },
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
