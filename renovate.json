@@ -1,0 +1,64 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 7am on monday"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 7am on the first day of the month"]
+  },
+  "packageRules": [
+    {
+      "description": "Keep @types/node aligned with engines.node (24.x)",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<25"
+    },
+    {
+      "description": "Require Dependency Dashboard approval before opening major update PRs",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "groupName": "SolidJS",
+      "matchPackageNames": ["solid-js", "/^@solidjs\\//", "filesystem-routing"]
+    },
+    {
+      "groupName": "Effect",
+      "matchPackageNames": ["effect", "@effect/platform-node"]
+    },
+    {
+      "description": "Keep TypeScript, Oxlint, and @effect/tsgo together since effect-tsgo patches exact versions",
+      "groupName": "TypeScript, Oxlint & Effect TSGo",
+      "matchPackageNames": ["typescript", "@effect/tsgo", "oxlint", "oxlint-tsgolint", "oxfmt"]
+    },
+    {
+      "groupName": "Drizzle",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"]
+    },
+    {
+      "groupName": "Cloudflare & Alchemy",
+      "matchPackageNames": [
+        "wrangler",
+        "@cloudflare/workers-types",
+        "alchemy",
+        "/^@alchemy\\.run\\//"
+      ]
+    },
+    {
+      "groupName": "Puppeteer",
+      "matchPackageNames": ["puppeteer-core", "@cloudflare/puppeteer"]
+    },
+    {
+      "groupName": "Fontsource",
+      "matchPackageNames": ["/^@fontsource\\//"]
+    },
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"]
+    }
+  ]
+}
