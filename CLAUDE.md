@@ -52,7 +52,7 @@ Tooling is **TypeScript 7** (`tsc`, strict plus `noUncheckedIndexedAccess`,
 (type-aware, via `oxlint-tsgolint` and `@effect/tsgo/oxlint-presets`; `oxlint.config.ts`) and
 **oxfmt** (`oxfmt.config.ts`). No `any` and no unchecked `as` casts: input from outside (request
 bodies, server function arguments, query strings, fetched JSON, env) is decoded with **Effect v4**
-(`effect` 4.1.6) `effect/Schema` (`Schema` from `"effect"`, request-body helpers in
+(`effect` 4.2.1) `effect/Schema` (`Schema` from `"effect"`, request-body helpers in
 `src/server/input.ts` and `src/server/effect/schema.ts`).
 
 Server operations compose typed **Effect v4** effects backed by `src/server/effect/` (`Database`
