@@ -1,0 +1,30 @@
+{
+  "name": "@christophstach/ui",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles": "./src/styles/index.css",
+    "./styles/admin": "./src/styles/admin.css",
+    "./styles/print": "./src/styles/print.css",
+    "./icons": "./src/components/icons.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1"
+  },
+  "devDependencies": {
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Christoph Stach",
+  "short_name": "C. Stach",
+  "description": "Christoph Stach — Senior Software Engineer based in Berlin.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b0a",
+  "theme_color": "#087a5e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
