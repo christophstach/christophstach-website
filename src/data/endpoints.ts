@@ -16,7 +16,7 @@ export const CV_HOME_API_PATH = "/api/cv-home";
 /** What /curriculum shows of the website CV (edge-cached JSON). */
 export const CV_WEBSITE_API_PATH = "/api/cv-website";
 
-/** The scheduled page check, called by GitHub Actions with CRON_SECRET. */
+/** The scheduled page check, called by the Cloudflare Cron Trigger with CRON_SECRET. */
 export const PAGE_CHECKS_API_PATH = "/api/admin/page-checks";
 
 /** Where a collector is sent job postings, with its secret (POST). */
