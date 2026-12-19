@@ -17,9 +17,6 @@ export default Alchemy.Stack(
     }
     const production = stage === "production";
     const suffix = production ? "" : "-staging";
-    const legacy =
-      production &&
-      (yield* Config.Boolean("ENABLE_LEGACY_REDIRECTS").pipe(Config.withDefault(false)));
     const database = yield* Cloudflare.D1.Database("Database", {
       name: name + "-db" + suffix,
       migrations: "../server/db/migrations",
@@ -44,13 +41,11 @@ export default Alchemy.Stack(
       },
       compatibility: { date: "2026-12-01", flags: ["nodejs_compat"] },
       workersDev: false,
+      crons: production ? ["*/15 * * * *"] : [],
       domain: production
         ? {
             name: apex,
-            redirects: [
-              "www." + apex,
-              ...(legacy ? ["christophstach.de", "www.christophstach.de"] : []),
-            ],
+            redirects: ["www." + apex, "christophstach.de", "www.christophstach.de"],
           }
         : "staging." + apex,
       env: {

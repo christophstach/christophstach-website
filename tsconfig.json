@@ -26,7 +26,7 @@
   // typechecks.
   "include": [
     "src",
-    "server/db",
+    "server",
     "env.ts",
     "vite.config.ts",
     "drizzle.config.ts",

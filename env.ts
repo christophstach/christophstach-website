@@ -54,7 +54,7 @@ const schema = {
     // Zone-scoped cache purge token. Local development skips edge caching.
     CACHE_PURGE_TOKEN: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
     CLOUDFLARE_ZONE_ID: optionalSetting(Schema.String.check(Schema.isPattern(/^[a-f0-9]{32}$/iu))),
-    // GitHub Actions authenticates page checks with this secret.
+    // Authenticates scheduled page checks (Cloudflare Cron Trigger / manual runs).
     CRON_SECRET: optionalSetting(Schema.String.check(Schema.isMinLength(16))),
     // Optional Cloudflare Workers AI model for scoring postings
     // (src/server/posting-score.ts), e.g. "@cf/google/gemma-4-26b-a4b-it".
