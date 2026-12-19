@@ -20,27 +20,31 @@ versioned with them; read the matching one before changing code:
 
 ## What this is
 
-Personal CV website for Christoph Stach (christophstach.dev), built with **Solid 2**
-(`solid-js`, `@solidjs/web`, `@solidjs/router`) in the SSR start mode of
-`@solidjs/vite-plugin`, with **Nitro 3** (`nitro/vite`)
-as the Cloudflare Workers adapter. The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
+Personal CV website for Christoph Stach (christophstach.dev), structured as a **pnpm monorepo**
+(`apps/web`, `packages/ui`, `infra`) built with **Solid 2** (`solid-js`, `@solidjs/web`, `useHead`)
+in the SSR start mode of `@solidjs/vite-plugin`, **TanStack Solid Router v2** (`@tanstack/solid-router`,
+`@tanstack/router-plugin`, `routeTree.gen.ts`), **Vite 8**, and **Alchemy v2** (`Cloudflare.Website.Vite`,
+`alchemy dev` on local `workerd`). The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
 endpoints, and the CV PDF are cached at the edge with the Cache API. The private `/admin` area is
-server-rendered behind GitHub auth. CV content (entries, bullets, skills, projects) and the CVs,
+server-rendered behind **Better Auth** (`better-auth` + `@better-auth/drizzle-adapter`, GitHub OAuth
+restricted to `ADMIN_GITHUB_USER_ID`). CV content (entries, bullets, skills, projects) and the CVs,
 which pick from it for `/curriculum` and the printed CV, live in Cloudflare D1, accessed with
-Drizzle ORM and edited in the admin. Styling is a hand-rolled pure-CSS design system.
+Drizzle ORM and edited in the admin. Styling is a layered (`@layer`) pure-CSS design system shared
+from `packages/ui`.
 
 ## Commands
 
-Package manager is **pnpm**; the Node version is pinned in `.node-version`. See `package.json`
-for the script list.
+Package manager is **pnpm** (`pnpm@12`); the Node version is pinned in `.node-version`. See root
+`package.json` for the workspace script list:
 
-Unit tests run with zero extra dependencies via Node's built-in test runner: `pnpm test`
-(`node --test tests/*.test.ts`, covering `tests/`). `pnpm build` is the deploy build: Vite builds
-the client and the SSR handler, Nitro wraps them into `.output`. GitHub Actions runs Alchemy for the selected stage.
+- `pnpm dev` — runs `alchemy dev` (`workerd` + local D1 with auto-applied migrations).
+- `pnpm check` — runs `format:check`, `lint`, `typecheck`, `test`, and `build`.
+- `pnpm test` — runs **Vitest 5** (`apps/web/tests/`, including `jsdom` + `@solidjs/testing-library` + `axe-core` WCAG checks).
+- `pnpm build` — builds `@christophstach/web` (`apps/web/dist/client` and `apps/web/dist/server`); `alchemy deploy` drives Vite directly via `Cloudflare.Website.Vite`.
 
-Database: the schema is `server/db/schema.ts`; after changing it run `pnpm db:generate` and
-commit the SQL migration in `server/db/migrations`. `pnpm db:migrate` applies migrations to
-local D1. Data changes that must ship with the code are
+Database: the schema is `apps/web/server/db/schema.ts`; after changing it run `pnpm db:generate` and
+commit the SQL migration in `apps/web/server/db/migrations`. `alchemy dev` and `alchemy deploy` apply
+migrations automatically to D1. Data changes that must ship with the code are
 custom migrations (`drizzle-kit generate --custom`). The schema is strict: every rule the app's
 Effect schemas enforce (enum values, slugs, ISO dates, non-empty names, salary ranges) is also a
 named CHECK there, built with the helpers at the top of `schema.ts`; a new rule goes into both,
@@ -48,20 +52,20 @@ and never one stricter than what the app writes. A partial unique index allows o
 one website CV, so `markCv` clears a role before it sets it.
 
 Tooling is **TypeScript 7** (`tsc`, strict plus `noUncheckedIndexedAccess`,
-`exactOptionalPropertyTypes`, patched with **@effect/tsgo** via `pnpm prepare`), **oxlint**
-(type-aware, via `oxlint-tsgolint` and `@effect/tsgo/oxlint-presets`; `oxlint.config.ts`) and
+`exactOptionalPropertyTypes`, `verbatimModuleSyntax`, patched with **@effect/tsgo** via `pnpm prepare`), **oxlint**
+(type-aware, `--deny-warnings`, `correctness`/`suspicious`/`perf`/`pedantic` errors via `oxlint-tsgolint` and `@effect/tsgo/oxlint-presets`; `oxlint.config.ts`) and
 **oxfmt** (`oxfmt.config.ts`). No `any` and no unchecked `as` casts: input from outside (request
 bodies, server function arguments, query strings, fetched JSON, env) is decoded with **Effect v4**
 (`effect` 4.2.1) `effect/Schema` (`Schema` from `"effect"`, request-body helpers in
-`src/server/input.ts` and `src/server/effect/schema.ts`).
+`apps/web/src/server/input.ts` and `apps/web/src/server/effect/schema.ts`).
 
-Server operations compose typed **Effect v4** effects backed by `src/server/effect/` (`Database`
+Server operations compose typed **Effect v4** effects backed by `apps/web/src/server/effect/` (`Database`
 service with `dbQuery` and Drizzle D1 `db.batch` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
 `errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect`/
 `decodeJsonEffect` in `schema.ts`).
 
 Environment variables are declared and validated with Effect `Schema` (via Standard Schema V1) in
-`env.ts` (read at server start, imported from `virtual:solid-env/server`); `.env.example` lists
+`apps/web/env.ts` (read at server start, imported from `virtual:solid-env/server`); `.env.example` lists
 them.
 
 ## Branches and commits

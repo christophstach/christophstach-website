@@ -19,7 +19,7 @@
   },
   "packageRules": [
     {
-      "description": "Keep @types/node aligned with engines.node (24.x)",
+      "description": "Keep @types/node aligned with Node 24",
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<25"
     },
@@ -36,7 +36,11 @@
     },
     {
       "groupName": "SolidJS",
-      "matchPackageNames": ["solid-js", "/^@solidjs\\//", "filesystem-routing"]
+      "matchPackageNames": ["solid-js", "/^@solidjs\\//"]
+    },
+    {
+      "groupName": "TanStack Router",
+      "matchPackageNames": ["/^@tanstack\\//"]
     },
     {
       "groupName": "Effect",
@@ -52,12 +56,21 @@
       "matchPackageNames": ["drizzle-orm", "drizzle-kit"]
     },
     {
+      "groupName": "Better Auth",
+      "matchPackageNames": ["better-auth", "/^@better-auth\\//"]
+    },
+    {
       "groupName": "Cloudflare & Alchemy",
+      "matchPackageNames": ["@cloudflare/workers-types", "alchemy", "/^@alchemy\\.run\\//"]
+    },
+    {
+      "groupName": "Testing & A11y",
       "matchPackageNames": [
-        "wrangler",
-        "@cloudflare/workers-types",
-        "alchemy",
-        "/^@alchemy\\.run\\//"
+        "vitest",
+        "jsdom",
+        "axe-core",
+        "/^@testing-library\\//",
+        "@solidjs/testing-library"
       ]
     },
     {

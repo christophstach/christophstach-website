@@ -1,4 +1,5 @@
 # Build output
+dist
 .output
 .alchemy
 .wrangler
@@ -23,7 +24,7 @@ node_modules
 .claude
 
 # Sample mails for the collectors; private, never committed.
-/tools/samples/
+/apps/web/tools/samples/
 
 # Agent orchestrator temporary worktrees
 .worktrees/

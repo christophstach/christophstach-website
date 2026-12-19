@@ -4,55 +4,33 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "wrangler d1 migrations apply DB --local",
-    "lint": "oxlint --type-aware",
+    "dev": "pnpm --filter @christophstach/infra dev",
+    "dev:web": "pnpm --filter @christophstach/web dev",
+    "build": "pnpm --filter @christophstach/web build",
+    "preview": "pnpm --filter @christophstach/web preview",
+    "db:generate": "pnpm --filter @christophstach/web db:generate",
+    "lint": "oxlint --type-aware --deny-warnings",
     "lint:fix": "oxlint --type-aware --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "typecheck": "tsc --noEmit && pnpm --filter @christophstach/infra typecheck",
-    "test": "node --test tests/*.test.ts",
-    "a11y": "node tools/a11y.ts",
+    "typecheck": "pnpm --filter @christophstach/ui typecheck && pnpm --filter @christophstach/web typecheck && pnpm --filter @christophstach/infra typecheck",
+    "test": "pnpm --filter @christophstach/web test",
+    "a11y": "pnpm --filter @christophstach/web a11y",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "prepare": "effect-tsgo patch --typescript --oxlint"
   },
-  "dependencies": {
-    "@cloudflare/puppeteer": "2.0.1",
-    "@fontsource/ibm-plex-sans": "5.3.1",
-    "@fontsource/jetbrains-mono": "5.3.1",
-    "@solidjs/meta": "2.0.0",
-    "@solidjs/router": "2.0.1",
-    "@solidjs/web": "2.0.5",
-    "drizzle-orm": "^0.45.4",
-    "effect": "4.2.1",
-    "nitro": "3.0.261211-rc",
-    "solid-js": "2.0.5",
-    "unpdf": "3.1.0"
-  },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261214.1",
     "@effect/tsgo": "0.78.0",
-    "@solidjs/diagnostics": "2.0.5",
-    "@solidjs/vite-plugin": "3.0.1",
     "@types/node": "24.19.5",
-    "axe-core": "4.14.1",
-    "drizzle-kit": "^0.31.11",
-    "filesystem-routing": "0.5.0",
     "lefthook": "2.3.3",
     "oxfmt": "^0.83.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "postgres": "^4.3.0",
-    "puppeteer-core": "26.2.0",
     "secretlint": "14.1.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.4",
-    "wrangler": "4.175.0"
+    "typescript": "7.0.2"
   },
   "engines": {
-    "node": "24.x"
+    "node": ">=22"
   },
   "packageManager": "pnpm@12.29.0"
 }

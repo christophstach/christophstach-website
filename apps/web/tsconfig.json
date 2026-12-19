@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "@cloudflare/workers-types", "node"]
+  },
+  "include": ["src", "server", "vite.config.ts", "drizzle.config.ts", "tests", "tools"]
+}

@@ -1,0 +1,47 @@
+import { IconLogout } from "../icons";
+import { ThemeToggle } from "../ThemeToggle";
+import { createMemo } from "solid-js";
+import { getAdminUser } from "../../lib/admin/queries";
+import { paths } from "../../lib/paths";
+import { signOut } from "../../lib/admin/session";
+import styles from "./AdminLayout.module.css";
+import { useAppNavigate } from "../../lib/navigation";
+
+/** The foot of the sidebar: who is signed in, sign-out and the theme toggle. */
+export function AdminSession(props: { collapsed: boolean }) {
+  const navigate = useAppNavigate();
+  const user = createMemo(() => getAdminUser());
+
+  async function handleSignOut() {
+    await signOut();
+    navigate(paths());
+  }
+
+  return (
+    <div class={styles.admin__session}>
+      <p
+        class={[styles.admin__item, styles.admin__user]}
+        title={props.collapsed ? user().login : undefined}
+      >
+        <img src={user().avatarUrl} alt="" width="20" height="20" class={styles.admin__avatar} />
+        <span class={styles.admin__label}>{user().login}</span>
+      </p>
+
+      <div class={styles.admin__actions}>
+        <button
+          type="button"
+          class={[styles.admin__item, styles.admin__logout]}
+          title={props.collapsed ? "Sign out" : undefined}
+          onClick={() => {
+            void handleSignOut();
+          }}
+        >
+          <IconLogout size={18} class={styles.admin__icon} />
+          <span class={styles.admin__label}>Sign out</span>
+        </button>
+
+        <ThemeToggle />
+      </div>
+    </div>
+  );
+}
