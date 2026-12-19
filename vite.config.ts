@@ -31,6 +31,7 @@ export default defineConfig({
     nitro({
       preset: "cloudflare-module",
       serverDir: false,
+      plugins: ["./server/plugins/page-checks.ts"],
       routeRules: {
         "/about-me": { redirect: { to: "/", status: 301 } },
         "/api/**": { headers: { "X-Robots-Tag": "noindex" } },

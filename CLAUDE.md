@@ -109,8 +109,8 @@ revalidates active queries after `action()`-wrapped server function calls, so an
 runs Chrome (page checks) is a plain `"use server"` function, not a query or action. Every admin server function and admin endpoint
 calls `requireUser()` first (`src/server/auth.ts`); the page guard doesn't cover them. The one
 exception is the scheduled page check (`/api/admin/page-checks`, `src/server/page-check-job.ts`):
-A GitHub Action (`.github/workflows/page-checks.yml`) every 15
-minutes and after each deploy with `CRON_SECRET`, and it seals a session only for its own Chrome
+A Cloudflare Workers Cron Trigger (`*/15 * * * *` on production, wired in `infra/src/alchemy.run.ts` and `server/plugins/page-checks.ts`) invokes it every 15
+minutes with `CRON_SECRET`, and it seals a session only for its own Chrome
 to measure every CV and letter without a page check on this build; first it reads the company
 job boards that are due (`runDueCollectors`), then describes the postings' new companies
 (`checkCompanies`), then finds the text of ads that came without one (`fillAdTexts`), then
@@ -172,7 +172,7 @@ runtime ships.
 
 **Caching and route rules** are split between `src/server/edge-cache.ts` and
 `vite.config.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API.
-The admin and deploy workflow purge affected URLs via Cloudflare. See the README for bindings.
+The admin purges affected URLs via Cloudflare. See the README for bindings.
 
 **Admin and auth.** GitHub OAuth (`src/routes/auth/github.ts`, with a `state` cookie) creates a
 session only for `ADMIN_GITHUB_USER_ID`. The session is h3's sealed cookie, from `nitro/h3`

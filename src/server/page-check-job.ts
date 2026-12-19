@@ -31,13 +31,13 @@ import { env } from "virtual:solid-env/server";
 // ad-texts.ts), scores the postings due for it (see posting-score.ts),
 // then measures every CV and cover letter that
 // has no page check on this build (all of them after a deploy, and any written
-// straight to the database), without anyone opening the admin. GitHub Actions
-// calls it with CRON_SECRET; it is the one admin endpoint without requireUser().
+// straight to the database), without anyone opening the admin. The Cloudflare
+// Cron Trigger calls it with CRON_SECRET; it is the one admin endpoint without requireUser().
 
 /** Starts no further check after this long, so a run ends inside the job deadline. */
 const BUDGET_MS = 40_000;
 
-/** GitHub Actions sends `Authorization: Bearer <CRON_SECRET>`. Unset, the endpoint doesn't exist. */
+/** The Cloudflare Cron Trigger sends `Authorization: Bearer <CRON_SECRET>`. Unset, the endpoint doesn't exist. */
 function requireCronEffect(
   request: Request,
 ): Effect.Effect<void, NotFoundError | UnauthorizedError> {
