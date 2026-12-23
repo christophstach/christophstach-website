@@ -4,5 +4,11 @@ import { defineConfig } from "oxfmt";
 // whose code fences show partial snippets that formatting would break, and the
 // generated files are rewritten on every dev and build start.
 export default defineConfig({
-  ignorePatterns: ["docs/**", "**/routeTree.gen.ts", "**/solid-env.d.ts", "**/dist/**"],
+  ignorePatterns: [
+    "docs/**",
+    "**/routeTree.gen.ts",
+    "**/solid-env.d.ts",
+    "**/dist/**",
+    "**/db/snapshots/**",
+  ],
 });

@@ -1,0 +1,1807 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "6fc4da49-0adb-427e-b7e2-05d2ebe6d1e5",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "applications": {
+      "name": "applications",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "job_title": {
+          "name": "job_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "job_url": {
+          "name": "job_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "job_description": {
+          "name": "job_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "workplace": {
+          "name": "workplace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "salary_min": {
+          "name": "salary_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "salary_max": {
+          "name": "salary_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "salary_currency": {
+          "name": "salary_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'other'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'preparing'"
+        },
+        "cv_id": {
+          "name": "cv_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "posting_id": {
+          "name": "posting_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "applied_on": {
+          "name": "applied_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "next_step": {
+          "name": "next_step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "next_step_on": {
+          "name": "next_step_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "contacts": {
+          "name": "contacts",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "events": {
+          "name": "events",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "sent": {
+          "name": "sent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "applications_posting_id_idx": {
+          "name": "applications_posting_id_idx",
+          "columns": [
+            "posting_id"
+          ],
+          "isUnique": false,
+          "where": "\"applications\".\"posting_id\" is not null"
+        },
+        "applications_cv_id_idx": {
+          "name": "applications_cv_id_idx",
+          "columns": [
+            "cv_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "applications_cv_id_cvs_id_fk": {
+          "name": "applications_cv_id_cvs_id_fk",
+          "tableFrom": "applications",
+          "tableTo": "cvs",
+          "columnsFrom": [
+            "cv_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
+        },
+        "applications_posting_id_job_postings_id_fk": {
+          "name": "applications_posting_id_job_postings_id_fk",
+          "tableFrom": "applications",
+          "tableTo": "job_postings",
+          "columnsFrom": [
+            "posting_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "applications_id_check": {
+          "name": "applications_id_check",
+          "value": "\"applications\".\"id\" <> '' and \"applications\".\"id\" not glob '*[^a-z0-9-]*' and \"applications\".\"id\" not glob '-*' and \"applications\".\"id\" not glob '*-' and \"applications\".\"id\" not glob '*--*'"
+        },
+        "applications_company_check": {
+          "name": "applications_company_check",
+          "value": "trim(\"applications\".\"company\") <> ''"
+        },
+        "applications_workplace_check": {
+          "name": "applications_workplace_check",
+          "value": "\"applications\".\"workplace\" in ('', 'remote', 'hybrid', 'onsite')"
+        },
+        "applications_salary_range_check": {
+          "name": "applications_salary_range_check",
+          "value": "(\"applications\".\"salary_min\" is null or \"applications\".\"salary_min\" between 0 and 100000000)\n        and (\"applications\".\"salary_max\" is null or \"applications\".\"salary_max\" between 0 and 100000000)\n        and (\"applications\".\"salary_min\" is null or \"applications\".\"salary_max\" is null or \"applications\".\"salary_min\" <= \"applications\".\"salary_max\")"
+        },
+        "applications_salary_currency_check": {
+          "name": "applications_salary_currency_check",
+          "value": "\"applications\".\"salary_currency\" in ('', 'EUR', 'USD', 'GBP', 'CHF')"
+        },
+        "applications_source_check": {
+          "name": "applications_source_check",
+          "value": "\"applications\".\"source\" in ('portal', 'linkedin', 'recruiter', 'referral', 'direct', 'other')"
+        },
+        "applications_status_check": {
+          "name": "applications_status_check",
+          "value": "\"applications\".\"status\" in ('preparing', 'applied')"
+        },
+        "applications_applied_on_check": {
+          "name": "applications_applied_on_check",
+          "value": "\"applications\".\"applied_on\" = '' or (\"applications\".\"applied_on\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')"
+        },
+        "applications_next_step_on_check": {
+          "name": "applications_next_step_on_check",
+          "value": "\"applications\".\"next_step_on\" = '' or (\"applications\".\"next_step_on\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')"
+        },
+        "applications_contacts_check": {
+          "name": "applications_contacts_check",
+          "value": "json_type(\"applications\".\"contacts\") = 'array'"
+        },
+        "applications_events_check": {
+          "name": "applications_events_check",
+          "value": "json_type(\"applications\".\"events\") = 'array'"
+        },
+        "applications_sent_check": {
+          "name": "applications_sent_check",
+          "value": "\"applications\".\"sent\" is null or json_type(\"applications\".\"sent\") = 'object'"
+        }
+      }
+    },
+    "collectors": {
+      "name": "collectors",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "active": {
+          "name": "active",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "secret_hash": {
+          "name": "secret_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "board": {
+          "name": "board",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "last_run_at": {
+          "name": "last_run_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "last_found": {
+          "name": "last_found",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "last_added": {
+          "name": "last_added",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "collectors_active_check": {
+          "name": "collectors_active_check",
+          "value": "\"collectors\".\"active\" in (0,1)"
+        },
+        "collectors_id_check": {
+          "name": "collectors_id_check",
+          "value": "\"collectors\".\"id\" <> '' and \"collectors\".\"id\" not glob '*[^a-z0-9-]*' and \"collectors\".\"id\" not glob '-*' and \"collectors\".\"id\" not glob '*-' and \"collectors\".\"id\" not glob '*--*'"
+        },
+        "collectors_type_check": {
+          "name": "collectors_type_check",
+          "value": "\"collectors\".\"type\" in ('linkedin-email', 'ats-board')"
+        },
+        "collectors_label_check": {
+          "name": "collectors_label_check",
+          "value": "trim(\"collectors\".\"label\") <> ''"
+        },
+        "collectors_secret_hash_check": {
+          "name": "collectors_secret_hash_check",
+          "value": "\"collectors\".\"secret_hash\" is null or (length(\"collectors\".\"secret_hash\") = 64 and \"collectors\".\"secret_hash\" not glob '*[^0-9a-f]*')"
+        },
+        "collectors_board_check": {
+          "name": "collectors_board_check",
+          "value": "(\"collectors\".\"type\" = 'ats-board') = (\"collectors\".\"board\" is not null)\n        and (\"collectors\".\"board\" is null or json_type(\"collectors\".\"board\") = 'object')"
+        },
+        "collectors_counts_check": {
+          "name": "collectors_counts_check",
+          "value": "\"collectors\".\"last_found\" >= 0 and \"collectors\".\"last_added\" >= 0"
+        }
+      }
+    },
+    "companies": {
+      "name": "companies",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "field": {
+          "name": "field",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "headquarters": {
+          "name": "headquarters",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "funding": {
+          "name": "funding",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "website": {
+          "name": "website",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "batch": {
+          "name": "batch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "sources": {
+          "name": "sources",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "companies_key_unique": {
+          "name": "companies_key_unique",
+          "columns": [
+            "key"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "companies_id_check": {
+          "name": "companies_id_check",
+          "value": "\"companies\".\"id\" <> '' and \"companies\".\"id\" not glob '*[^a-z0-9-]*' and \"companies\".\"id\" not glob '-*' and \"companies\".\"id\" not glob '*-' and \"companies\".\"id\" not glob '*--*'"
+        },
+        "companies_name_check": {
+          "name": "companies_name_check",
+          "value": "trim(\"companies\".\"name\") <> ''"
+        },
+        "companies_key_check": {
+          "name": "companies_key_check",
+          "value": "trim(\"companies\".\"key\") <> ''"
+        },
+        "companies_field_check": {
+          "name": "companies_field_check",
+          "value": "\"companies\".\"field\" in ('', 'ai', 'devtools', 'data', 'security', 'fintech', 'health', 'commerce', 'mobility', 'enterprise', 'consumer', 'agency', 'other')"
+        },
+        "companies_headquarters_check": {
+          "name": "companies_headquarters_check",
+          "value": "\"companies\".\"headquarters\" = '' or (\"companies\".\"headquarters\" glob '[A-Z][A-Z]')"
+        },
+        "companies_funding_check": {
+          "name": "companies_funding_check",
+          "value": "\"companies\".\"funding\" in ('', 'vc', 'public', 'private', 'subsidiary')"
+        },
+        "companies_website_check": {
+          "name": "companies_website_check",
+          "value": "\"companies\".\"website\" = '' or (\"companies\".\"website\" glob 'https://?*' or \"companies\".\"website\" glob 'http://?*')"
+        },
+        "companies_batch_check": {
+          "name": "companies_batch_check",
+          "value": "\"companies\".\"batch\" = '' or (\"companies\".\"batch\" glob '[A-Z][0-9][0-9]')"
+        },
+        "companies_sources_check": {
+          "name": "companies_sources_check",
+          "value": "json_type(\"companies\".\"sources\") = 'array'"
+        }
+      }
+    },
+    "cover_letters": {
+      "name": "cover_letters",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "application_id": {
+          "name": "application_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "recipient": {
+          "name": "recipient",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'en'"
+        },
+        "letter_date": {
+          "name": "letter_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "salutation": {
+          "name": "salutation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "closing": {
+          "name": "closing",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "page_fills": {
+          "name": "page_fills",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "page_fills_build": {
+          "name": "page_fills_build",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "cover_letters_applicationId_unique": {
+          "name": "cover_letters_applicationId_unique",
+          "columns": [
+            "application_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cover_letters_application_id_applications_id_fk": {
+          "name": "cover_letters_application_id_applications_id_fk",
+          "tableFrom": "cover_letters",
+          "tableTo": "applications",
+          "columnsFrom": [
+            "application_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cover_letters_pageFills_check": {
+          "name": "cover_letters_pageFills_check",
+          "value": "json_type(\"cover_letters\".\"page_fills\") = 'array'"
+        },
+        "cover_letters_id_check": {
+          "name": "cover_letters_id_check",
+          "value": "\"cover_letters\".\"id\" <> '' and \"cover_letters\".\"id\" not glob '*[^a-z0-9-]*' and \"cover_letters\".\"id\" not glob '-*' and \"cover_letters\".\"id\" not glob '*-' and \"cover_letters\".\"id\" not glob '*--*'"
+        },
+        "cover_letters_label_check": {
+          "name": "cover_letters_label_check",
+          "value": "trim(\"cover_letters\".\"label\") <> ''"
+        },
+        "cover_letters_language_check": {
+          "name": "cover_letters_language_check",
+          "value": "\"cover_letters\".\"language\" in ('en', 'de')"
+        },
+        "cover_letters_letter_date_check": {
+          "name": "cover_letters_letter_date_check",
+          "value": "\"cover_letters\".\"letter_date\" = '' or (\"cover_letters\".\"letter_date\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')"
+        }
+      }
+    },
+    "cv_entries": {
+      "name": "cv_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "section": {
+          "name": "section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "organization": {
+          "name": "organization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "from": {
+          "name": "from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "to": {
+          "name": "to",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "tech": {
+          "name": "tech",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "bullets": {
+          "name": "bullets",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "links": {
+          "name": "links",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "cv_entries_id_section_unique": {
+          "name": "cv_entries_id_section_unique",
+          "columns": [
+            "id",
+            "section"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cv_entries_tech_check": {
+          "name": "cv_entries_tech_check",
+          "value": "json_type(\"cv_entries\".\"tech\") = 'array'"
+        },
+        "cv_entries_id_check": {
+          "name": "cv_entries_id_check",
+          "value": "\"cv_entries\".\"id\" <> '' and \"cv_entries\".\"id\" not glob '*[^a-z0-9-]*' and \"cv_entries\".\"id\" not glob '-*' and \"cv_entries\".\"id\" not glob '*-' and \"cv_entries\".\"id\" not glob '*--*'"
+        },
+        "cv_entries_section_check": {
+          "name": "cv_entries_section_check",
+          "value": "\"cv_entries\".\"section\" in ('experience', 'education')"
+        },
+        "cv_entries_title_check": {
+          "name": "cv_entries_title_check",
+          "value": "trim(\"cv_entries\".\"title\") <> ''"
+        },
+        "cv_entries_organization_check": {
+          "name": "cv_entries_organization_check",
+          "value": "trim(\"cv_entries\".\"organization\") <> ''"
+        },
+        "cv_entries_from_check": {
+          "name": "cv_entries_from_check",
+          "value": "\"cv_entries\".\"from\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(\"cv_entries\".\"from\",6) between '01' and '12'"
+        },
+        "cv_entries_to_check": {
+          "name": "cv_entries_to_check",
+          "value": "\"cv_entries\".\"to\" = '' or (\"cv_entries\".\"to\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(\"cv_entries\".\"to\",6) between '01' and '12')"
+        },
+        "cv_entries_dates_check": {
+          "name": "cv_entries_dates_check",
+          "value": "\"cv_entries\".\"to\" = '' or \"cv_entries\".\"to\" >= \"cv_entries\".\"from\""
+        },
+        "cv_entries_bullets_check": {
+          "name": "cv_entries_bullets_check",
+          "value": "json_type(\"cv_entries\".\"bullets\") = 'array'"
+        },
+        "cv_entries_links_check": {
+          "name": "cv_entries_links_check",
+          "value": "json_type(\"cv_entries\".\"links\") = 'array'"
+        }
+      }
+    },
+    "cv_entry_picks": {
+      "name": "cv_entry_picks",
+      "columns": {
+        "cv_id": {
+          "name": "cv_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "section": {
+          "name": "section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entry_id": {
+          "name": "entry_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bullets": {
+          "name": "bullets",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cv_entry_picks_entry_section_idx": {
+          "name": "cv_entry_picks_entry_section_idx",
+          "columns": [
+            "entry_id",
+            "section"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cv_entry_picks_cv_id_cvs_id_fk": {
+          "name": "cv_entry_picks_cv_id_cvs_id_fk",
+          "tableFrom": "cv_entry_picks",
+          "tableTo": "cvs",
+          "columnsFrom": [
+            "cv_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "cv_entry_picks_entry_fk": {
+          "name": "cv_entry_picks_entry_fk",
+          "tableFrom": "cv_entry_picks",
+          "tableTo": "cv_entries",
+          "columnsFrom": [
+            "entry_id",
+            "section"
+          ],
+          "columnsTo": [
+            "id",
+            "section"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cv_entry_picks_cv_id_section_position_pk": {
+          "columns": [
+            "cv_id",
+            "section",
+            "position"
+          ],
+          "name": "cv_entry_picks_cv_id_section_position_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cv_entry_picks_bullets_check": {
+          "name": "cv_entry_picks_bullets_check",
+          "value": "json_type(\"cv_entry_picks\".\"bullets\") = 'array'"
+        },
+        "cv_entry_picks_section_check": {
+          "name": "cv_entry_picks_section_check",
+          "value": "\"cv_entry_picks\".\"section\" in ('experience', 'education')"
+        },
+        "cv_entry_picks_position_check": {
+          "name": "cv_entry_picks_position_check",
+          "value": "\"cv_entry_picks\".\"position\" >= 0"
+        }
+      }
+    },
+    "cv_profile": {
+      "name": "cv_profile",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "links": {
+          "name": "links",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cv_profile_single_row_check": {
+          "name": "cv_profile_single_row_check",
+          "value": "\"cv_profile\".\"id\" = 1"
+        },
+        "cv_profile_name_check": {
+          "name": "cv_profile_name_check",
+          "value": "trim(\"cv_profile\".\"name\") <> ''"
+        },
+        "cv_profile_links_check": {
+          "name": "cv_profile_links_check",
+          "value": "json_type(\"cv_profile\".\"links\") = 'array'"
+        }
+      }
+    },
+    "cvs": {
+      "name": "cvs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "projects": {
+          "name": "projects",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "core_technologies": {
+          "name": "core_technologies",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "skills": {
+          "name": "skills",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "layout": {
+          "name": "layout",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'{\"spacing\":\"normal\",\"textSize\":\"normal\",\"margin\":\"normal\"}'"
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_website": {
+          "name": "is_website",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "page_fills": {
+          "name": "page_fills",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "page_fills_build": {
+          "name": "page_fills_build",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "cvs_one_primary": {
+          "name": "cvs_one_primary",
+          "columns": [
+            "is_primary"
+          ],
+          "isUnique": true,
+          "where": "\"cvs\".\"is_primary\""
+        },
+        "cvs_one_website": {
+          "name": "cvs_one_website",
+          "columns": [
+            "is_website"
+          ],
+          "isUnique": true,
+          "where": "\"cvs\".\"is_website\""
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cvs_core_technologies_check": {
+          "name": "cvs_core_technologies_check",
+          "value": "json_type(\"cvs\".\"core_technologies\") = 'array'"
+        },
+        "cvs_roles_check": {
+          "name": "cvs_roles_check",
+          "value": "\"cvs\".\"is_primary\" in (0,1) and \"cvs\".\"is_website\" in (0,1)"
+        },
+        "cvs_projects_check": {
+          "name": "cvs_projects_check",
+          "value": "json_type(\"cvs\".\"projects\") = 'array'"
+        },
+        "cvs_skills_check": {
+          "name": "cvs_skills_check",
+          "value": "json_type(\"cvs\".\"skills\") = 'array'"
+        },
+        "cvs_pageFills_check": {
+          "name": "cvs_pageFills_check",
+          "value": "json_type(\"cvs\".\"page_fills\") = 'array'"
+        },
+        "cvs_id_check": {
+          "name": "cvs_id_check",
+          "value": "\"cvs\".\"id\" <> '' and \"cvs\".\"id\" not glob '*[^a-z0-9-]*' and \"cvs\".\"id\" not glob '-*' and \"cvs\".\"id\" not glob '*-' and \"cvs\".\"id\" not glob '*--*'"
+        },
+        "cvs_label_check": {
+          "name": "cvs_label_check",
+          "value": "trim(\"cvs\".\"label\") <> ''"
+        },
+        "cvs_layout_check": {
+          "name": "cvs_layout_check",
+          "value": "json_type(\"cvs\".\"layout\") = 'object'"
+        }
+      }
+    },
+    "job_postings": {
+      "name": "job_postings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "collector_id": {
+          "name": "collector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "posted_on": {
+          "name": "posted_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "workplace": {
+          "name": "workplace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "salary_min": {
+          "name": "salary_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "salary_max": {
+          "name": "salary_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "salary_currency": {
+          "name": "salary_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'new'"
+        },
+        "raw": {
+          "name": "raw",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "score": {
+          "name": "score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "score_reasons": {
+          "name": "score_reasons",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "score_concerns": {
+          "name": "score_concerns",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "score_cv_id": {
+          "name": "score_cv_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "score_model": {
+          "name": "score_model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "scored_at": {
+          "name": "scored_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ad_text_url": {
+          "name": "ad_text_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "ad_text_checked_at": {
+          "name": "ad_text_checked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {
+        "job_postings_collector_id_idx": {
+          "name": "job_postings_collector_id_idx",
+          "columns": [
+            "collector_id"
+          ],
+          "isUnique": false
+        },
+        "job_postings_status_created_at_idx": {
+          "name": "job_postings_status_created_at_idx",
+          "columns": [
+            "status",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "job_postings_scored_at_idx": {
+          "name": "job_postings_scored_at_idx",
+          "columns": [
+            "scored_at"
+          ],
+          "isUnique": false
+        },
+        "job_postings_ad_text_checked_at_idx": {
+          "name": "job_postings_ad_text_checked_at_idx",
+          "columns": [
+            "ad_text_checked_at"
+          ],
+          "isUnique": false
+        },
+        "job_postings_source_externalId_unique": {
+          "name": "job_postings_source_externalId_unique",
+          "columns": [
+            "source",
+            "external_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "job_postings_collector_id_collectors_id_fk": {
+          "name": "job_postings_collector_id_collectors_id_fk",
+          "tableFrom": "job_postings",
+          "tableTo": "collectors",
+          "columnsFrom": [
+            "collector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "job_postings_id_check": {
+          "name": "job_postings_id_check",
+          "value": "\"job_postings\".\"id\" <> '' and \"job_postings\".\"id\" not glob '*[^a-z0-9-]*' and \"job_postings\".\"id\" not glob '-*' and \"job_postings\".\"id\" not glob '*-' and \"job_postings\".\"id\" not glob '*--*'"
+        },
+        "job_postings_source_check": {
+          "name": "job_postings_source_check",
+          "value": "\"job_postings\".\"source\" in ('linkedin', 'web', 'greenhouse', 'lever', 'ashby', 'personio')"
+        },
+        "job_postings_external_id_check": {
+          "name": "job_postings_external_id_check",
+          "value": "trim(\"job_postings\".\"external_id\") <> ''"
+        },
+        "job_postings_url_check": {
+          "name": "job_postings_url_check",
+          "value": "\"job_postings\".\"url\" glob 'https://?*' or \"job_postings\".\"url\" glob 'http://?*'"
+        },
+        "job_postings_posted_on_check": {
+          "name": "job_postings_posted_on_check",
+          "value": "\"job_postings\".\"posted_on\" = '' or (\"job_postings\".\"posted_on\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')"
+        },
+        "job_postings_workplace_check": {
+          "name": "job_postings_workplace_check",
+          "value": "\"job_postings\".\"workplace\" in ('', 'remote', 'hybrid', 'onsite')"
+        },
+        "job_postings_salary_range_check": {
+          "name": "job_postings_salary_range_check",
+          "value": "(\"job_postings\".\"salary_min\" is null or \"job_postings\".\"salary_min\" between 0 and 100000000)\n        and (\"job_postings\".\"salary_max\" is null or \"job_postings\".\"salary_max\" between 0 and 100000000)\n        and (\"job_postings\".\"salary_min\" is null or \"job_postings\".\"salary_max\" is null or \"job_postings\".\"salary_min\" <= \"job_postings\".\"salary_max\")"
+        },
+        "job_postings_salary_currency_check": {
+          "name": "job_postings_salary_currency_check",
+          "value": "\"job_postings\".\"salary_currency\" in ('', 'EUR', 'USD', 'GBP', 'CHF')"
+        },
+        "job_postings_status_check": {
+          "name": "job_postings_status_check",
+          "value": "\"job_postings\".\"status\" in ('new', 'favourite', 'dismissed')"
+        },
+        "job_postings_score_check": {
+          "name": "job_postings_score_check",
+          "value": "(\"job_postings\".\"score\" is null and \"job_postings\".\"scored_at\" is null)\n        or (\"job_postings\".\"score\" between 0 and 100 and \"job_postings\".\"scored_at\" is not null)"
+        },
+        "job_postings_score_reasons_check": {
+          "name": "job_postings_score_reasons_check",
+          "value": "json_type(\"job_postings\".\"score_reasons\") = 'array'"
+        },
+        "job_postings_score_concerns_check": {
+          "name": "job_postings_score_concerns_check",
+          "value": "json_type(\"job_postings\".\"score_concerns\") = 'array'"
+        },
+        "job_postings_ad_text_url_check": {
+          "name": "job_postings_ad_text_url_check",
+          "value": "\"job_postings\".\"ad_text_url\" = '' or (\"job_postings\".\"ad_text_url\" glob 'https://?*' or \"job_postings\".\"ad_text_url\" glob 'http://?*')"
+        },
+        "job_postings_ad_text_check": {
+          "name": "job_postings_ad_text_check",
+          "value": "\"job_postings\".\"ad_text_url\" = '' or \"job_postings\".\"ad_text_checked_at\" is not null"
+        }
+      }
+    },
+    "job_search": {
+      "name": "job_search",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "job_search_single_row_check": {
+          "name": "job_search_single_row_check",
+          "value": "\"job_search\".\"id\" = 1"
+        }
+      }
+    },
+    "projects": {
+      "name": "projects",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tech": {
+          "name": "tech",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch('subsec') * 1000)"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "projects_tech_check": {
+          "name": "projects_tech_check",
+          "value": "json_type(\"projects\".\"tech\") = 'array'"
+        },
+        "projects_id_check": {
+          "name": "projects_id_check",
+          "value": "\"projects\".\"id\" <> '' and \"projects\".\"id\" not glob '*[^a-z0-9-]*' and \"projects\".\"id\" not glob '-*' and \"projects\".\"id\" not glob '*-' and \"projects\".\"id\" not glob '*--*'"
+        },
+        "projects_title_check": {
+          "name": "projects_title_check",
+          "value": "trim(\"projects\".\"title\") <> ''"
+        }
+      }
+    },
+    "skill_groups": {
+      "name": "skill_groups",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "items": {
+          "name": "items",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "skill_groups_items_check": {
+          "name": "skill_groups_items_check",
+          "value": "json_type(\"skill_groups\".\"items\") = 'array'"
+        },
+        "skill_groups_id_check": {
+          "name": "skill_groups_id_check",
+          "value": "\"skill_groups\".\"id\" glob '[a-z0-9]*' and \"skill_groups\".\"id\" not glob '*[^a-z0-9_-]*'"
+        },
+        "skill_groups_title_check": {
+          "name": "skill_groups_title_check",
+          "value": "trim(\"skill_groups\".\"title\") <> ''"
+        },
+        "skill_groups_position_check": {
+          "name": "skill_groups_position_check",
+          "value": "\"skill_groups\".\"position\" >= 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

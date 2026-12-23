@@ -1,9 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
-// Generate SQLite migrations here. Wrangler applies them to the selected D1 binding.
+// Used by tools/db-generate.ts, which copies the result out of the scratch folder.
+// Alchemy applies the migrations in server/db/migrations to D1.
 export default defineConfig({
   dialect: "sqlite",
   schema: "./server/db/schema.ts",
-  out: "./server/db/migrations",
+  out: "./.drizzle",
   casing: "snake_case",
 });
