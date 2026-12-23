@@ -21,6 +21,9 @@ pre-commit:
       run: pnpm exec oxlint --type-aware --deny-warnings {staged_files}
     format:
       glob: "*.{ts,tsx,js,mjs,json,css,md,yml,yaml}"
+      # oxfmt ignores the lockfile, and fails when that leaves it no file to check.
+      exclude:
+        - "pnpm-lock.yaml"
       run: pnpm exec oxfmt --check {staged_files}
 
 commit-msg:
