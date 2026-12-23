@@ -20,13 +20,6 @@ type CvLayout = { [Key in keyof CvLayoutSteps]: keyof CvLayoutSteps[Key] };
 
 const DEFAULT_CV_LAYOUT: CvLayout = { spacing: "normal", textSize: "normal", margin: "normal" };
 
-function isLayoutStep<Key extends keyof CvLayoutSteps>(
-  key: Key,
-  value: unknown,
-): value is CvLayout[Key] {
-  return typeof value === "string" && Object.hasOwn(CV_LAYOUT_STEPS[key], value);
-}
-
 const SpacingStepSchema = Schema.Literals(["compact", "normal", "airy", "spacious"]);
 const TextSizeStepSchema = Schema.Literals(["small", "normal", "large", "larger"]);
 const MarginStepSchema = Schema.Literals(["narrow", "normal", "wide"]);
@@ -61,19 +54,7 @@ function normalizeCvLayout(value: unknown): CvLayout {
   return Result.isSuccess(result) ? result.success : DEFAULT_CV_LAYOUT;
 }
 
-/**
- * The steps in a query (?spacing=airy&margin=wide) over a stored layout, for
- * trying steps before saving them; unknown values keep the stored step.
- */
-function layoutFromQuery(stored: CvLayout, query: Record<string, unknown>): CvLayout {
-  return {
-    spacing: isLayoutStep("spacing", query.spacing) ? query.spacing : stored.spacing,
-    textSize: isLayoutStep("textSize", query.textSize) ? query.textSize : stored.textSize,
-    margin: isLayoutStep("margin", query.margin) ? query.margin : stored.margin,
-  };
-}
-
-/** The layout as query parameters, the reverse of layoutFromQuery. */
+/** The layout as query parameters, for printing steps before they are saved. */
 function layoutQuery(layout: CvLayout): Record<keyof CvLayout, string> {
   return { spacing: layout.spacing, textSize: layout.textSize, margin: layout.margin };
 }
@@ -91,8 +72,6 @@ export {
   DEFAULT_CV_LAYOUT,
   StoredCvLayoutSchema,
   decodeCvLayout,
-  isLayoutStep,
-  layoutFromQuery,
   layoutQuery,
   normalizeCvLayout,
   sameLayout,

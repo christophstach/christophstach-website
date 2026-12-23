@@ -1,8 +1,8 @@
 import "server-only";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { APPLICATION_SOURCES, APPLICATION_STATUSES } from "../data/applications";
 import type { Application } from "../data/applications";
-import { type BadRequestError, toHttpError } from "./effect";
+import { type BadRequestError } from "./effect";
 import {
   ISO_DATE_PATTERN,
   decodeBodyEffect,
@@ -82,24 +82,4 @@ function parseApplicationBodyEffect(
   });
 }
 
-/**
- * Checks the shape of an application sent by the admin; the route's id wins.
- * A contact without a name is dropped, the history is sorted by date.
- */
-function parseApplicationBody(id: string, body: unknown): Application {
-  const exit = Effect.runSyncExit(parseApplicationBodyEffect(id, body));
-
-  if (Exit.isSuccess(exit)) {
-    return exit.value;
-  }
-
-  const failure = Cause.findError(exit.cause);
-
-  if (Result.isSuccess(failure)) {
-    throw toHttpError(failure.success);
-  }
-
-  throw Cause.squash(exit.cause);
-}
-
-export { ApplicationBodySchema, parseApplicationBody, parseApplicationBodyEffect };
+export { ApplicationBodySchema, parseApplicationBodyEffect };

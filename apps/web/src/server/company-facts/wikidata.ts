@@ -2,7 +2,7 @@ import "server-only";
 import { Clock, Effect, Option, Schema } from "effect";
 import type { CompanyField, CompanyFunding } from "../../data/companies";
 import { companyKey } from "../../lib/posting";
-import { ExternalFetchError, runServerEffect } from "../effect";
+import { ExternalFetchError } from "../effect";
 import { webAddress } from "./yc";
 
 // Wikidata, the free database behind Wikipedia: it knows larger companies, with
@@ -222,17 +222,5 @@ function wikidataFactsEffect(
   });
 }
 
-/**
- * The Wikidata facts of the named companies, by key, a query per 15 names
- * until the deadline. A key searched without a match maps to undefined; one
- * not searched (out of time) is missing.
- */
-async function wikidataFacts(
-  companies: readonly { key: string; name: string }[],
-  deadline: number,
-): Promise<ReadonlyMap<string, WikidataFacts | undefined>> {
-  return runServerEffect(wikidataFactsEffect(companies, deadline));
-}
-
-export { wikidataFacts, wikidataFactsEffect };
+export { wikidataFactsEffect };
 export type { WikidataFacts };

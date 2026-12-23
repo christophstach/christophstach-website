@@ -1,7 +1,7 @@
 import "server-only";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import type { EntryRecord, Profile, SkillGroupRecord } from "../data/cv";
-import { type BadRequestError, toHttpError } from "./effect";
+import { type BadRequestError } from "./effect";
 import {
   decodeBodyEffect,
   emptyOrMatchingSchema,
@@ -96,22 +96,6 @@ const ProfileBodySchema = Schema.Struct({
   }),
 }).annotate({ message: NOT_PROFILE });
 
-function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
-  const exit = Effect.runSyncExit(effect);
-
-  if (Exit.isSuccess(exit)) {
-    return exit.value;
-  }
-
-  const failure = Cause.findError(exit.cause);
-
-  if (Result.isSuccess(failure)) {
-    throw toHttpError(failure.success);
-  }
-
-  throw Cause.squash(exit.cause);
-}
-
 /** Checks a timeline entry sent by the admin; the route's id wins. */
 function parseEntryBodyEffect(
   id: string,
@@ -144,11 +128,6 @@ function parseEntryBodyEffect(
   });
 }
 
-/** Checks a timeline entry sent by the admin; the route's id wins. */
-function parseEntryBody(id: string, body: unknown): EntryRecord {
-  return runSyncBody(parseEntryBodyEffect(id, body));
-}
-
 /** Checks the full, ordered list of skill groups sent by the admin. */
 function parseSkillGroupsBodyEffect(
   body: unknown,
@@ -172,11 +151,6 @@ function parseSkillGroupsBodyEffect(
   });
 }
 
-/** Checks the full, ordered list of skill groups sent by the admin. */
-function parseSkillGroupsBody(body: unknown): SkillGroupRecord[] {
-  return runSyncBody(parseSkillGroupsBodyEffect(body));
-}
-
 /** Checks the profile sent by the admin. */
 function parseProfileBodyEffect(body: unknown): Effect.Effect<Profile, BadRequestError> {
   return Effect.map(decodeBodyEffect(ProfileBodySchema, body ?? {}), (profile) => ({
@@ -189,19 +163,11 @@ function parseProfileBodyEffect(body: unknown): Effect.Effect<Profile, BadReques
   }));
 }
 
-/** Checks the profile sent by the admin. */
-function parseProfileBody(body: unknown): Profile {
-  return runSyncBody(parseProfileBodyEffect(body));
-}
-
 export {
   EntryBodySchema,
   ProfileBodySchema,
   SkillGroupsBodySchema,
-  parseEntryBody,
   parseEntryBodyEffect,
-  parseProfileBody,
   parseProfileBodyEffect,
-  parseSkillGroupsBody,
   parseSkillGroupsBodyEffect,
 };

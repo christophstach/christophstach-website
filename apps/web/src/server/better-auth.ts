@@ -90,5 +90,3 @@ export function createAuth(db: DatabaseClient, baseURL: string) {
     },
   });
 }
-
-export type AuthInstance = ReturnType<typeof createAuth>;

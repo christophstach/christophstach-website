@@ -10,13 +10,7 @@ import { companyKey, titleKey } from "../lib/posting";
 import { readBoardEffect } from "./collectors";
 import type { FoundPosting } from "./collectors/types";
 import { listCompaniesEffect } from "./companies";
-import {
-  type ConfigError,
-  type Database,
-  type DatabaseError,
-  dbQuery,
-  runServerEffect,
-} from "./effect";
+import { type ConfigError, type Database, type DatabaseError, dbQuery } from "./effect";
 
 // The text of ads that came without one. LinkedIn's alert mails carry only a
 // job's title, company and place, and the admin never fetches LinkedIn. Many
@@ -316,18 +310,5 @@ function fillAdTextsQuietlyEffect(options: {
   return Effect.ignore(fillAdTextsEffect(options));
 }
 
-/**
- * Searches the company boards for the text of postings that have none, one
- * company at a time until the deadline: the ones waiting, or the given ones.
- */
-async function fillAdTexts(options: { deadline: number; ids?: string[] }): Promise<AdTextRun> {
-  return runServerEffect(fillAdTextsEffect(options));
-}
-
-/** Searches without failing what called it; what wasn't searched stays waiting. */
-async function fillAdTextsQuietly(options: { deadline: number; ids?: string[] }): Promise<void> {
-  return runServerEffect(fillAdTextsQuietlyEffect(options));
-}
-
-export { fillAdTexts, fillAdTextsEffect, fillAdTextsQuietly, fillAdTextsQuietlyEffect };
+export { fillAdTextsEffect, fillAdTextsQuietlyEffect };
 export type { AdTextRun };

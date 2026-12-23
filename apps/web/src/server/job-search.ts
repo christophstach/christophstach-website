@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { jobSearch } from "../../server/db/schema";
 import { type Database, dbQuery } from "./effect/db";
 import type { ConfigError, DatabaseError } from "./effect/errors";
-import { runServerEffect } from "./effect/runtime";
 
 // What the admin is looking for, in its own words: one row, the scoring
 // model's brief beside the CV (src/server/posting-score.ts).
@@ -40,13 +39,5 @@ function saveJobSearchEffect(
   ).pipe(Effect.asVoid);
 }
 
-async function loadJobSearch(): Promise<JobSearch> {
-  return runServerEffect(loadJobSearchEffect());
-}
-
-async function saveJobSearch(notes: string): Promise<void> {
-  return runServerEffect(saveJobSearchEffect(notes));
-}
-
-export { loadJobSearch, loadJobSearchEffect, saveJobSearch, saveJobSearchEffect };
+export { loadJobSearchEffect, saveJobSearchEffect };
 export type { JobSearch };

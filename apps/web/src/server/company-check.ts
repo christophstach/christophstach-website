@@ -13,7 +13,7 @@ import {
 import { adFacts } from "./company-facts/ad-text";
 import { type WikidataFacts, wikidataFactsEffect } from "./company-facts/wikidata";
 import { type YcFacts, loadYcListEffect } from "./company-facts/yc";
-import { type ConfigError, type Database, type DatabaseError, runServerEffect } from "./effect";
+import { type ConfigError, type Database, type DatabaseError } from "./effect";
 import { listPostingsEffect } from "./postings";
 
 // Describes the postings' companies on its own, from free sources: the Y
@@ -237,23 +237,5 @@ function checkCompaniesQuietlyEffect(options: CheckOptions): Effect.Effect<void,
   return Effect.ignore(checkCompaniesEffect(options));
 }
 
-/**
- * Describes the due companies from the free sources, until the deadline.
- * Adds the companies postings name first. Never throws for a source that
- * fails: it reports it, and the next run tries again.
- */
-async function checkCompanies(options: CheckOptions): Promise<CompanyCheckRun> {
-  return runServerEffect(checkCompaniesEffect(options));
-}
-
-/**
- * Checks companies without failing what called it: a collector run, a saved
- * posting. A company that couldn't be checked stays due; the scheduled job
- * tries again and reports what failed.
- */
-async function checkCompaniesQuietly(options: CheckOptions): Promise<void> {
-  return runServerEffect(checkCompaniesQuietlyEffect(options));
-}
-
-export { checkCompanies, checkCompaniesEffect, checkCompaniesQuietly, checkCompaniesQuietlyEffect };
+export { checkCompaniesEffect, checkCompaniesQuietlyEffect };
 export type { CheckOptions, CompanyCheckRun };

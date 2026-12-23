@@ -10,7 +10,6 @@ import type { JobPosting, JobPostingRecord, PostingEdit } from "../data/postings
 import type { FoundPosting } from "./collectors";
 import { type Database, dbQuery } from "./effect/db";
 import { type ConfigError, type DatabaseError, NotFoundError } from "./effect/errors";
-import { runServerEffect } from "./effect/runtime";
 
 type PostingRow = typeof jobPostings.$inferSelect;
 
@@ -377,93 +376,16 @@ function updateFoundBatchEffect(
   }, "Could not update job postings from collector.");
 }
 
-/** Writes what a collector read again, keeping the admin's own edits to status. */
-function updateFoundEffect(
-  id: string,
-  found: FoundPosting,
-): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  return updateFoundBatchEffect([{ id, found }]);
-}
-
-/** All postings, newest first, each with the application made from it. */
-async function listPostings(): Promise<JobPostingRecord[]> {
-  return runServerEffect(listPostingsEffect());
-}
-
-async function findPosting(id: string): Promise<JobPosting | undefined> {
-  return runServerEffect(findPostingEffect(id));
-}
-
-async function requirePosting(id: string): Promise<JobPosting> {
-  return runServerEffect(requirePostingEffect(id));
-}
-
-/**
- * Stores what a collector found. A posting the admin has already (same source
- * and id) keeps its status and edits, and only fills what it lacks: an older
- * read may have had no workplace or salary. Answers which were new.
- */
-async function addPostings(found: FoundPosting[], collectorId: string | null): Promise<string[]> {
-  return runServerEffect(addPostingsEffect(found, collectorId));
-}
-
-/** Writes what the admin edits of a posting (404 if missing). */
-async function savePosting(id: string, edit: PostingEdit): Promise<void> {
-  return runServerEffect(savePostingEffect(id, edit));
-}
-
-/** Sets the status of several postings at once, e.g. dismissing a few. */
-async function setPostingsStatus(ids: string[], status: JobPosting["status"]): Promise<void> {
-  return runServerEffect(setPostingsStatusEffect(ids, status));
-}
-
-/** Deletes a posting; an application made from it stays and forgets it. */
-async function deletePosting(id: string): Promise<void> {
-  return runServerEffect(deletePostingEffect(id));
-}
-
-/**
- * Dismisses a collector's new postings that its source no longer lists: a
- * job board lists every open job, so a job missing from it was closed.
- * Favourites stay, and so does a posting an application was made from.
- * Answers how many it dismissed. An empty list closes nothing: a board that
- * suddenly lists no job more likely broke than closed them all.
- */
-async function dismissClosed(collectorId: string, openExternalIds: string[]): Promise<number> {
-  return runServerEffect(dismissClosedEffect(collectorId, openExternalIds));
-}
-
-/** A posting's stored input, for a collector to read again. */
-async function postingsWithRaw(collectorId: string) {
-  return runServerEffect(postingsWithRawEffect(collectorId));
-}
-
-/** Writes what a collector read again, keeping the admin's own edits to status. */
-async function updateFound(id: string, found: FoundPosting): Promise<void> {
-  return runServerEffect(updateFoundEffect(id, found));
-}
-
 export {
-  addPostings,
   addPostingsEffect,
-  deletePosting,
   deletePostingEffect,
-  dismissClosed,
   dismissClosedEffect,
-  findPosting,
   findPostingEffect,
-  listPostings,
   listPostingsEffect,
   postingId,
-  postingsWithRaw,
   postingsWithRawEffect,
-  requirePosting,
   requirePostingEffect,
-  savePosting,
   savePostingEffect,
-  setPostingsStatus,
   setPostingsStatusEffect,
-  updateFound,
   updateFoundBatchEffect,
-  updateFoundEffect,
 };

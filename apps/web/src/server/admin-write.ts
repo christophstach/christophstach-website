@@ -18,7 +18,7 @@ import {
   parseProfileBodyEffect,
   parseSkillGroupsBodyEffect,
 } from "./cv-content-body";
-import { ConfigError, runServerEffect, toHttpError } from "./effect";
+import { ConfigError, runServerEffect } from "./effect";
 import { getRequestEvent } from "@solidjs/web";
 import { parseProjectBodyEffect } from "./project-body";
 import { requireUserEffect } from "./auth";
@@ -38,16 +38,6 @@ function currentRequestEffect(): Effect.Effect<Request, ConfigError> {
 
     return event.request;
   });
-}
-
-function currentRequest(): Request {
-  const event = getRequestEvent();
-
-  if (event === undefined) {
-    throw toHttpError(new ConfigError({ message: "No request." }));
-  }
-
-  return event.request;
 }
 
 function entryEffect(id: string) {
@@ -188,7 +178,6 @@ function deleteProject(id: string) {
 }
 
 export {
-  currentRequest,
   currentRequestEffect,
   deleteEntry,
   deleteEntryEffect,

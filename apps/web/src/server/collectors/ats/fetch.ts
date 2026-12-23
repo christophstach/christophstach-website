@@ -1,7 +1,7 @@
 import "server-only";
 import { Effect } from "effect";
 import type { AtsBoard } from "../../../data/postings";
-import { ExternalFetchError, NotFoundError, runServerEffect } from "../../effect";
+import { ExternalFetchError, NotFoundError } from "../../effect";
 
 // Fetching a job board: the boards answer public JSON or XML, without a key.
 
@@ -116,14 +116,4 @@ function fetchBoardJsonEffect(
   });
 }
 
-/** The board's answer as text; a 404 if the provider has no such board. */
-async function fetchBoard(url: string, address: BoardAddress): Promise<string> {
-  return runServerEffect(mapBoardNotFound(fetchBoardEffect(url, address)));
-}
-
-/** The board's answer as JSON. */
-async function fetchBoardJson(url: string, address: BoardAddress): Promise<unknown> {
-  return runServerEffect(mapBoardNotFound(fetchBoardJsonEffect(url, address)));
-}
-
-export { fetchBoard, fetchBoardEffect, fetchBoardJson, fetchBoardJsonEffect, mapBoardNotFound };
+export { fetchBoardEffect, fetchBoardJsonEffect, mapBoardNotFound };

@@ -7,7 +7,6 @@ import { env } from "./env";
 import { createAuth, primaryAuthSecret } from "./better-auth";
 import { connect } from "./db";
 import { ConfigError } from "./effect/errors";
-import { runServerEffect } from "./effect/runtime";
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
@@ -208,29 +207,4 @@ function clearSessionEffect(request: Request): Effect.Effect<string[]> {
   );
 }
 
-async function readAdminUser(request: Request): Promise<AdminUser | undefined> {
-  return runServerEffect(readSessionEffect(request));
-}
-
-async function signInCookies(request: Request, user: AdminUser): Promise<string[]> {
-  return runServerEffect(writeSessionEffect(request, user));
-}
-
-async function serverSessionCookie(request: Request, user: AdminUser): Promise<string> {
-  return runServerEffect(serverSessionCookieEffect(request, user));
-}
-
-async function signOutCookies(request: Request): Promise<string[]> {
-  return runServerEffect(clearSessionEffect(request));
-}
-
-export {
-  clearSessionEffect,
-  readAdminUser,
-  readSessionEffect,
-  serverSessionCookie,
-  serverSessionCookieEffect,
-  signInCookies,
-  signOutCookies,
-  writeSessionEffect,
-};
+export { clearSessionEffect, readSessionEffect, serverSessionCookieEffect, writeSessionEffect };

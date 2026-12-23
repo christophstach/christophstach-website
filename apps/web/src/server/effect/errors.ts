@@ -45,20 +45,6 @@ export class ConflictError extends Data.TaggedError("ConflictError")<{
   readonly status = 409 as const;
 }
 
-export class UnprocessableEntityError extends Data.TaggedError("UnprocessableEntityError")<{
-  readonly message: string;
-  readonly cause?: unknown;
-}> {
-  readonly status = 422 as const;
-}
-
-export class BadGatewayError extends Data.TaggedError("BadGatewayError")<{
-  readonly message: string;
-  readonly cause?: unknown;
-}> {
-  readonly status = 502 as const;
-}
-
 export class ServiceUnavailableError extends Data.TaggedError("ServiceUnavailableError")<{
   readonly message: string;
   readonly cause?: unknown;
@@ -109,32 +95,12 @@ export type AppError =
   | ForbiddenError
   | NotFoundError
   | ConflictError
-  | UnprocessableEntityError
-  | BadGatewayError
   | ServiceUnavailableError
   | DatabaseError
   | ExternalFetchError
   | PdfRenderError
   | AiScoringError
   | ConfigError;
-
-export function isAppError(value: unknown): value is AppError {
-  return (
-    value instanceof BadRequestError ||
-    value instanceof UnauthorizedError ||
-    value instanceof ForbiddenError ||
-    value instanceof NotFoundError ||
-    value instanceof ConflictError ||
-    value instanceof UnprocessableEntityError ||
-    value instanceof BadGatewayError ||
-    value instanceof ServiceUnavailableError ||
-    value instanceof DatabaseError ||
-    value instanceof ExternalFetchError ||
-    value instanceof PdfRenderError ||
-    value instanceof AiScoringError ||
-    value instanceof ConfigError
-  );
-}
 
 /**
  * Converts a typed `AppError` into a safe `HttpError` (preserving

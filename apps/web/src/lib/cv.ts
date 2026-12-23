@@ -146,13 +146,5 @@ function printCvEffect(cv: Cv, content: CvContent): Effect.Effect<PrintedCv, CvP
   });
 }
 
-/**
- * Resolves a CV's ids into the content it prints; throws on an unknown id.
- * The content lives in the database, so the caller passes it in.
- */
-function printCv(cv: Cv, content: CvContent): PrintedCv {
-  return Effect.runSync(printCvEffect(cv, content));
-}
-
 export type { PrintedCv, PrintedEntry };
-export { CvPrintError, printCv, printCvEffect };
+export { CvPrintError, printCvEffect };

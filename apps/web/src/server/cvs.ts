@@ -120,15 +120,6 @@ function listCvsEffect() {
   });
 }
 
-/**
- * All CVs, oldest first, each with when it was last saved and its last
- * page check (empty if there was none on this build); and the ids of the
- * primary and the website one.
- */
-function listCvs() {
-  return runServerEffect(listCvsEffect());
-}
-
 /** The CV with this id; a 404 error if there is none. */
 function requireCvEffect(
   id: string,
@@ -149,11 +140,6 @@ function requireCvEffect(
 
     return toCv(row);
   });
-}
-
-/** The CV with this id; a 404 error if there is none. */
-function requireCv(id: string): Promise<Cv> {
-  return runServerEffect(requireCvEffect(id));
 }
 
 /**
@@ -179,14 +165,6 @@ function requireMarkedCvEffect(
 
     return toCv(row);
   });
-}
-
-/**
- * The CV holding a public role: isPrimary for /cv-print and the
- * downloadable PDF, isWebsite for /curriculum.
- */
-function requireMarkedCv(mark: Mark): Promise<Cv> {
-  return runServerEffect(requireMarkedCvEffect(mark));
 }
 
 /**
@@ -284,11 +262,6 @@ function printStoredCvEffect(
   });
 }
 
-/** A CV's printed content, resolved against the content in the database. */
-function printStoredCv(cv: Cv): Promise<PrintedCv> {
-  return runServerEffect(printStoredCvEffect(cv));
-}
-
 /** Remembers the result of a page check, so the admin overview can show it. */
 function storePageFillsEffect(
   id: string,
@@ -302,11 +275,6 @@ function storePageFillsEffect(
         .where(eq(cvs.id, id)),
     `Failed to store page fills for CV "${id}".`,
   ).pipe(Effect.asVoid);
-}
-
-/** Remembers the result of a page check, so the admin overview can show it. */
-function storePageFills(id: string, fills: number[]): Promise<void> {
-  return runServerEffect(storePageFillsEffect(id, fills));
 }
 
 /** Gives this CV a public role; the CV that held it loses it. */
@@ -342,11 +310,6 @@ function markCvEffect(
     if (assigned.length === 0) return yield* cvNotFound(id);
     return undefined;
   });
-}
-
-/** Gives this CV a public role; the CV that held it loses it. */
-function markCv(id: string, mark: Mark): Promise<void> {
-  return runServerEffect(markCvEffect(id, mark));
 }
 
 /** Deletes a CV, but never one with a public role: the site needs it. */
@@ -403,30 +366,18 @@ function requireLinkedCvEffect(
   });
 }
 
-/** Throws a 400 unless the id is empty or names a stored CV. */
-function requireLinkedCv(cvId: string): Promise<void> {
-  return runServerEffect(requireLinkedCvEffect(cvId));
-}
-
 export type { Mark };
 export {
   currentBuild,
   deleteCv,
   deleteCvEffect,
-  listCvs,
   listCvsEffect,
-  markCv,
   markCvEffect,
-  printStoredCv,
   printStoredCvEffect,
-  requireCv,
   requireCvEffect,
-  requireLinkedCv,
   requireLinkedCvEffect,
-  requireMarkedCv,
   requireMarkedCvEffect,
   saveCv,
   saveCvEffect,
-  storePageFills,
   storePageFillsEffect,
 };

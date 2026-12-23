@@ -33,8 +33,6 @@ function buildAnswerJsonSchema(cvIds: readonly string[]) {
   } as const;
 }
 
-const ANSWER_JSON_SCHEMA = buildAnswerJsonSchema([]);
-
 const OPENAI_CHAT_MODEL_PREFIXES = [
   "@cf/google/gemma-4-",
   "@cf/qwen/qwen3.8-",
@@ -224,7 +222,6 @@ function parseWorkersAiAnswer(raw: unknown): Effect.Effect<Answer, Schema.Schema
 }
 
 export {
-  ANSWER_JSON_SCHEMA,
   buildAnswerJsonSchema,
   buildWorkersAiRequest,
   isFatalScoringError,

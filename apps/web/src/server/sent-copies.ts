@@ -141,9 +141,4 @@ function requireSentCopyEffect(
   });
 }
 
-/** The stored copy of what the application sent; a 404 if there is none it can render. */
-function requireSentCopy(id: string): Promise<SentCopy> {
-  return runServerEffect(requireSentCopyEffect(id));
-}
-
-export { markSent, markSentEffect, requireSentCopy, requireSentCopyEffect };
+export { markSent, markSentEffect, requireSentCopyEffect };

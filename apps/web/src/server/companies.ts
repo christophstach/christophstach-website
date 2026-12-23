@@ -13,7 +13,6 @@ import {
   type DatabaseError,
   NotFoundError,
 } from "./effect/errors";
-import { runServerEffect } from "./effect/runtime";
 
 // The companies postings come from, each described once. A posting finds its
 // company by name (companyKey), so the key is unique.
@@ -234,21 +233,6 @@ function createCompaniesBatchEffect(
   }, "Could not add missing companies.");
 }
 
-/** Stores what the sources found and when; leaves the save time alone. */
-function storeFactsEffect(
-  id: string,
-  facts: FoundFacts,
-): Effect.Effect<void, DatabaseError | ConfigError, Database> {
-  return dbQuery(
-    (db) =>
-      db
-        .update(companies)
-        .set({ ...facts, checkedAt: new Date() })
-        .where(eq(companies.id, id)),
-    "Could not save company facts.",
-  ).pipe(Effect.asVoid);
-}
-
 /** Stores found facts for multiple companies in a single D1 batch. */
 function storeFactsBatchEffect(
   items: ReadonlyArray<{ id: string; facts: FoundFacts }>,
@@ -290,54 +274,14 @@ function deleteCompanyEffect(
   });
 }
 
-/** All companies, by name. */
-async function listCompanies(): Promise<CompanyRecord[]> {
-  return runServerEffect(listCompaniesEffect());
-}
-
-async function findCompany(id: string): Promise<CompanyRecord | undefined> {
-  return runServerEffect(findCompanyEffect(id));
-}
-
-async function requireCompany(id: string): Promise<CompanyRecord> {
-  return runServerEffect(requireCompanyEffect(id));
-}
-
-/** Stores a new company; 409 if the id is taken or another one has the same name. */
-async function createCompany(company: Company): Promise<void> {
-  return runServerEffect(createCompanyEffect(company));
-}
-
-/** Changes a company (404 if missing); 409 if its new name is another company's. */
-async function saveCompany(company: Company): Promise<void> {
-  return runServerEffect(saveCompanyEffect(company));
-}
-
-/** Stores what the sources found and when; leaves the save time alone. */
-async function storeFacts(id: string, facts: FoundFacts): Promise<void> {
-  return runServerEffect(storeFactsEffect(id, facts));
-}
-
-async function deleteCompany(id: string): Promise<void> {
-  return runServerEffect(deleteCompanyEffect(id));
-}
-
 export {
   createCompaniesBatchEffect,
-  createCompany,
   createCompanyEffect,
-  deleteCompany,
   deleteCompanyEffect,
-  findCompany,
   findCompanyEffect,
-  listCompanies,
   listCompaniesEffect,
-  requireCompany,
   requireCompanyEffect,
-  saveCompany,
   saveCompanyEffect,
-  storeFacts,
   storeFactsBatchEffect,
-  storeFactsEffect,
 };
 export type { FoundFacts };
