@@ -173,7 +173,8 @@ varying by cookie; a tiny blocking inline script as the first child of `<head>`
 (re-exported by `src/components/icons.tsx`); no icon
 runtime ships.
 
-**Caching** is in `src/server/edge-cache.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API.
+**Caching** is in `src/server/edge-cache.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API,
+keyed by build (`publicCacheKey`), since a cached page links scripts that only its own build has.
 The admin purges affected URLs via Cloudflare. See the README for bindings.
 
 **Admin and auth.** Better Auth (`src/server/better-auth.ts`) handles `/api/auth/*`; `/auth/github`

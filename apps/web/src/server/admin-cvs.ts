@@ -16,7 +16,7 @@ import { NotFoundError, runServerEffect } from "./effect";
 import { CV_PDF_PATH } from "../data/endpoints";
 import type { CvLayout } from "../data/cv-print-layout";
 import { currentRequestEffect } from "./admin-write";
-import { workerCache } from "./edge-cache";
+import { publicCacheKey, workerCache } from "./edge-cache";
 import { parseCvBodyEffect } from "./cv-body";
 import { paths } from "../lib/paths";
 import { publicPaths } from "./cv-public-paths";
@@ -107,7 +107,9 @@ function cvPdfEffect(request: Request, id: string, primaryId: string) {
       return yield* renderPdfEffect(request, paths.admin["cv-print"](id), true);
     }
     const cached = yield* Effect.promise(async () => {
-      const response = await workerCache()?.match(new Request(new URL(CV_PDF_PATH, request.url)));
+      const response = await workerCache()?.match(
+        new Request(publicCacheKey(CV_PDF_PATH, request.url)),
+      );
       return response ? new Uint8Array(await response.arrayBuffer()) : undefined;
     });
     return cached ?? (yield* renderPdfEffect(request, paths["cv-print"]()));

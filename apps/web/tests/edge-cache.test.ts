@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BUILD_ID } from "../src/build-id.ts";
 import { purgePublicCache, withPublicCache } from "../src/server/edge-cache.ts";
 
 const origin = "https://christophstach.dev";
@@ -45,7 +46,8 @@ describe("edge-cache", () => {
       }),
     );
 
-    expect(values.size).toBe(1);
+    // A page from another build must never be served: its scripts are gone.
+    expect([...values.keys()]).toEqual([`${origin}${pdf}?build=${BUILD_ID}`]);
     values.clear();
 
     await Promise.all(
@@ -70,7 +72,7 @@ describe("edge-cache", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation((url, init) => {
       expect(url).toBe("https://api.cloudflare.com/client/v4/zones/zone/purge_cache");
       expect(init?.body).toBe(
-        JSON.stringify({ files: [`https://staging.christophstach.dev${pdf}`] }),
+        JSON.stringify({ files: [`https://staging.christophstach.dev${pdf}?build=${BUILD_ID}`] }),
       );
       return Promise.resolve(Response.json({ success: false }));
     });
