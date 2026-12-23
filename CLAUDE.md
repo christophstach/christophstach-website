@@ -49,7 +49,7 @@ custom migrations (`drizzle-kit generate --custom`). The schema is strict: every
 Effect schemas enforce (enum values, slugs, ISO dates, non-empty names, salary ranges) is also a
 named CHECK there, built with the helpers at the top of `schema.ts`; a new rule goes into both,
 and never one stricter than what the app writes. A partial unique index allows one primary and
-one website CV, so `markCv` clears a role before it sets it.
+one website CV, so `markCvEffect` clears a role before it sets it.
 
 Tooling is **TypeScript 7** (`tsc`, strict plus `noUncheckedIndexedAccess`,
 `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, patched with **@effect/tsgo** via `pnpm prepare`), **oxlint**
@@ -61,12 +61,12 @@ bodies, server function arguments, query strings, fetched JSON, env) is decoded 
 
 Server operations compose typed **Effect v4** effects backed by `apps/web/src/server/effect/` (`Database`
 service with `dbQuery` and Drizzle D1 `db.batch` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
-`errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect`/
-`decodeJsonEffect` in `schema.ts`).
+`errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect` in
+`schema.ts`).
 
-Environment variables are declared and validated with Effect `Schema` (via Standard Schema V1) in
-`apps/web/env.ts` (read at server start, imported from `virtual:solid-env/server`); `.env.example` lists
-them.
+Environment variables are declared and validated with Effect `Schema` in `apps/web/src/server/env.ts`
+(on first use, from the Worker's bindings or else `process.env`) and passed to the Worker in
+`infra/src/alchemy.run.ts`; `.env.example` lists them.
 
 ## Branches and commits
 
@@ -84,41 +84,37 @@ them.
 
 ## Architecture
 
-**Routing is file-based**: `src/routes/` (via `filesystem-routing` and
-`@solidjs/router/fs`). `src/routes/(site)/` holds the public pages under the `(site).tsx`
-layout (header, footer, head tags); `src/routes/admin/(shell)/` holds the admin pages under the
-`(shell).tsx` layout (sidebar); the print pages (`/cv-print`, `/admin/cv-print/<id>`,
-`/admin/cover-letter-print/<id>`) sit outside both. A route module with `GET` exports and no
-default export is an endpoint (`src/routes/api/…`, `/christoph-stach-cv.pdf`,
-`/auth/github`). Links use the router's typed `paths` (`src/router.ts`; a node ends in a
-string with a call, `paths.admin.cvs(id)()`, and an empty query value is dropped, so flags are
-`{ new: "1" }`); URLs that aren't pages are constants in `src/data/endpoints.ts`. Never write a
+**Routing is file-based**: `src/routes/`, read by `@tanstack/router-plugin` into
+`src/routeTree.gen.ts`. `src/routes/_site/` holds the public pages under the `_site.tsx`
+layout (header, footer, head tags); `src/routes/admin/_shell/` holds the admin pages under the
+`_shell.tsx` layout (sidebar); the print pages (`/cv-print`, `/admin/cv-print/<id>`,
+`/admin/cover-letter-print/<id>`) sit outside both. Endpoints (`/api/…`,
+`/christoph-stach-cv.pdf`, `/auth/github`) aren't routes: `src/server/api/router.ts` matches
+them, called from `src/middleware.ts` before the pages. Links use the typed `paths`
+(`src/lib/paths.ts`; e.g. `paths.admin.cvs(id, { new: "1" })`, and an empty query value is
+dropped); URLs that aren't pages are constants in `src/data/endpoints.ts`. Never write a
 page path by hand.
 
-**Server pages and server functions.** `/` and `/curriculum` are `"use server"` default
-exports (`fileRoutes({ serverComponents: true })`): rendered on the server, their code never
-reaches the browser; only the client shell (router, header, theme toggle) hydrates. Their head
-tags can't come from a server component, so `(site).tsx` renders them from a per-path table.
+**Server pages and server functions.** `/` and `/curriculum` load their data in the route's
+`loader`, through a `"use server"` function. The public head tags come from the per-path table
+in `_site.tsx`.
 Data the app reads goes through `query()`s whose bodies are `"use server"` (`src/lib/admin/…`,
 `src/lib/cv-print.ts`); admin writes are `"use server"` functions wrapped in `adminAction`
-(`src/lib/admin/mutation.ts`, using Solid's `action()`), which opts into single-flight query
-revalidation via `X-Single-Flight`. Two rules keep the client
-build working: server-only modules (`src/server/**`, marked `import "server-only"`) are
+(`src/lib/admin/mutation.ts`, using Solid's `action()`), which then refetches every active query
+(`revalidateAll` in `src/lib/query.ts`). One rule keeps the client build working: server-only modules (`src/server/**`, marked `import "server-only"`) are
 imported with `await import()` inside the `"use server"` body, never at the top of a module the
-client sees; and a server page never imports `src/router.ts` (the router imports every page,
-which is a cycle that hangs the build): it gets the typed paths from `routePaths()` in
-`src/route-paths.ts`, which the router registers. Server function arguments travel as JSON:
-leave an unset field out of an object argument instead of passing `undefined`. The router
-revalidates active queries after `action()`-wrapped server function calls, so anything that
+client sees. Server function arguments travel as JSON:
+leave an unset field out of an object argument instead of passing `undefined`. Since
+`adminAction` refetches the active queries, anything that
 runs Chrome (page checks) is a plain `"use server"` function, not a query or action. Every admin server function and admin endpoint
 calls `requireUser()` first (`src/server/auth.ts`); the page guard doesn't cover them. The one
 exception is the scheduled page check (`/api/admin/page-checks`, `src/server/page-check-job.ts`):
-A Cloudflare Workers Cron Trigger (`*/15 * * * *` on production, wired in `infra/src/alchemy.run.ts` and `server/plugins/page-checks.ts`) invokes it every 15
+A Cloudflare Workers Cron Trigger (`*/15 * * * *` on production, wired in `infra/src/alchemy.run.ts` and `src/worker.ts`) invokes it every 15
 minutes with `CRON_SECRET`, and it seals a session only for its own Chrome
 to measure every CV and letter without a page check on this build; first it reads the company
-job boards that are due (`runDueCollectors`), then describes the postings' new companies
-(`checkCompanies`), then finds the text of ads that came without one (`fillAdTexts`), then
-scores the postings due for it (`scorePostings`).
+job boards that are due (`runDueCollectorsEffect`), then describes the postings' new companies
+(`checkCompaniesEffect`), then finds the text of ads that came without one (`fillAdTextsEffect`), then
+scores the postings due for it (`scorePostingsEffect`).
 
 **Content is data, not markup.** CV content lives in the database, typed by the interfaces in
 `src/data/cv.ts` (`TimelineEntry`, `EntryRecord`, `SkillGroup`, `Profile`, `CvContent`). The
@@ -130,7 +126,7 @@ and writes them, `projects.ts` does the projects. Entries, bullets and skill gro
 stable ids that can't change once created, and **CVs** pick them by id, in order.
 CVs are rows in `cvs`/`cv_entry_picks`, typed by `Cv` in
 `src/data/cvs.ts`, edited at `/admin/cvs/<id>`; `src/server/cvs.ts` holds their
-database access. Saving a CV checks every id against the content (`printCv` in
+database access. Saving a CV checks every id against the content (`printCvEffect` in
 `src/lib/cv.ts`); deleting an entry, bullet, skill group or project takes it out of
 every CV. Two CVs hold a public role and can't be deleted: the primary one is the
 printed CV (`/cv-print`, `/christoph-stach-cv.pdf`), the website one feeds `/curriculum`
@@ -146,7 +142,7 @@ them through `CvText.tsx`. Dates are ISO month strings formatted with `formatMon
 **Design direction** (the look, wording and motion, and the brief for the frontend-design
 skill) is in `DESIGN.md`. Read it before changing or adding UI.
 
-**CSS design system is layered, imported via `src/assets/css/main.css` (public + shared) and `src/assets/css/admin.css` (loaded by `AdminShell.tsx` so public pages never ship admin/form CSS):**
+**CSS design system is layered, in `packages/ui/src/styles/`: `index.css` (public + shared) and `admin.css` (loaded by `AdminShell.tsx` so public pages never ship admin/form CSS):**
 
 1. `fonts.css` — the two site fonts from Fontsource (latin + latin-ext subsets), static weights 400–700.
 2. `tokens.css` — two tiers: _primitives_ (raw scales) and _semantic aliases_
@@ -171,16 +167,17 @@ varying by cookie; a tiny blocking inline script as the first child of `<head>`
 `system`/unset) and toggles `<html class="dark">` synchronously before first paint.
 `ThemeToggle.tsx` cycles system → light → dark and writes the cookie.
 
-**Icons** are Tabler SVG paths inlined as components in `src/components/icons.tsx`; no icon
+**Icons** are Tabler SVG paths inlined as components in `packages/ui/src/components/icons.tsx`
+(re-exported by `src/components/icons.tsx`); no icon
 runtime ships.
 
-**Caching and route rules** are split between `src/server/edge-cache.ts` and
-`vite.config.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API.
+**Caching** is in `src/server/edge-cache.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API.
 The admin purges affected URLs via Cloudflare. See the README for bindings.
 
-**Admin and auth.** GitHub OAuth (`src/routes/auth/github.ts`, with a `state` cookie) creates a
-session only for `ADMIN_GITHUB_USER_ID`. The session is h3's sealed cookie, from `nitro/h3`
-(`src/server/session.ts`; `SESSION_SECRET` comma-separated, newest seals). `src/middleware.ts`
+**Admin and auth.** Better Auth (`src/server/better-auth.ts`) handles `/api/auth/*`; `/auth/github`
+(`src/server/api/auth.ts`) starts its GitHub OAuth. Only `ADMIN_GITHUB_USER_ID` can sign in.
+Sessions are rows in D1 with a signed cookie (`src/server/session.ts`; the first of the
+comma-separated `SESSION_SECRET` signs). `src/middleware.ts`
 redirects anonymous `/admin/**` requests to `/login`, before anything renders. Sidebar sections
 are data in `src/data/admin.ts`. Admin reads are queries in `src/lib/admin/queries.ts` (keys
 `admin-cvs`, `admin-applications`, `admin-cover-letters`, `admin-cv-content`, `admin-projects`, `admin-profile`,
@@ -222,7 +219,7 @@ addresses in `src/lib/ats-board.ts`), configured by the `board` jsonb (`AtsBoard
 board name, company, title and location filters). It has no secret; the scheduled job runs each
 active one every 6 hours, and "Run now" any time. A run stores the jobs that pass the filters
 (external id `<board>:<job id>`, the job's JSON or XML as `raw`) and dismisses the collector's
-"new" postings the board no longer lists (`dismissClosed`), never favourites or ones with an
+"new" postings the board no longer lists (`dismissClosedEffect`), never favourites or ones with an
 application. Each push type's reader is in
 `src/server/collectors/` (`PUSH_COLLECTORS`): `linkedin-email` reads LinkedIn's job alert mails,
 sent by the Gmail script `tools/linkedin-alerts.gs`, and keeps the mail as `raw` so "Read again"
@@ -231,7 +228,7 @@ job's workplace and salary (yearly, `src/server/collectors/salary.ts`). The mail
 the posting date; a job in several alerts keeps the earliest. LinkedIn gives a reposted job, or one
 posted per city, a new id: the admin marks postings with the same company and title as likely
 duplicates (`findDuplicates` in `src/lib/posting.ts`), never merges them. A posting found again
-keeps its edits and only fills the fields it lacks. "Add by URL" (`readUrl`) reads a page's JSON-LD `JobPosting`; it never fetches
+keeps its edits and only fills the fields it lacks. "Add by URL" (`readUrlEffect`) reads a page's JSON-LD `JobPosting`; it never fetches
 LinkedIn, whose links keep only the job id. "Create application" copies a posting into an
 application (`applications.posting_id`). That link is what marks a posting as applied to: its
 own status is only new, favourite or dismissed, and the inbox shows the application's status
@@ -263,7 +260,7 @@ with `JOB_SCORE_MODEL` (default `@cf/google/gemma-4-26b-a4b-it`) inside the free
 not dismissed, not applied to, and unscored, scored with another model, or scored before the notes last changed; the
 scheduled job scores them newest first, one at a time, "Score now" and a posting's "Score
 again" on demand. New postings from a collector or "Add by URL" are scored as they come in
-(`scoreSoon`: after the response through the Worker's `waitUntil` where the request has it). A run stops early on fatal errors (e.g. quota exhausted) and skips isolated per-posting failures.
+(`scoreSoonEffect`: after the response through the Worker's `waitUntil` where the request has it). A run stops early on fatal errors (e.g. quota exhausted) and skips isolated per-posting failures.
 
 **Ad texts** fill postings that came without one (LinkedIn's mails; `src/server/ad-texts.ts`):
 the company's boards at Greenhouse, Lever, Ashby and Personio are read under names guessed from
@@ -282,7 +279,7 @@ layout (`COVER_LETTER_MARGIN_MM`), and its page check flags more than one page. 
 (`en`/`de`) sets the date format and the default wording (`COVER_LETTER_WORDING`).
 
 **SEO/meta** (canonical, OG/Twitter tags, `og:locale`, the JSON-LD `Person`) is `SiteMeta` in
-`src/seo.tsx`; the public titles are in `src/routes/(site).tsx`, admin titles come from
+`src/seo.tsx`; the public titles are in `src/routes/_site.tsx`, admin titles come from
 `AdminMeta`.
 
 ## Gotchas
@@ -290,8 +287,8 @@ layout (`COVER_LETTER_MARGIN_MM`), and its page check flags more than one page. 
 - Solid 2 APIs differ substantially from Solid 1.x docs. Check names against
   `node_modules/solid-js/CHEATSHEET.md`, and fix every Solid diagnostic the dev
   server prints (`[CODE]` lines; repairs in the `reactivity-diagnostics` skill).
-- `file-routes.d.ts` and `solid-env.d.ts` are generated by the dev server and the build, and
-  committed; run one of them after adding a route or env variable, before `pnpm typecheck`.
+- `src/routeTree.gen.ts` is generated by the dev server and the build, and committed; run one of
+  them after adding a route, before `pnpm typecheck`.
 - The plugin's dev CSS inlining treats `` $` `` in a stylesheet as a replace pattern; don't
   write that sequence in CSS comments.
 - pnpm enforces a minimum release age; `pnpm-workspace.yaml` lists the deliberate exceptions.
