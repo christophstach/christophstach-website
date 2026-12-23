@@ -43,9 +43,11 @@ Package manager is **pnpm** (`pnpm@12`); the Node version is pinned in `.node-ve
 - `pnpm build` — builds `@christophstach/web` (`apps/web/dist/client` and `apps/web/dist/server`); `alchemy deploy` drives Vite directly via `Cloudflare.Website.Vite`.
 
 Database: the schema is `apps/web/server/db/schema.ts`; after changing it run `pnpm db:generate` and
-commit the SQL migration in `apps/web/server/db/migrations`. `alchemy dev` and `alchemy deploy` apply
+commit the SQL migration in `apps/web/server/db/migrations` with its snapshot in
+`apps/web/server/db/snapshots`. Never put a `meta/` folder in `migrations`: Alchemy refuses to deploy
+it, which is why `apps/web/tools/db-generate.ts` keeps the snapshots apart. `alchemy dev` and `alchemy deploy` apply
 migrations automatically to D1. Data changes that must ship with the code are
-custom migrations (`drizzle-kit generate --custom`). The schema is strict: every rule the app's
+custom migrations (`pnpm db:generate --custom --name <name>`). The schema is strict: every rule the app's
 Effect schemas enforce (enum values, slugs, ISO dates, non-empty names, salary ranges) is also a
 named CHECK there, built with the helpers at the top of `schema.ts`; a new rule goes into both,
 and never one stricter than what the app writes. A partial unique index allows one primary and

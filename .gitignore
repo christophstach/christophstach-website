@@ -5,6 +5,7 @@ dist
 .wrangler
 .dev.vars
 .nitro
+.drizzle
 
 # Dependencies
 node_modules
