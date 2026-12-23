@@ -19,6 +19,9 @@ pre-commit:
     lint:
       glob: "*.{ts,tsx}"
       run: pnpm exec oxlint --type-aware --deny-warnings {staged_files}
+    design:
+      glob: "DESIGN.md"
+      run: pnpm lint:design
     format:
       glob: "*.{ts,tsx,js,mjs,json,css,md,yml,yaml}"
       # oxfmt ignores the lockfile, and fails when that leaves it no file to check.

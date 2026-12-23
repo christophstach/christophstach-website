@@ -69,6 +69,7 @@ export default defineConfig({
   overrides: [
     {
       files: [
+        "tools/**",
         "apps/web/src/server/**",
         "apps/web/server/**",
         "apps/web/tools/**",
