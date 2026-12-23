@@ -1,3 +1,4 @@
+import { BUILD_ID } from "../build-id.ts";
 import { CV_HOME_API_PATH, CV_PDF_PATH, CV_WEBSITE_API_PATH } from "../data/endpoints.ts";
 
 const media = new Map([
@@ -33,6 +34,14 @@ export function workerCache(): PublicCache | undefined {
   return isPublicCache(candidate) ? candidate : undefined;
 }
 
+/** The key a public URL is cached under. It names the build, because a page links the
+ * hashed scripts and styles of its own build, and a deploy removes the older ones. */
+export function publicCacheKey(path: string, base: string): string {
+  const url = new URL(path, base);
+  url.searchParams.set("build", BUILD_ID);
+  return url.href;
+}
+
 /** Store only canonical anonymous responses. Send clients a revalidation policy
  * so that a zone purge also takes effect on their next visit. */
 export async function withPublicCache(
@@ -54,7 +63,7 @@ export async function withPublicCache(
     return next();
   }
 
-  const key = new Request(url);
+  const key = new Request(publicCacheKey(url.pathname, url.origin));
   const hit = await cache.match(key);
   const response = hit ?? (await next());
   if (
@@ -82,7 +91,7 @@ export async function purgePublicCache(
   token: string,
   signal: AbortSignal,
 ): Promise<void> {
-  const files = paths.map((path) => new URL(path, request.url).href);
+  const files = paths.map((path) => publicCacheKey(path, request.url));
   const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
