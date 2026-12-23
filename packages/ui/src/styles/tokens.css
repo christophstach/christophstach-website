@@ -76,7 +76,6 @@
     --text-sm: 0.8125rem;
     --text-base: 0.95rem;
     --text-lg: 1.0625rem;
-    --text-xl: 1.25rem;
     --text-2xl: 1.5rem;
     --text-3xl: 1.9rem;
     --text-4xl: 2.4rem;
@@ -161,7 +160,6 @@
     --color-ring: rgb(8 122 94 / 0.3);
 
     /* Shadows and effects calibrated for daylight surfaces. */
-    --shadow-md: 0 4px 12px -2px rgb(11 21 20 / 0.1);
     --shadow-lg: 0 16px 32px -12px rgb(11 21 20 / 0.14), 0 2px 6px -1px rgb(11 21 20 / 0.08);
     --glow-accent: 0 0 0.35em color-mix(in srgb, var(--color-accent) 20%, transparent);
 
@@ -174,12 +172,6 @@
     --color-data-2: var(--magenta-500);
     --color-data-3: var(--violet-500);
     --color-data-other: var(--slate-400);
-    /* Data: ordered stages, one hue from light to dark (the last stage strongest). */
-    --color-step-1: var(--blue-300);
-    --color-step-2: var(--blue-400);
-    --color-step-3: var(--blue-500);
-    --color-step-4: var(--blue-600);
-    --color-step-5: var(--blue-700);
 
     /* The CV sheet in the admin: paper in the PDF's own colors, in both themes. Its
        muted text only clears 4.5:1 on white, so the paper stays white in dark mode. */
@@ -225,14 +217,7 @@
     --color-data-2: var(--magenta-500);
     --color-data-3: var(--violet-300);
     --color-data-other: var(--slate-500);
-    /* On the dark surface the strongest stage is the brightest. */
-    --color-step-1: var(--blue-600);
-    --color-step-2: var(--blue-500);
-    --color-step-3: var(--blue-400);
-    --color-step-4: var(--blue-300);
-    --color-step-5: var(--blue-200);
 
-    --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.4);
     --shadow-lg: 0 16px 30px -10px rgb(0 0 0 / 0.5);
     --glow-accent: 0 0 0.4em color-mix(in srgb, var(--color-accent) 55%, transparent);
 
