@@ -16,3 +16,6 @@ minimumReleaseAgeExclude:
   - "@better-auth/prisma-adapter@1.7.31"
   - "@better-auth/telemetry@1.7.31"
   - better-auth@1.7.31
+overrides:
+  # drizzle-kit still pulls in a vulnerable esbuild through the deprecated esbuild-kit.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
