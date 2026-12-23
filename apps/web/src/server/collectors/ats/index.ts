@@ -6,13 +6,7 @@ import type { AtsBoard, AtsProvider } from "../../../data/postings";
 import type { AtsReader } from "./types";
 import { BOARD_NAME } from "../../../lib/ats-board";
 import type { FoundPosting } from "../types";
-import {
-  type BadRequestError,
-  type ExternalFetchError,
-  type NotFoundError,
-  decodeUnknownEffect,
-  runServerEffect,
-} from "../../effect";
+import { type ExternalFetchError, type NotFoundError } from "../../effect";
 import { matchingSchema, stringListSchema, textSchema } from "../../input";
 import { ashby } from "./ashby";
 import { mapBoardNotFound } from "./fetch";
@@ -38,10 +32,6 @@ const AtsBoardSchema = Schema.Struct({
 }).annotate({ message: NOT_BOARD });
 
 const decodeAtsBoardOption = Schema.decodeUnknownOption(AtsBoardSchema);
-
-function decodeAtsBoardEffect(value: unknown): Effect.Effect<AtsBoard, BadRequestError> {
-  return decodeUnknownEffect(AtsBoardSchema, value);
-}
 
 /** Whether a text has one of the words, ignoring case. */
 function hasAny(value: string, words: string[]): boolean {
@@ -69,22 +59,9 @@ function readBoardEffect(
   return mapBoardNotFound(ATS_READERS[board.provider].readEffect(board));
 }
 
-/** Every job the board lists. */
-async function readBoard(board: AtsBoard): Promise<FoundPosting[]> {
-  return runServerEffect(readBoardEffect(board));
-}
-
 /** One job again from its stored raw input. */
 function rereadBoardJob(raw: string, board: AtsBoard): FoundPosting | undefined {
   return ATS_READERS[board.provider].reread(raw, board);
 }
 
-export {
-  AtsBoardSchema,
-  decodeAtsBoardEffect,
-  decodeAtsBoardOption,
-  matchesBoard,
-  readBoard,
-  readBoardEffect,
-  rereadBoardJob,
-};
+export { AtsBoardSchema, decodeAtsBoardOption, matchesBoard, readBoardEffect, rereadBoardJob };

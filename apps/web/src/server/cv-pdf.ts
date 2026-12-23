@@ -5,12 +5,7 @@ import { readCookie } from "../lib/cookies";
 import { getBindings } from "./bindings";
 import { purgePublicCache } from "./edge-cache";
 import { env } from "./env";
-import {
-  ExternalFetchError,
-  PdfRenderError,
-  ServiceUnavailableError,
-  runServerEffect,
-} from "./effect";
+import { ExternalFetchError, PdfRenderError, ServiceUnavailableError } from "./effect";
 
 interface PdfPage {
   goto(url: string): Promise<{ ok(): boolean; status(): number; url(): string } | null>;
@@ -196,18 +191,6 @@ export function renderPdfEffect(
 
   // Private renders never share session cookies or browser state between jobs.
   return renderEffect({ url: new URL(path, request.url).href, cookies });
-}
-
-/**
- * Prints a page of this site to PDF. Pass `withSession` for pages under /admin,
- * so Chrome gets past the admin guard with the requester's session.
- */
-export function renderPdf(
-  request: Request,
-  path: string,
-  withSession = false,
-): Promise<Uint8Array> {
-  return runServerEffect(renderPdfEffect(request, path, withSession));
 }
 
 /** Purge across all PoPs. Cache.delete would evict only in the current data centre. */

@@ -1,8 +1,8 @@
 import "server-only";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { COVER_LETTER_LANGUAGES } from "../data/cover-letter-wording";
 import type { CoverLetter } from "../data/cover-letters";
-import { type BadRequestError, toHttpError } from "./effect";
+import { type BadRequestError } from "./effect";
 import {
   ISO_DATE_PATTERN,
   decodeBodyEffect,
@@ -41,21 +41,4 @@ function parseCoverLetterBodyEffect(
   });
 }
 
-/** Checks the shape of a cover letter sent by the admin; the route's id wins. */
-function parseCoverLetterBody(id: string, body: unknown): CoverLetter {
-  const exit = Effect.runSyncExit(parseCoverLetterBodyEffect(id, body));
-
-  if (Exit.isSuccess(exit)) {
-    return exit.value;
-  }
-
-  const failure = Cause.findError(exit.cause);
-
-  if (Result.isSuccess(failure)) {
-    throw toHttpError(failure.success);
-  }
-
-  throw Cause.squash(exit.cause);
-}
-
-export { CoverLetterBodySchema, parseCoverLetterBody, parseCoverLetterBodyEffect };
+export { CoverLetterBodySchema, parseCoverLetterBodyEffect };

@@ -4,24 +4,7 @@
 // single flight.
 import type { EntryRecord, Profile, SkillGroupRecord } from "../../data/cv";
 import type { ProjectRecord } from "../../data/projects";
-import { query } from "../query";
 import { adminAction } from "./mutation";
-
-export const getAdminEntry = query(async (id: string) => {
-  "use server";
-
-  const admin = await import("../../server/admin-write");
-
-  return admin.entry(id);
-}, "admin-cv-entry");
-
-export const getAdminProject = query(async (id: string) => {
-  "use server";
-
-  const admin = await import("../../server/admin-write");
-
-  return admin.project(id);
-}, "admin-project");
 
 export const saveAdminEntry = adminAction(
   async (entry: EntryRecord, options: { create: boolean }): Promise<EntryRecord> => {

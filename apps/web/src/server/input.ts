@@ -57,39 +57,9 @@ function stringListSchema(message: string) {
     );
 }
 
-/** A positive integer (> 0). */
-function positiveIntSchema(message: string) {
-  return Schema.Int.annotate({ message }).pipe(Schema.check(Schema.isGreaterThan(0, { message })));
-}
-
 /** A YYYY-MM-DD ISO calendar date string. */
 function isoDateSchema(message: string) {
   return matchingSchema(ISO_DATE_PATTERN, message);
-}
-
-/** A trimmed HTTP or HTTPS URL string. */
-function urlSchema(message: string) {
-  return trimmedSchema(message).pipe(
-    Schema.check(
-      Schema.makeFilter(
-        (value) => {
-          try {
-            const parsed = new URL(value);
-
-            return parsed.protocol === "http:" || parsed.protocol === "https:";
-          } catch {
-            return false;
-          }
-        },
-        { message },
-      ),
-    ),
-  );
-}
-
-/** A URL slug: lowercase letters, digits, and single hyphens. */
-function slugSchema(message = "Invalid id: use lowercase letters, digits and hyphens.") {
-  return matchingSchema(SLUG_PATTERN, message);
 }
 
 /**
@@ -109,19 +79,6 @@ function readJsonEffect(request: Request): Effect.Effect<unknown, BadRequestErro
   return Effect.tryPromise({
     try: () => request.json(),
     catch: (cause) => new BadRequestError({ message: "The body is no JSON.", cause }),
-  });
-}
-
-/** Reads a Request's JSON body and decodes it with an Effect v4 Schema. */
-function readJsonBodyEffect<S extends Schema.ConstraintDecoder<unknown>>(
-  request: Request,
-  schema: S,
-  messagePrefix?: string,
-): Effect.Effect<S["Type"], BadRequestError> {
-  return Effect.gen(function* () {
-    const body = yield* readJsonEffect(request);
-
-    return yield* decodeBodyEffect(schema, body, messagePrefix);
   });
 }
 
@@ -169,14 +126,10 @@ export {
   emptyOrMatchingSchema,
   isoDateSchema,
   matchingSchema,
-  positiveIntSchema,
-  readJsonBodyEffect,
   readJsonEffect,
   requireSlugEffect,
   requireUniqueEffect,
-  slugSchema,
   stringListSchema,
   textSchema,
   trimmedSchema,
-  urlSchema,
 };

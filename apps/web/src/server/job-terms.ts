@@ -32,20 +32,4 @@ const salaryInOrderCheck = Schema.makeFilter<Pick<JobTerms, "salaryMin" | "salar
   { message: "The salary's lower end is above its upper one." },
 );
 
-/** Effect v4 schema for workplace and salary fields with ordering check. */
-function jobTermsSchema(message = "Invalid job terms.") {
-  return Schema.Struct(jobTermsFields(message))
-    .annotate({ message })
-    .pipe(Schema.check(salaryInOrderCheck));
-}
-
-const JobTermsSchema = jobTermsSchema();
-
-export {
-  JobTermsSchema,
-  SALARY_MAX,
-  jobTermsFields,
-  jobTermsSchema,
-  salaryInOrderCheck,
-  salarySchema,
-};
+export { SALARY_MAX, jobTermsFields, salaryInOrderCheck, salarySchema };

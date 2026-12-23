@@ -148,14 +148,6 @@ function storedPagesEffect(
 }
 
 /**
- * The pages of a CV with its stored steps; the result is stored with it.
- * Checks no session: the caller does, and `request` carries the one Chrome uses.
- */
-function storedPages(request: Request, cv: { id: string; layout: CvLayout }, primaryId: string) {
-  return runServerEffect(storedPagesEffect(request, cv, primaryId));
-}
-
-/**
  * How full each page of a CV's PDF is. Steps that differ from the
  * stored ones are a trial: printed with them, shown, never stored. Otherwise
  * the result is stored with the CV for the overview.
@@ -200,6 +192,5 @@ export {
   printForAdminEffect,
   saveCv,
   saveCvEffect,
-  storedPages,
   storedPagesEffect,
 };

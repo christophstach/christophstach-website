@@ -5,7 +5,7 @@ import { Effect, Option, Schema } from "effect";
 import { NO_SALARY } from "./salary";
 import type { Salary } from "./salary";
 import { SALARY_CURRENCIES } from "../../data/postings";
-import { BadRequestError, ExternalFetchError, runServerEffect } from "../effect";
+import { BadRequestError, ExternalFetchError } from "../effect";
 import { decodeEntities, htmlToText } from "./text";
 import type { FoundPosting } from "./types";
 import { JOB_LINK } from "./linkedin-email";
@@ -879,9 +879,4 @@ function readUrlEffect(
   });
 }
 
-/** Reads the job ad at an address: from its JSON-LD, or its title if it has none. */
-async function readUrl(address: string): Promise<FoundPosting> {
-  return runServerEffect(readUrlEffect(address));
-}
-
-export { assertSafePublicUrl, isDisallowedHost, readUrl, readUrlEffect };
+export { assertSafePublicUrl, isDisallowedHost, readUrlEffect };

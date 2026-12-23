@@ -22,12 +22,3 @@ export function decodeUnknownEffect<S extends Schema.ConstraintDecoder<unknown>>
     }),
   );
 }
-
-/** Parses a JSON string and decodes it with an Effect v4 Schema, failing with `BadRequestError`. */
-export function decodeJsonEffect<S extends Schema.ConstraintDecoder<unknown>>(
-  schema: S,
-  raw: string,
-  messagePrefix?: string,
-): Effect.Effect<S["Type"], BadRequestError> {
-  return decodeUnknownEffect(Schema.fromJsonString(schema), raw, messagePrefix);
-}

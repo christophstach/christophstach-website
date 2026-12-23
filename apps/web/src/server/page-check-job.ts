@@ -17,7 +17,6 @@ import {
   type DatabaseError,
   NotFoundError,
   UnauthorizedError,
-  runServerEffect,
 } from "./effect";
 import { scorePostingsEffect } from "./posting-score";
 import type { ScoreRun } from "./posting-score";
@@ -170,9 +169,5 @@ function runPageCheckJobEffect(
   });
 }
 
-async function checkMissingPages(request: Request): Promise<PageCheckRun> {
-  return runServerEffect(runPageCheckJobEffect(request));
-}
-
-export { checkMissingPages, requireCronEffect, runPageCheckJobEffect };
+export { requireCronEffect, runPageCheckJobEffect };
 export type { PageCheckRun };

@@ -64,11 +64,6 @@ function listProjectsEffect(): Effect.Effect<
   });
 }
 
-/** All projects, oldest first. */
-function listProjects(): Promise<ProjectRecord[]> {
-  return runServerEffect(listProjectsEffect());
-}
-
 /** The project with this id; a 404 error if there is none. */
 function requireProjectEffect(
   id: string,
@@ -85,11 +80,6 @@ function requireProjectEffect(
 
     return toProject(row);
   });
-}
-
-/** The project with this id; a 404 error if there is none. */
-function requireProject(id: string): Promise<ProjectRecord> {
-  return runServerEffect(requireProjectEffect(id));
 }
 
 /** Creates a project (409 if the id is taken) or updates one (404 if missing). */
@@ -183,9 +173,7 @@ function deleteProject(id: string): Promise<void> {
 export {
   deleteProject,
   deleteProjectEffect,
-  listProjects,
   listProjectsEffect,
-  requireProject,
   requireProjectEffect,
   saveProject,
   saveProjectEffect,

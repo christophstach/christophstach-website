@@ -443,17 +443,6 @@ function scorePostingsEffect({
   });
 }
 
-/**
- * Scores postings one at a time until the deadline: the ones due, or the
- * given ones. Stops early on fatal errors (e.g. daily neuron quota exhausted).
- */
-async function scorePostings(options: {
-  deadline: number;
-  ids?: string[] | undefined;
-}): Promise<ScoreRun> {
-  return runServerEffect(scorePostingsEffect(options));
-}
-
 /** A request with waitUntil can keep its function running after the response. */
 interface Lingering {
   waitUntil: (promise: Promise<unknown>) => void;
@@ -507,22 +496,6 @@ function scoreSoonEffect(
   return textThenScoreEffect(ids, deadline);
 }
 
-/**
- * Scores postings that just came in, so a new posting needn't wait for the
- * scheduled job: first their ad's text from the company's board where they
- * came without one, then the score. Where the platform lets the function run
- * on after the response (waitUntil), that happens in the background;
- * elsewhere the caller waits. `started` is when the request began: all of it
- * ends inside the function's time. What doesn't fit the time or the day's
- * neurons stays due for the scheduled job.
- */
-async function scoreSoon(
-  ids: string[],
-  options: { started: number; request?: Request | undefined },
-): Promise<void> {
-  return runServerEffect(scoreSoonEffect(ids, options));
-}
-
 export {
   DEFAULT_MODEL,
   INSTRUCTIONS,
@@ -531,9 +504,7 @@ export {
   postingText,
   scoreModel,
   scoreOneEffect,
-  scorePostings,
   scorePostingsEffect,
-  scoreSoon,
   scoreSoonEffect,
   toScore,
 };

@@ -13,7 +13,6 @@ import {
   NotFoundError,
   dbQuery,
   isUniqueViolation,
-  runServerEffect,
 } from "./effect";
 import { findApplicationEffect } from "./applications";
 import { loadProfileEffect } from "./cv-content";
@@ -78,11 +77,6 @@ function listCoverLettersEffect(): Effect.Effect<
   });
 }
 
-/** All cover letters, newest first, each with its page check on this build and its job. */
-function listCoverLetters(): Promise<CoverLetterRecord[]> {
-  return runServerEffect(listCoverLettersEffect());
-}
-
 /** The cover letter with this id; a 404 error if there is none. */
 function requireCoverLetterEffect(
   id: string,
@@ -99,11 +93,6 @@ function requireCoverLetterEffect(
 
     return toLetter(row);
   });
-}
-
-/** The cover letter with this id; a 404 error if there is none. */
-function requireCoverLetter(id: string): Promise<CoverLetter> {
-  return runServerEffect(requireCoverLetterEffect(id));
 }
 
 function letterColumns(letter: CoverLetter) {
@@ -190,11 +179,6 @@ function saveCoverLetterEffect(
   });
 }
 
-/** Creates a cover letter (409 if the id is taken) or updates one (404 if missing). */
-function saveCoverLetter(letter: CoverLetter, options: { create: boolean }): Promise<void> {
-  return runServerEffect(saveCoverLetterEffect(letter, options));
-}
-
 function deleteCoverLetterEffect(
   id: string,
 ): Effect.Effect<void, NotFoundError | DatabaseError | ConfigError, Database> {
@@ -213,10 +197,6 @@ function deleteCoverLetterEffect(
   });
 }
 
-function deleteCoverLetter(id: string): Promise<void> {
-  return runServerEffect(deleteCoverLetterEffect(id));
-}
-
 /** Stores how full each page was, marked with the build that printed it. */
 function storeCoverLetterFillsEffect(
   id: string,
@@ -230,11 +210,6 @@ function storeCoverLetterFillsEffect(
         .where(eq(coverLetters.id, id)),
     `Failed to store page fills for cover letter "${id}".`,
   ).pipe(Effect.asVoid);
-}
-
-/** Stores how full each page was, marked with the build that printed it. */
-function storeCoverLetterFills(id: string, fills: number[]): Promise<void> {
-  return runServerEffect(storeCoverLetterFillsEffect(id, fills));
 }
 
 /** What the print page shows; the role is that of the application's CV. */
@@ -254,22 +229,11 @@ function printCoverLetterEffect(
   });
 }
 
-/** What the print page shows; the role is that of the application's CV. */
-function printCoverLetter(id: string): Promise<PrintedCoverLetter> {
-  return runServerEffect(printCoverLetterEffect(id));
-}
-
 export {
-  deleteCoverLetter,
   deleteCoverLetterEffect,
-  listCoverLetters,
   listCoverLettersEffect,
-  printCoverLetter,
   printCoverLetterEffect,
-  requireCoverLetter,
   requireCoverLetterEffect,
-  saveCoverLetter,
   saveCoverLetterEffect,
-  storeCoverLetterFills,
   storeCoverLetterFillsEffect,
 };

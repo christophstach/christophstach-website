@@ -12,7 +12,6 @@ import {
   NotFoundError,
   dbQuery,
   isUniqueViolation,
-  runServerEffect,
 } from "./effect";
 import { SALARY_CURRENCIES } from "../data/postings";
 import { readSentCopy } from "../data/sent-copy";
@@ -111,11 +110,6 @@ function listApplicationsEffect(): Effect.Effect<
   });
 }
 
-/** All applications, newest first, each with its cover letter. */
-function listApplications(): Promise<ApplicationRecord[]> {
-  return runServerEffect(listApplicationsEffect());
-}
-
 /** The application with this id; undefined if there is none. */
 function findApplicationEffect(
   id: string,
@@ -124,11 +118,6 @@ function findApplicationEffect(
     (db) => db.select().from(applications).where(eq(applications.id, id)),
     `Failed to load application "${id}".`,
   ).pipe(Effect.map(([row]) => (row === undefined ? undefined : toApplication(row))));
-}
-
-/** The application with this id; undefined if there is none. */
-function findApplication(id: string): Promise<Application | undefined> {
-  return runServerEffect(findApplicationEffect(id));
 }
 
 function applicationColumns(application: Application) {
@@ -188,11 +177,6 @@ function saveApplicationEffect(
   });
 }
 
-/** Creates an application (409 if the id is taken) or updates one (404 if missing). */
-function saveApplication(application: Application, options: { create: boolean }): Promise<void> {
-  return runServerEffect(saveApplicationEffect(application, options));
-}
-
 /**
  * Deletes an application and, with it, its cover letter. The posting it was
  * made from no longer counts as applied to.
@@ -215,25 +199,12 @@ function deleteApplicationEffect(
   });
 }
 
-/**
- * Deletes an application and, with it, its cover letter. The posting it was
- * made from no longer counts as applied to.
- */
-function deleteApplication(id: string): Promise<void> {
-  return runServerEffect(deleteApplicationEffect(id));
-}
-
 /** Every application's id. */
 function applicationIdsEffect(): Effect.Effect<string[], DatabaseError | ConfigError, Database> {
   return dbQuery(
     (db) => db.select({ id: applications.id }).from(applications),
     "Failed to list application ids.",
   ).pipe(Effect.map((rows) => rows.map((row) => row.id)));
-}
-
-/** Every application's id. */
-function applicationIds(): Promise<string[]> {
-  return runServerEffect(applicationIdsEffect());
 }
 
 /** Notes the posting an application was made from. */
@@ -247,22 +218,11 @@ function linkPostingEffect(
   ).pipe(Effect.asVoid);
 }
 
-/** Notes the posting an application was made from. */
-function linkPosting(id: string, postingId: string): Promise<void> {
-  return runServerEffect(linkPostingEffect(id, postingId));
-}
-
 export {
-  applicationIds,
   applicationIdsEffect,
-  deleteApplication,
   deleteApplicationEffect,
-  findApplication,
   findApplicationEffect,
-  linkPosting,
   linkPostingEffect,
-  listApplications,
   listApplicationsEffect,
-  saveApplication,
   saveApplicationEffect,
 };

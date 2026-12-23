@@ -3,7 +3,7 @@ import { Cache, Duration, Effect, Exit, Option, Schema } from "effect";
 import type { CompanyField, CompanyFunding } from "../../data/companies";
 import { companyKey } from "../../lib/posting";
 import { countryCode } from "../../lib/company";
-import { ExternalFetchError, runServerEffect } from "../effect";
+import { ExternalFetchError } from "../effect";
 
 // Y Combinator's companies, from the unofficial yc-oss list: static JSON on
 // GitHub Pages, rebuilt daily from YC's own directory. Free, no key. A company
@@ -291,10 +291,5 @@ function loadYcListEffect(): Effect.Effect<ReadonlyMap<string, YcFacts>, Externa
   return Effect.flatMap(getYcListCacheEffect(), (cache) => Cache.get(cache, YC_CACHE_KEY));
 }
 
-/** The YC list by companyKey, current and former names; companies whose key is taken twice are left out. */
-async function loadYcList(): Promise<ReadonlyMap<string, YcFacts>> {
-  return runServerEffect(loadYcListEffect());
-}
-
-export { loadYcList, loadYcListEffect, shortBatch, webAddress };
+export { loadYcListEffect, shortBatch, webAddress };
 export type { YcFacts };

@@ -1,8 +1,8 @@
 import "server-only";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { CvLayoutSchema } from "../data/cv-print-layout";
 import type { Cv } from "../data/cvs";
-import { type BadRequestError, toHttpError } from "./effect";
+import { type BadRequestError } from "./effect";
 import {
   decodeBodyEffect,
   requireSlugEffect,
@@ -47,22 +47,6 @@ const CvBodySchema = Schema.Struct({
   layout: Schema.optionalKey(CvLayoutSchema),
 }).annotate({ message: NOT_CV });
 
-function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
-  const exit = Effect.runSyncExit(effect);
-
-  if (Exit.isSuccess(exit)) {
-    return exit.value;
-  }
-
-  const failure = Cause.findError(exit.cause);
-
-  if (Result.isSuccess(failure)) {
-    throw toHttpError(failure.success);
-  }
-
-  throw Cause.squash(exit.cause);
-}
-
 /**
  * Checks the shape of a CV sent by the admin; the route's id wins over
  * any id in the body. Whether its ids exist in the content is saveCv's check.
@@ -92,13 +76,5 @@ function parseCvBodyEffect(id: string, body: unknown): Effect.Effect<CvBody, Bad
   });
 }
 
-/**
- * Checks the shape of a CV sent by the admin; the route's id wins over
- * any id in the body. Whether its ids exist in the content is saveCv's check.
- */
-function parseCvBody(id: string, body: unknown): CvBody {
-  return runSyncBody(parseCvBodyEffect(id, body));
-}
-
 export type { CvBody };
-export { CvBodySchema, parseCvBody, parseCvBodyEffect };
+export { CvBodySchema, parseCvBodyEffect };

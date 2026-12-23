@@ -25,7 +25,6 @@ import {
   UnauthorizedError,
   dbQuery,
   isUniqueViolation,
-  runServerEffect,
 } from "./effect";
 import { readJsonEffect } from "./input";
 import { scoreSoonEffect } from "./posting-score";
@@ -550,88 +549,15 @@ function rereadCollectorEffect(
   });
 }
 
-/** All collectors, oldest first, each with how many postings it found. */
-async function listCollectors(): Promise<Collector[]> {
-  return runServerEffect(listCollectorsEffect());
-}
-
-/**
- * Makes a collector (409 if the id is taken). Answers its secret, which isn't
- * kept; one the admin runs itself has none, and answers "".
- */
-async function createCollector(
-  id: string,
-  type: CollectorType,
-  label: string,
-  board: AtsBoard | null,
-): Promise<string> {
-  return runServerEffect(createCollectorEffect(id, type, label, board));
-}
-
-/** Writes a collector's name and state, and the board of one that reads a board. */
-async function updateCollector(
-  id: string,
-  change: { label: string; active: boolean; board?: AtsBoard },
-): Promise<void> {
-  return runServerEffect(updateCollectorEffect(id, change));
-}
-
-/** Replaces the secret; whatever sends with the old one is refused from now on. */
-async function renewSecret(id: string): Promise<string> {
-  return runServerEffect(renewSecretEffect(id));
-}
-
-/** Deletes a collector; the postings it found stay, as if added by hand. */
-async function deleteCollector(id: string): Promise<void> {
-  return runServerEffect(deleteCollectorEffect(id));
-}
-
-/**
- * What a collector is sent: checks its secret, reads the body with the
- * collector's type and stores the postings. Notes the run on the collector,
- * a failed one with its reason.
- */
-async function receive(id: string, request: Request): Promise<CollectorRun> {
-  return runServerEffect(receiveEffect(id, request));
-}
-
-/** Runs a collector the admin runs itself, now ("Run now"), also a paused one. */
-async function runCollector(id: string): Promise<CollectorRun> {
-  return runServerEffect(runCollectorEffect(id));
-}
-
-/**
- * Runs every active job board collector whose last run is older than
- * BOARD_INTERVAL_MS, one at a time, until the deadline. For the scheduled
- * job, which describes the new postings' companies after.
- */
-async function runDueCollectors(options: { deadline: number }): Promise<DueRun> {
-  return runServerEffect(runDueCollectorsEffect(options));
-}
-
-/** Reads every posting a collector found again from its stored input; answers how many it read. */
-async function rereadCollector(id: string): Promise<number> {
-  return runServerEffect(rereadCollectorEffect(id));
-}
-
 export {
-  createCollector,
   createCollectorEffect,
-  deleteCollector,
   deleteCollectorEffect,
-  listCollectors,
   listCollectorsEffect,
-  receive,
   receiveEffect,
-  renewSecret,
   renewSecretEffect,
-  rereadCollector,
   rereadCollectorEffect,
-  runCollector,
   runCollectorEffect,
-  runDueCollectors,
   runDueCollectorsEffect,
-  updateCollector,
   updateCollectorEffect,
 };
 export type { CollectorRun, DueRun };

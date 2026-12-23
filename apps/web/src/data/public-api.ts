@@ -59,16 +59,5 @@ type CvWebsite = typeof CvWebsiteSchema.Type;
 type CvWebsiteEntry = typeof PrintedEntrySchema.Type;
 type CvWebsiteProject = typeof ProjectSchema.Type;
 
-const decodeCvHome = Schema.decodeUnknownResult(CvHomeSchema);
-const decodeCvWebsite = Schema.decodeUnknownResult(CvWebsiteSchema);
-
 export type { CvHome, CvWebsite, CvWebsiteEntry, CvWebsiteProject };
-export {
-  CvHomeSchema,
-  CvWebsiteSchema,
-  PrintedEntrySchema,
-  ProjectSchema,
-  SkillGroupSchema,
-  decodeCvHome,
-  decodeCvWebsite,
-};
+export { CvHomeSchema, CvWebsiteSchema, PrintedEntrySchema, ProjectSchema, SkillGroupSchema };

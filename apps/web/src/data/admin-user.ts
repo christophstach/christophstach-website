@@ -9,7 +9,5 @@ const AdminUserSchema = Schema.Struct({
 
 type AdminUser = typeof AdminUserSchema.Type;
 
-const decodeAdminUser = Schema.decodeUnknownResult(AdminUserSchema);
-
 export type { AdminUser };
-export { AdminUserSchema, decodeAdminUser };
+export { AdminUserSchema };

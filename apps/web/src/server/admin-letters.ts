@@ -77,14 +77,6 @@ function letterPagesEffect(request: Request, id: string) {
   });
 }
 
-/**
- * How full each page of the letter's PDF is; stored with the letter. Checks no
- * session: the caller does, and `request` carries the one Chrome uses.
- */
-function letterPages(request: Request, id: string) {
-  return runServerEffect(letterPagesEffect(request, id));
-}
-
 /** How full each page of the letter's PDF is; stored with the letter. */
 function checkLetterPagesEffect(id: string) {
   return Effect.gen(function* () {
@@ -106,7 +98,6 @@ export {
   checkLetterPagesEffect,
   deleteLetter,
   deleteLetterEffect,
-  letterPages,
   letterPagesEffect,
   printLetter,
   printLetterEffect,

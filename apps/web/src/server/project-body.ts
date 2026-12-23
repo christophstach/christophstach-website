@@ -1,7 +1,7 @@
 import "server-only";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import type { ProjectRecord } from "../data/projects";
-import { type BadRequestError, toHttpError } from "./effect";
+import { type BadRequestError } from "./effect";
 import {
   decodeBodyEffect,
   requireSlugEffect,
@@ -21,22 +21,6 @@ const ProjectBodySchema = Schema.Struct({
   tech: stringListSchema(NOT_PROJECT),
   url: trimmedSchema(NOT_PROJECT),
 }).annotate({ message: NOT_PROJECT });
-
-function runSyncBody<A>(effect: Effect.Effect<A, BadRequestError>): A {
-  const exit = Effect.runSyncExit(effect);
-
-  if (Exit.isSuccess(exit)) {
-    return exit.value;
-  }
-
-  const failure = Cause.findError(exit.cause);
-
-  if (Result.isSuccess(failure)) {
-    throw toHttpError(failure.success);
-  }
-
-  throw Cause.squash(exit.cause);
-}
 
 /** Checks the shape of a project sent by the admin; the route's id wins. */
 function parseProjectBodyEffect(
@@ -60,9 +44,4 @@ function parseProjectBodyEffect(
   });
 }
 
-/** Checks the shape of a project sent by the admin; the route's id wins. */
-function parseProjectBody(id: string, body: unknown): ProjectRecord {
-  return runSyncBody(parseProjectBodyEffect(id, body));
-}
-
-export { ProjectBodySchema, parseProjectBody, parseProjectBodyEffect };
+export { ProjectBodySchema, parseProjectBodyEffect };
