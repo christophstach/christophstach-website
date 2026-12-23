@@ -31,7 +31,7 @@ pre-commit:
 
 commit-msg:
   commands:
-    # Conventional Commits: type(scope)!: summary (see CLAUDE.md).
+    # Conventional Commits: type(scope)!: summary (see AGENTS.md).
     conventional:
       run: |
         head -n 1 {1} | grep -qE '^(feat|fix|refactor|perf|style|test|docs|build|ci|chore|revert)(\([a-z0-9/-]+\))?!?: .+' || {

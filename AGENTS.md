@@ -1,0 +1,312 @@
+# AGENTS.md
+
+This file provides guidance to AI coding agents when working with code in this repository.
+
+## Solid skills
+
+Solid 2 is neither Solid 1.x nor React. Its agent skills ship inside the installed packages,
+versioned with them; read the matching one before changing code:
+
+- `node_modules/solid-js/skills/solid-2.0/SKILL.md` — the primer; read it before writing any
+  Solid code.
+- `node_modules/solid-js/skills/solid-2.0-cheatsheet/SKILL.md` — exact signatures, and the 1.x
+  APIs that no longer exist.
+- `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` — the repair for each `[CODE]`
+  diagnostic the dev server prints.
+- `node_modules/@solidjs/web/skills/server-components/SKILL.md` — server components and their
+  slots (the `"use server"` pages).
+- `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` — checking reactive code with
+  evidence instead of reading it.
+
+## What this is
+
+Personal CV website for Christoph Stach (christophstach.dev), structured as a **pnpm monorepo**
+(`apps/web`, `packages/ui`, `infra`) built with **Solid 2** (`solid-js`, `@solidjs/web`, `useHead`)
+in the SSR start mode of `@solidjs/vite-plugin`, **TanStack Solid Router v2** (`@tanstack/solid-router`,
+`@tanstack/router-plugin`, `routeTree.gen.ts`), **Vite 8**, and **Alchemy v2** (`Cloudflare.Website.Vite`,
+`alchemy dev` on local `workerd`). The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
+endpoints, and the CV PDF are cached at the edge with the Cache API. The private `/admin` area is
+server-rendered behind **Better Auth** (`better-auth` + `@better-auth/drizzle-adapter`, GitHub OAuth
+restricted to `ADMIN_GITHUB_USER_ID`). CV content (entries, bullets, skills, projects) and the CVs,
+which pick from it for `/curriculum` and the printed CV, live in Cloudflare D1, accessed with
+Drizzle ORM and edited in the admin. Styling is a layered (`@layer`) pure-CSS design system shared
+from `packages/ui`.
+
+## Commands
+
+Package manager is **pnpm** (`pnpm@12`); the Node version is pinned in `.node-version`. See root
+`package.json` for the workspace script list:
+
+- `pnpm dev` — runs `alchemy dev` (`workerd` + local D1 with auto-applied migrations).
+- `pnpm check` — runs `format:check`, `lint`, `lint:design`, `typecheck`, `test`, and `build`.
+- `pnpm test` — runs **Vitest 5** (`apps/web/tests/`, including `jsdom` + `@solidjs/testing-library` + `axe-core` WCAG checks).
+- `pnpm build` — builds `@christophstach/web` (`apps/web/dist/client` and `apps/web/dist/server`); `alchemy deploy` drives Vite directly via `Cloudflare.Website.Vite`.
+
+Database: the schema is `apps/web/server/db/schema.ts`; after changing it run `pnpm db:generate` and
+commit the SQL migration in `apps/web/server/db/migrations` with its snapshot in
+`apps/web/server/db/snapshots`. Never put a `meta/` folder in `migrations`: Alchemy refuses to deploy
+it, which is why `apps/web/tools/db-generate.ts` keeps the snapshots apart. `alchemy dev` and `alchemy deploy` apply
+migrations automatically to D1. Data changes that must ship with the code are
+custom migrations (`pnpm db:generate --custom --name <name>`). The schema is strict: every rule the app's
+Effect schemas enforce (enum values, slugs, ISO dates, non-empty names, salary ranges) is also a
+named CHECK there, built with the helpers at the top of `schema.ts`; a new rule goes into both,
+and never one stricter than what the app writes. A partial unique index allows one primary and
+one website CV, so `markCvEffect` clears a role before it sets it.
+
+Tooling is **TypeScript 7** (`tsc`, strict plus `noUncheckedIndexedAccess`,
+`exactOptionalPropertyTypes`, `verbatimModuleSyntax`, patched with **@effect/tsgo** via `pnpm prepare`), **oxlint**
+(type-aware, `--deny-warnings`, `correctness`/`suspicious`/`perf`/`pedantic` errors via `oxlint-tsgolint` and `@effect/tsgo/oxlint-presets`; `oxlint.config.ts`) and
+**oxfmt** (`oxfmt.config.ts`). No `any` and no unchecked `as` casts: input from outside (request
+bodies, server function arguments, query strings, fetched JSON, env) is decoded with **Effect v4**
+(`effect` 4.2.1) `effect/Schema` (`Schema` from `"effect"`, request-body helpers in
+`apps/web/src/server/input.ts` and `apps/web/src/server/effect/schema.ts`).
+
+Server operations compose typed **Effect v4** effects backed by `apps/web/src/server/effect/` (`Database`
+service with `dbQuery` and Drizzle D1 `db.batch` in `db.ts`, tagged `AppError` hierarchy and `toHttpError` in
+`errors.ts`, `AppLayer`/`runServerEffect`/`runApiEffect` in `runtime.ts`, and `decodeUnknownEffect` in
+`schema.ts`).
+
+Environment variables are declared and validated with Effect `Schema` in `apps/web/src/server/env.ts`
+(on first use, from the Worker's bindings or else `process.env`) and passed to the Worker in
+`infra/src/alchemy.run.ts`; `.env.example` lists them.
+
+## Branches and commits
+
+- Work happens on a branch off `main`, named by type: `feat/…`, `fix/…`, `refactor/…`,
+  `chore/…`, `docs/…` (e.g. `feat/cover-letter-export`).
+- Commit messages follow Conventional Commits: `type(scope): summary`, imperative, e.g.
+  `feat(admin): add a CV section` or `fix(cv): keep the PDF on two pages`.
+- Every commit is atomic: it does exactly one thing, and on its own it builds and passes
+  `pnpm lint` and `pnpm typecheck`. Split unrelated changes into separate commits.
+- lefthook (`lefthook.yml`, installed by `pnpm install`) enforces this: pre-commit refuses
+  `.env` files and runs secretlint (`.secretlintrc.json`), oxlint, `lint:design`, and oxfmt on the staged
+  files; commit-msg checks the Conventional Commits header; pre-push runs `pnpm typecheck` and
+  `pnpm build`. Never bypass them with `--no-verify`; fix the finding instead. A new secret env
+  variable goes into the pattern rule in `.secretlintrc.json`.
+
+## Architecture
+
+**Routing is file-based**: `src/routes/`, read by `@tanstack/router-plugin` into
+`src/routeTree.gen.ts`. `src/routes/_site/` holds the public pages under the `_site.tsx`
+layout (header, footer, head tags); `src/routes/admin/_shell/` holds the admin pages under the
+`_shell.tsx` layout (sidebar); the print pages (`/cv-print`, `/admin/cv-print/<id>`,
+`/admin/cover-letter-print/<id>`) sit outside both. Endpoints (`/api/…`,
+`/christoph-stach-cv.pdf`, `/auth/github`) aren't routes: `src/server/api/router.ts` matches
+them, called from `src/middleware.ts` before the pages. Links use the typed `paths`
+(`src/lib/paths.ts`; e.g. `paths.admin.cvs(id, { new: "1" })`, and an empty query value is
+dropped); URLs that aren't pages are constants in `src/data/endpoints.ts`. Never write a
+page path by hand.
+
+**Server pages and server functions.** `/` and `/curriculum` load their data in the route's
+`loader`, through a `"use server"` function. The public head tags come from the per-path table
+in `_site.tsx`.
+Data the app reads goes through `query()`s whose bodies are `"use server"` (`src/lib/admin/…`,
+`src/lib/cv-print.ts`); admin writes are `"use server"` functions wrapped in `adminAction`
+(`src/lib/admin/mutation.ts`, using Solid's `action()`), which then refetches every active query
+(`revalidateAll` in `src/lib/query.ts`). One rule keeps the client build working: server-only modules (`src/server/**`, marked `import "server-only"`) are
+imported with `await import()` inside the `"use server"` body, never at the top of a module the
+client sees. Server function arguments travel as JSON:
+leave an unset field out of an object argument instead of passing `undefined`. Since
+`adminAction` refetches the active queries, anything that
+runs Chrome (page checks) is a plain `"use server"` function, not a query or action. Every admin server function and admin endpoint
+calls `requireUser()` first (`src/server/auth.ts`); the page guard doesn't cover them. The one
+exception is the scheduled page check (`/api/admin/page-checks`, `src/server/page-check-job.ts`):
+A Cloudflare Workers Cron Trigger (`*/15 * * * *` on production, wired in `infra/src/alchemy.run.ts` and `src/worker.ts`) invokes it every 15
+minutes with `CRON_SECRET`, and it seals a session only for its own Chrome
+to measure every CV and letter without a page check on this build; first it reads the company
+job boards that are due (`runDueCollectorsEffect`), then describes the postings' new companies
+(`checkCompaniesEffect`), then finds the text of ads that came without one (`fillAdTextsEffect`), then
+scores the postings due for it (`scorePostingsEffect`).
+
+**Content is data, not markup.** CV content lives in the database, typed by the interfaces in
+`src/data/cv.ts` (`TimelineEntry`, `EntryRecord`, `SkillGroup`, `Profile`, `CvContent`). The
+profile (one row of `cv_profile`, at `/admin/content/profile`), timeline entries (`cv_entries`,
+bullets as an ordered jsonb list), skill groups (`skill_groups`) and projects (`projects`) are
+edited in the admin under `/admin/content/experience`, `education`, `skills` and `projects`;
+`src/server/cv-content.ts` loads them (`loadCvContent`)
+and writes them, `projects.ts` does the projects. Entries, bullets and skill groups carry
+stable ids that can't change once created, and **CVs** pick them by id, in order.
+CVs are rows in `cvs`/`cv_entry_picks`, typed by `Cv` in
+`src/data/cvs.ts`, edited at `/admin/cvs/<id>`; `src/server/cvs.ts` holds their
+database access. Saving a CV checks every id against the content (`printCvEffect` in
+`src/lib/cv.ts`); deleting an entry, bullet, skill group or project takes it out of
+every CV. Two CVs hold a public role and can't be deleted: the primary one is the
+printed CV (`/cv-print`, `/christoph-stach-cv.pdf`), the website one feeds `/curriculum`
+(`/api/cv-website`). The others are private, at `/admin/cv-print/<id>` and `/api/admin/cv/<id>`.
+All CVs render through the one `CvDocument.tsx`, so a CV changes content, never the
+design. A CV picks layout steps (`CV_LAYOUT_STEPS` in `src/data/cv-print-layout.ts`) that
+`CvDocument.tsx` turns into `--cv-space`, `--cv-scale` and its `@page` margin; "Check pages"
+prints unsaved steps through `?spacing=…&textSize=…&margin=…` on `/admin/cv-print/<id>`, shown,
+never stored. CV texts are plain except for links written as `[text](https://…)`, so render
+them through `CvText.tsx`. Dates are ISO month strings formatted with `formatMonth`
+(`src/lib/format.ts`).
+
+**Design direction** (the look, wording and motion, and the brief for the frontend-design
+skill) is in `DESIGN.md`. Read it before changing or adding UI.
+
+**CSS design system is layered, in `packages/ui/src/styles/`: `index.css` (public + shared) and `admin.css` (loaded by `AdminShell.tsx` so public pages never ship admin/form CSS):**
+
+1. `fonts.css` — the two site fonts from Fontsource (latin + latin-ext subsets), static weights 400–700.
+2. `tokens.css` — two tiers: _primitives_ (raw scales) and _semantic aliases_
+   (`--color-text`, `--color-accent`, …). **Components must consume only semantic aliases,
+   never primitives.** Dark mode overrides the semantic aliases under `.dark`.
+3. `base.css` — reset / element defaults.
+4. `components.css` — shared global classes (`.button`, `.chip`, `.icon-button`,
+   `.section-label`, `.text-link`, …). Reuse these before inventing new styles.
+5. `utilities.css` — layout helpers (`.container`).
+6. `admin.css` (importing `forms.css`) — admin-only panels (`.panel`, `.admin-page`, `.admin-head`,
+   `.role-tag`, `.admin-status`, …) and native form controls (`.field`, `.input`, `<input type="checkbox">`). Controls stay native; don't restyle them per component.
+
+Per-component styling is a CSS Module next to the component (`Name.module.css`, admin pages in
+`src/components/admin/page-*.module.css`); global classes are written as plain strings, module
+classes through `styles.x` or `styles["x--y"]`. Don't mix them up: a global class name used
+through `styles` is `undefined`, a module class written as a string never matches.
+
+**Dark mode** is a `color-mode` cookie (`light`/`dark`/`system`, `src/lib/color-mode.ts`).
+SSR stays cookie-independent (`src/Document.tsx`) so public pages can be edge cached without
+varying by cookie; a tiny blocking inline script as the first child of `<head>`
+(`src/color-mode-script.ts`) reads the `color-mode` cookie (or `prefers-color-scheme` when
+`system`/unset) and toggles `<html class="dark">` synchronously before first paint.
+`ThemeToggle.tsx` cycles system → light → dark and writes the cookie.
+
+**Icons** are Tabler SVG paths inlined as components in `packages/ui/src/components/icons.tsx`
+(re-exported by `src/components/icons.tsx`); no icon
+runtime ships.
+
+**Caching** is in `src/server/edge-cache.ts`. Public pages, public CV APIs, sitemap and CV PDF use the Cache API,
+keyed by build (`publicCacheKey`), since a cached page links scripts that only its own build has.
+The admin purges affected URLs via Cloudflare. See the README for bindings.
+
+**Admin and auth.** Better Auth (`src/server/better-auth.ts`) handles `/api/auth/*`; `/auth/github`
+(`src/server/api/auth.ts`) starts its GitHub OAuth. Only `ADMIN_GITHUB_USER_ID` can sign in.
+Sessions are rows in D1 with a signed cookie (`src/server/session.ts`; the first of the
+comma-separated `SESSION_SECRET` signs). `src/middleware.ts`
+redirects anonymous `/admin/**` requests to `/login`, before anything renders. Sidebar sections
+are data in `src/data/admin.ts`. Admin reads are queries in `src/lib/admin/queries.ts` (keys
+`admin-cvs`, `admin-applications`, `admin-cover-letters`, `admin-cv-content`, `admin-projects`, `admin-profile`,
+`admin-user`, `admin-postings`, `admin-collectors`, `admin-companies`, `admin-job-search`). Editors keep their form in `useDraft` (`src/lib/admin/draft.ts`): a store that
+follows the stored value, reconciled by id, compared by content so refetches don't reset
+typing; it asks before leaving with unsaved changes. Change store arrays in place (`setItems` in
+`src/lib/admin/picks.ts`) and key lists by a stable field. Shared admin components:
+`AdminTable` (overview lists: search, opt-in tabs for the main split, a bar of multi-select
+filters that open as popovers with counts and show ticked values as chips, sorting, pages of
+25, opt-in reorder, opt-in ticking rows for bulk actions; a filter hides options no row has
+and itself when one value is left, `more` puts it behind "More filters", and a row can give
+several values, e.g. a YC company is also VC; its state lives in the page's query string,
+`src/lib/admin/table-url.ts`, defaults left out, so reload and back/forward keep it: typing
+replaces the history entry, everything else pushes one), `AdminFormSection`,
+`AdminSaveBar`, `AdminMenu`, `AdminLinkRows`, `AdminCvRows` (a CV's picks).
+
+**Applications** are private to the admin (`applications`, `src/server/applications.ts`, edited
+at `/admin/applications/<id>`): the job (with workplace and salary, the `JobTerms` it shares with
+postings: `src/server/job-terms.ts`, `AdminJobTerms.tsx`), its status and next step, contacts and
+history (jsonb lists, ids unique within the application), and the CV sent with it. An
+application exists once you prepare one ("preparing" until sent); parking a job is a favourite
+posting. Status and source are the
+fixed lists in `src/data/applications.ts`; `src/lib/application.ts` says when a next step is due.
+An application has at most one cover letter (unique `cover_letters.application_id`), and
+deleting it deletes the letter. "Mark as sent" freezes the CV and letter as they print then
+into `applications.sent` (`src/server/sent-copies.ts`; the copy keeps a list of letters, at most
+one); it's read through the Effect schema in `src/data/sent-copy.ts`, since the renderers may
+change after it was stored, and printed from `/admin/sent-print/<id>` and `/admin/sent-print/<id>/<letter>`.
+
+**Postings** are job ads to apply to (`job_postings`, `src/server/postings.ts`, the inbox at
+`/admin/postings`), unique by source and external id, so a job found twice is stored once.
+**Collectors** bring them in (`collectors`, `src/server/collector-store.ts`, at
+`/admin/collectors`): each has a type, push (sent to) or pull (run by the admin). A push collector
+has a secret shown once and stored only as its SHA-256, and gets a POST to
+`/api/collectors/<id>` with `Authorization: Bearer <secret>`; that endpoint checks the secret
+instead of `requireUser()`. The pull type `ats-board` reads one company's public job board
+(Greenhouse, Lever, Ashby or Personio; readers in `src/server/collectors/ats/`, careers
+addresses in `src/lib/ats-board.ts`), configured by the `board` jsonb (`AtsBoard`: provider,
+board name, company, title and location filters). It has no secret; the scheduled job runs each
+active one every 6 hours, and "Run now" any time. A run stores the jobs that pass the filters
+(external id `<board>:<job id>`, the job's JSON or XML as `raw`) and dismisses the collector's
+"new" postings the board no longer lists (`dismissClosedEffect`), never favourites or ones with an
+application. Each push type's reader is in
+`src/server/collectors/` (`PUSH_COLLECTORS`): `linkedin-email` reads LinkedIn's job alert mails,
+sent by the Gmail script `tools/linkedin-alerts.gs`, and keeps the mail as `raw` so "Read again"
+can parse it anew. Its plain body gives title, company and location; only the HTML body has each
+job's workplace and salary (yearly, `src/server/collectors/salary.ts`). The mail's day becomes
+the posting date; a job in several alerts keeps the earliest. LinkedIn gives a reposted job, or one
+posted per city, a new id: the admin marks postings with the same company and title as likely
+duplicates (`findDuplicates` in `src/lib/posting.ts`), never merges them. A posting found again
+keeps its edits and only fills the fields it lacks. "Add by URL" (`readUrlEffect`) reads a page's JSON-LD `JobPosting`; it never fetches
+LinkedIn, whose links keep only the job id. "Create application" copies a posting into an
+application (`applications.posting_id`). That link is what marks a posting as applied to: its
+own status is only new, favourite or dismissed, and the inbox shows the application's status
+instead. Sample mails go in `tools/samples/`, which git ignores: they're private.
+
+**Companies** describe who the postings come from (`companies`, `src/server/companies.ts`, at
+`/admin/companies`): field, headquarters (an ISO country code), funding, website and a note,
+typed in `src/data/companies.ts`. A posting has no link to its company: it matches by name
+(`companyKey` in `src/lib/posting.ts`, without legal forms like GmbH), unique per company, so
+`/admin/companies` also lists the postings' companies not yet described. They describe
+themselves, for free (`src/server/company-check.ts`): every name a posting gives gets a row,
+checked once and again after 30 days against the Y Combinator list (the unofficial yc-oss
+JSON: batch, country, industry), Wikidata (one SPARQL query searches 15 names: country,
+stock exchange, parent, website) and the ads' own text ("YC W25", "Series A", known
+investors), readers in `src/server/company-facts/`. Found facts only fill empty fields, so
+typed ones stay; `batch` and `sources` are only ever found. Checks run after a collector
+run, when a posting is added or saved, from the company's "Check again", and in the scheduled
+job (`/api/admin/page-checks`), which takes what the others left. The postings list shows a
+company's labels ("YC W25", "VC", "AI", "US"; `companyLabels` in `src/lib/company.ts`) and
+filters by them.
+
+**Scores** say how well a posting fits (`job_postings.score*`, `src/server/posting-score.ts`):
+a language model reads the CV content, the search notes (one row of `job_search`,
+`src/server/job-search.ts`, edited at `/admin/postings/scoring`, query key `admin-job-search`) and
+the CV list, and answers 0–100, up to three reasons and concerns, and the CV to send, which
+"Create application" then picks. It runs through the native Cloudflare Workers AI binding (`env.AI`)
+with `JOB_SCORE_MODEL` (default `@cf/google/gemma-4-26b-a4b-it`) inside the free tier
+(10,000 Neurons/day, hard-capped on Free with no overage charges). Due are postings
+not dismissed, not applied to, and unscored, scored with another model, or scored before the notes last changed; the
+scheduled job scores them newest first, one at a time, "Score now" and a posting's "Score
+again" on demand. New postings from a collector or "Add by URL" are scored as they come in
+(`scoreSoonEffect`: after the response through the Worker's `waitUntil` where the request has it). A run stops early on fatal errors (e.g. quota exhausted) and skips isolated per-posting failures.
+
+**Ad texts** fill postings that came without one (LinkedIn's mails; `src/server/ad-texts.ts`):
+the company's boards at Greenhouse, Lever, Ashby and Personio are read under names guessed from
+its name and website, and a job with the same title lends its text (`job_postings.ad_text_url`
+says where from). Each posting is searched once (`ad_text_checked_at`), as it comes in and in
+the scheduled job; a found text makes its score stale. A fit scored without text has a dashed
+edge.
+
+**Cover letters** are private to the admin, each the one letter of an application (`cover_letters`,
+`src/server/cover-letters.ts`, edited at `/admin/cover-letters/<id>`). Name and contact come
+from the profile, the role under the name from the application's CV or else the profile; the
+job (the subject's default wording names it) is the application's too.
+`CoverLetterDocument.tsx` is printed from `/admin/cover-letter-print/<id>` and shown live in the
+editor; it shares `CvHead.tsx` and the `.cv-paper` palette with the CV. A letter has one fixed
+layout (`COVER_LETTER_MARGIN_MM`), and its page check flags more than one page. Language
+(`en`/`de`) sets the date format and the default wording (`COVER_LETTER_WORDING`).
+
+**SEO/meta** (canonical, OG/Twitter tags, `og:locale`, the JSON-LD `Person`) is `SiteMeta` in
+`src/seo.tsx`; the public titles are in `src/routes/_site.tsx`, admin titles come from
+`AdminMeta`.
+
+## Gotchas
+
+- Solid 2 APIs differ substantially from Solid 1.x docs. Check names against
+  `node_modules/solid-js/CHEATSHEET.md`, and fix every Solid diagnostic the dev
+  server prints (`[CODE]` lines; repairs in the `reactivity-diagnostics` skill).
+- `src/routeTree.gen.ts` is generated by the dev server and the build, and committed; run one of
+  them after adding a route, before `pnpm typecheck`.
+- The plugin's dev CSS inlining treats `` $` `` in a stylesheet as a replace pattern; don't
+  write that sequence in CSS comments.
+- pnpm enforces a minimum release age; `pnpm-workspace.yaml` lists the deliberate exceptions.
+- The Open Graph social card (`public/images/og.png`, 1200×630) is generated from the
+  `tools/og-card.html` template, not hand-painted. Regenerate after editing the template with:
+  `google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=public/images/og.png tools/og-card.html`
+- The downloadable CV (`/christoph-stach-cv.pdf`) is not a file in the repo. Its route prints
+  the `/cv-print` page through `src/server/cv-pdf.ts` (one Chrome at a time per instance) with
+  `puppeteer-core` locally and `@cloudflare/puppeteer` on Browser Run, and
+  the Cache API caches it. Page breaks are CSS rules in `CvDocument.module.css`; don't tune the spacing to
+  move a break (a CV fills its pages with its layout steps). The CV editor shows how
+  full each page is (`src/server/admin-cvs.ts`, `AdminCvPdf.tsx`, rules in
+  `src/lib/cv-layout.ts`); the result is stored as `page_fills` with the `BUILD_ID` that made
+  it, and after a deploy the admin shell re-checks every CV in the background
+  (`src/lib/admin/page-checks.ts`). The serverless Chromium has no system fonts, so the PDF must
+  only use the site's own fonts.
+- `public/images/hero.png` is a crawler-facing copy of `public/images/hero.webp` for the
+  JSON-LD `Person.image`. Keep the two in sync.
