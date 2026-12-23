@@ -18,10 +18,10 @@
     "@fontsource/jetbrains-mono": "5.3.1"
   },
   "devDependencies": {
-    "@solidjs/web": "2.0.5",
-    "solid-js": "2.0.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.4"
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",

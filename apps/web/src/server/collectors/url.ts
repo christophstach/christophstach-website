@@ -690,7 +690,7 @@ function readBodyCappedEffect(
           }
 
           chunks.push(chunk);
-          await readNext();
+          return readNext();
         };
 
         signal.addEventListener("abort", onAbort, { once: true });
