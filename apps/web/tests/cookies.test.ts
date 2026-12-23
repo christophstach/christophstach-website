@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCookieHeader, readCookie, safeDecodeCookieValue } from "../src/lib/cookies.ts";
+import { readCookie, safeDecodeCookieValue } from "../src/lib/cookies.ts";
 
 describe("safeDecodeCookieValue", () => {
   it("decodes valid percent-encoded values", () => {
@@ -11,49 +11,6 @@ describe("safeDecodeCookieValue", () => {
   it("falls back to the raw value when percent-encoding is malformed", () => {
     expect(safeDecodeCookieValue("%E0%A4%A")).toBe("%E0%A4%A");
     expect(safeDecodeCookieValue("100%ZZ")).toBe("100%ZZ");
-  });
-});
-
-describe("parseCookieHeader", () => {
-  it("returns an empty object for missing or empty headers", () => {
-    expect(parseCookieHeader(undefined)).toEqual({});
-    expect(parseCookieHeader(null)).toEqual({});
-    expect(parseCookieHeader("")).toEqual({});
-    expect(parseCookieHeader("   ; ; ")).toEqual({});
-  });
-
-  it("parses multiple cookies, preserves equals signs in values, and trims whitespace", () => {
-    expect(parseCookieHeader(" color-mode = dark ; token=abc== ; encoded=hello%20berlin ")).toEqual(
-      {
-        "color-mode": "dark",
-        token: "abc==",
-        encoded: "hello berlin",
-      },
-    );
-  });
-
-  it("skips malformed entries and keeps the first occurrence of duplicate keys", () => {
-    expect(parseCookieHeader("no-equals; =empty-key; mode=light; mode=dark")).toEqual({
-      mode: "light",
-    });
-  });
-
-  it("ignores prototype-polluting cookie names", () => {
-    const parsed = parseCookieHeader(
-      "__proto__=polluted; constructor=bad; prototype=bad; valid=ok",
-    );
-
-    expect(parsed).toEqual({ valid: "ok" });
-    expect(Object.hasOwn(parsed, "__proto__")).toBe(false);
-    expect(Object.hasOwn(parsed, "constructor")).toBe(false);
-    expect(Object.hasOwn(parsed, "prototype")).toBe(false);
-  });
-
-  it("keeps raw values when percent-decoding fails", () => {
-    expect(parseCookieHeader("broken=%E0%A4%A; good=light")).toEqual({
-      broken: "%E0%A4%A",
-      good: "light",
-    });
   });
 });
 

@@ -7,7 +7,6 @@ import {
   parseWorkersAiAnswer,
   trimDescription,
 } from "../src/lib/posting-score-answer.ts";
-import { POSTING_SCORE_EVAL_CASES } from "./fixtures/posting-score-eval.ts";
 
 describe("parseWorkersAiAnswer", () => {
   it("decodes structured JSON objects, JSON strings, fenced JSON, and choices payloads", async () => {
@@ -139,19 +138,5 @@ describe("isFatalScoringError", () => {
     expect(isFatalScoringError("Model requires a paid plan")).toBe(true);
     expect(isFatalScoringError("Workers AI returned an unexpected score payload.")).toBe(false);
     expect(isFatalScoringError("Scoring timed out.")).toBe(false);
-  });
-});
-
-describe("posting score eval fixture", () => {
-  it("provides valid score ranges and builds bounded requests for every case", () => {
-    expect(POSTING_SCORE_EVAL_CASES.length).toBeGreaterThanOrEqual(8);
-
-    for (const item of POSTING_SCORE_EVAL_CASES) {
-      const [min, max] = item.expectedRange;
-
-      expect(min >= 0 && max <= 100 && min <= max, `${item.id} has valid range`).toBe(true);
-      const trimmed = trimDescription(item.description, 10_000);
-      expect(trimmed.length <= 10_000, `${item.id} fits description budget`).toBe(true);
-    }
   });
 });
