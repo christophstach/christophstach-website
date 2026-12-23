@@ -20,17 +20,17 @@
     "prepare": "effect-tsgo patch --typescript --oxlint"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.78.0",
+    "@effect/tsgo": "0.79.0",
     "@types/node": "24.19.5",
     "lefthook": "2.3.3",
-    "oxfmt": "^0.83.0",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxfmt": "^0.84.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "secretlint": "14.1.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
