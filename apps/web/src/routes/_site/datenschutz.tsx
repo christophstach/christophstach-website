@@ -104,12 +104,15 @@ function Datenschutz() {
               Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG bzw. Art. 6 Abs. 1 lit. f DSGVO.
             </li>
             <li>
-              <code class={styles.section__code}>oauth-state</code> und{" "}
-              <code class={styles.section__code}>admin-session</code>: Ausschließlich für die
-              Anmeldung des Website-Betreibers am geschützten Verwaltungsbereich (
-              <code class={styles.section__code}>/admin</code>) über Google OAuth. Reguläre
-              Besucherinnen und Besucher dieser Website erhalten diese Cookies nicht; eine
-              Verbindung zu Google entsteht erst bei aktivem Aufruf der Betreiber-Anmeldung.
+              <code class={styles.section__code}>__Secure-better-auth.state</code> (Laufzeit: 5
+              Minuten), <code class={styles.section__code}>__Secure-better-auth.session_token</code>{" "}
+              (7 Tage) und{" "}
+              <code class={styles.section__code}>__Secure-better-auth.session_data</code> (5
+              Minuten): Ausschließlich für die Anmeldung des Website-Betreibers am geschützten
+              Verwaltungsbereich (<code class={styles.section__code}>/admin</code>) über Google
+              OAuth. Reguläre Besucherinnen und Besucher dieser Website erhalten diese Cookies
+              nicht; eine Verbindung zu Google entsteht erst bei aktivem Aufruf der
+              Betreiber-Anmeldung.
             </li>
           </ul>
         </section>
