@@ -26,7 +26,7 @@ async function expectNoViolations(container: HTMLElement) {
 }
 
 describe("Route & component WCAG accessibility (axe-core)", () => {
-  for (const path of ["/impressum", "/datenschutz", "/login", "/no-such-page"]) {
+  for (const path of ["/legal-notice", "/privacy-policy", "/login", "/no-such-page"]) {
     it(`renders ${path} with zero axe violations`, async () => {
       const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
       await router.load();

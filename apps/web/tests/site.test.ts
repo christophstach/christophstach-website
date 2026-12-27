@@ -12,7 +12,6 @@ describe("site constants", () => {
   it("defines non-empty SITE_OWNER metadata with valid links and no plaintext email", () => {
     expect(SITE_OWNER.name.length).toBeGreaterThan(0);
     expect(SITE_OWNER.location.length).toBeGreaterThan(0);
-    expect(SITE_OWNER.locationDe.length).toBeGreaterThan(0);
     expect("email" in SITE_OWNER).toBe(false);
     expect(new URL(SITE_OWNER.githubUrl).protocol).toBe("https:");
     expect(new URL(SITE_OWNER.linkedinUrl).protocol).toBe("https:");
@@ -41,8 +40,8 @@ describe("normalizePathname", () => {
   it("ensures a leading slash and strips trailing slashes", () => {
     expect(normalizePathname("curriculum")).toBe("/curriculum");
     expect(normalizePathname("/curriculum/")).toBe("/curriculum");
-    expect(normalizePathname("/impressum///")).toBe("/impressum");
-    expect(normalizePathname("  /datenschutz/  ")).toBe("/datenschutz");
+    expect(normalizePathname("/legal-notice///")).toBe("/legal-notice");
+    expect(normalizePathname("  /privacy-policy/  ")).toBe("/privacy-policy");
   });
 
   it("preserves nested path segments", () => {

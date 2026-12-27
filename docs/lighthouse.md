@@ -1,6 +1,6 @@
 # Lighthouse measurements
 
-Target: 95–100 in every category on each indexable page (`/`, `/curriculum`, `/datenschutz`).
+Target: 95–100 in every category on each indexable page (`/`, `/curriculum`, `/privacy-policy`).
 Measured for the OpenSpec change `complete-seo-structured-data`; the latest series come first.
 
 **The live site meets it: every page has a median of 100 in every category** (2026-12-27). The older

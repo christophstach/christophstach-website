@@ -15,11 +15,11 @@ export function AppFooter() {
           </small>
 
           <nav class={styles.legal} aria-label="Legal">
-            <Link to="/impressum" class={styles.legal__link}>
-              Impressum
+            <Link to="/legal-notice" class={styles.legal__link}>
+              Legal notice
             </Link>
-            <Link to="/datenschutz" class={styles.legal__link}>
-              Datenschutz
+            <Link to="/privacy-policy" class={styles.legal__link}>
+              Privacy policy
             </Link>
           </nav>
         </div>

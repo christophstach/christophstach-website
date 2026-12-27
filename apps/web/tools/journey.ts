@@ -172,7 +172,7 @@ async function startSite({ directory, env }: Run) {
 /** Whether the site answers, asked for a page that needs neither the API nor the cache. */
 async function answers(origin: string): Promise<boolean> {
   try {
-    return (await fetch(`${origin}/impressum`, { signal: AbortSignal.timeout(10_000) })).ok;
+    return (await fetch(`${origin}/legal-notice`, { signal: AbortSignal.timeout(10_000) })).ok;
   } catch {
     return false;
   }
