@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:watch": "vitest",
+    "test:journey": "node tools/journey.ts",
     "a11y": "node tools/a11y.ts"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@christophstach/api": "workspace:*",
     "@cloudflare/workers-types": "5.20261217.1",
+    "@puppeteer/browsers": "3.3.3",
     "@solidjs/diagnostics": "2.0.6",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
