@@ -14,8 +14,8 @@
     "lint:design": "node tools/lint-design.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "typecheck": "pnpm --filter @christophstach/ui typecheck && pnpm --filter @christophstach/web typecheck && pnpm --filter @christophstach/infra typecheck",
-    "test": "pnpm --filter @christophstach/web test",
+    "typecheck": "pnpm --filter @christophstach/ui typecheck && pnpm --filter @christophstach/contracts typecheck && pnpm --filter @christophstach/web typecheck && pnpm --filter @christophstach/infra typecheck",
+    "test": "pnpm --filter @christophstach/contracts test && pnpm --filter @christophstach/web test",
     "a11y": "pnpm --filter @christophstach/web a11y",
     "check": "pnpm format:check && pnpm lint && pnpm lint:design && pnpm typecheck && pnpm test && pnpm build",
     "prepare": "effect-tsgo patch --typescript --oxlint"
