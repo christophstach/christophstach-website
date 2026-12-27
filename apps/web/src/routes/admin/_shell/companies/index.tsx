@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   COMPANY_FIELDS,
   COMPANY_FIELD_LABELS,
@@ -11,7 +12,7 @@ import {
   countryName,
   fundingValues,
 } from "../../../../lib/company";
-import { getAdminCompanies, getAdminPostings } from "../../../../lib/admin/queries";
+import { adminCompaniesQuery, adminPostingsQuery } from "../../../../lib/admin/queries";
 import { useAppNavigate, useUrlSearchParams } from "../../../../lib/navigation";
 import type { CompanyRecord } from "../../../../data/companies";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
@@ -236,8 +237,8 @@ function CreateCompany(props: { name: string }) {
 
 function Companies() {
   const [search] = useUrlSearchParams();
-  const companies = createMemo(() => getAdminCompanies());
-  const postings = createMemo(() => getAdminPostings());
+  const companies = createQuery(adminCompaniesQuery);
+  const postings = createQuery(adminPostingsQuery);
   const rows = createMemo(() => companyRows(companies(), postings()));
   const adding = () => search().new !== undefined;
   const name = () => {
@@ -301,8 +302,8 @@ function Companies() {
 
 export const Route = createFileRoute("/admin/_shell/companies/")({
   loader: () => {
-    void getAdminCompanies();
-    void getAdminPostings();
+    preloadQuery(adminCompaniesQuery());
+    preloadQuery(adminPostingsQuery());
   },
   component: Companies,
 });

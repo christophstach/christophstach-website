@@ -179,7 +179,7 @@ function Datenschutz() {
               rel="noopener"
               class="text-link"
             >
-              https://www.datenschutz-berlin.de
+              Website der Berliner Datenschutzbeauftragten
             </a>
           </address>
         </section>

@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   COMMON_COUNTRIES,
   COMPANY_FIELDS,
@@ -15,7 +16,7 @@ import {
   saveAdminCompany,
 } from "../../../../lib/admin/companies";
 import { formatRelative } from "../../../../lib/format";
-import { getAdminCompanies, getAdminPostings } from "../../../../lib/admin/queries";
+import { adminCompaniesQuery, adminPostingsQuery } from "../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../lib/navigation";
 import { AdminFormSection } from "../../../../components/admin/AdminFormSection";
 import { AdminMenu } from "../../../../components/admin/AdminMenu";
@@ -65,8 +66,8 @@ function countryOptions(current: string): string[] {
 function CompanyEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const companies = createMemo(() => getAdminCompanies());
-  const postings = createMemo(() => getAdminPostings());
+  const companies = createQuery(adminCompaniesQuery);
+  const postings = createQuery(adminPostingsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has it: keep the last one.
   const stored = createMemo((previous?: CompanyRecord) => {
@@ -354,8 +355,8 @@ function CompanyEditor() {
 
 export const Route = createFileRoute("/admin/_shell/companies/$id")({
   loader: () => {
-    void getAdminCompanies();
-    void getAdminPostings();
+    preloadQuery(adminCompaniesQuery());
+    preloadQuery(adminPostingsQuery());
   },
   component: CompanyEditor,
 });

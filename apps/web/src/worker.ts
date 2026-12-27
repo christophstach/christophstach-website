@@ -1,11 +1,13 @@
 import handler from "virtual:solid-ssr-handler";
-import { runScheduledPageChecks } from "./server/scheduled-page-checks";
+import { observeSite, reportSiteErrors } from "./server/telemetry";
+
+// The local dev server keeps Solid's own words in the terminal.
+if (!import.meta.env.DEV) {
+  reportSiteErrors();
+}
 
 export default {
-  fetch(request: Request): Promise<Response> {
-    return handler.fetch(request);
-  },
-  scheduled(_controller: ScheduledController, env: unknown, ctx: ExecutionContext): void {
-    ctx.waitUntil(runScheduledPageChecks((request) => handler.fetch(request), env));
+  fetch(request: Request, bindings: unknown, ctx: ExecutionContext): Promise<Response> {
+    return observeSite(request, bindings, ctx, async () => handler.fetch(request));
   },
 };

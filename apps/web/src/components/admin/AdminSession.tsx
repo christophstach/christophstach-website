@@ -1,7 +1,7 @@
+import { createQuery } from "../../lib/query";
 import { IconLogout } from "../icons";
 import { ThemeToggle } from "../ThemeToggle";
-import { createMemo } from "solid-js";
-import { getAdminUser } from "../../lib/admin/queries";
+import { adminUserQuery } from "../../lib/admin/queries";
 import { paths } from "../../lib/paths";
 import { signOut } from "../../lib/admin/session";
 import styles from "./AdminLayout.module.css";
@@ -10,7 +10,7 @@ import { useAppNavigate } from "../../lib/navigation";
 /** The foot of the sidebar: who is signed in, sign-out and the theme toggle. */
 export function AdminSession(props: { collapsed: boolean }) {
   const navigate = useAppNavigate();
-  const user = createMemo(() => getAdminUser());
+  const user = createQuery(adminUserQuery);
 
   async function handleSignOut() {
     await signOut();

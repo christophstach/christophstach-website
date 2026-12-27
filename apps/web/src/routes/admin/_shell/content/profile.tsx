@@ -1,12 +1,13 @@
-import { Show, createMemo, snapshot } from "solid-js";
+import { createQuery, preloadQuery } from "../../../../lib/query";
+import { Show, snapshot } from "solid-js";
 import { AdminFormSection } from "../../../../components/admin/AdminFormSection";
 import { AdminLinkRows } from "../../../../components/admin/AdminLinkRows";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
 import { AdminSaveBar } from "../../../../components/admin/AdminSaveBar";
 import type { Profile } from "../../../../data/cv";
 import { createFileRoute } from "@tanstack/solid-router";
-import { forgetPageChecks } from "../../../../lib/admin/page-checks";
-import { getAdminProfile } from "../../../../lib/admin/queries";
+import { cvChecks, letterChecks } from "../../../../lib/admin/page-checks";
+import { adminProfileQuery } from "../../../../lib/admin/queries";
 import { paths } from "../../../../lib/paths";
 import { saveAdminProfile } from "../../../../lib/admin/content";
 import styles from "../../../../components/admin/page-cv-profile.module.css";
@@ -30,7 +31,7 @@ const EMPTY_PROFILE: Profile = {
 type TextKey = "name" | "role" | "location" | "email" | "phone";
 
 function ProfilePage() {
-  const stored = createMemo(() => getAdminProfile());
+  const stored = createQuery(adminProfileQuery);
   const { form, setForm, dirty, reset } = useDraft(() => toForm(stored()), EMPTY_PROFILE);
   const request = useAdminRequest();
 
@@ -49,7 +50,8 @@ function ProfilePage() {
     event.preventDefault();
 
     if (await request.run(() => saveAdminProfile(snapshot(form)))) {
-      forgetPageChecks();
+      cvChecks.request();
+      letterChecks.request();
     }
   }
 
@@ -143,7 +145,7 @@ function ProfilePage() {
 
 export const Route = createFileRoute("/admin/_shell/content/profile")({
   loader: () => {
-    void getAdminProfile();
+    preloadQuery(adminProfileQuery());
   },
   component: ProfilePage,
 });

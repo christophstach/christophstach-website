@@ -1,5 +1,5 @@
-import { createSignal, untrack } from "solid-js";
-import { revalidate } from "../query";
+import { createSignal } from "solid-js";
+import { type QueryName, refreshQueries } from "../query";
 
 interface Checkable {
   id: string;
@@ -11,35 +11,39 @@ interface Checkable {
 type CheckPages = (id: string) => Promise<unknown>;
 
 /**
- * Background page checks for one kind of document, refreshing the query with
- * `queryKey` when they are done. The state is module-level: shared by every
- * admin page for the whole visit.
+ * Background page checks for one kind of document, refreshing the read `name` when they are
+ * done. Each renders a PDF with Chrome, so they only run when asked for: once per visit, and
+ * again after `request()`. A list that merely changed or was refetched starts none, and a
+ * failed check isn't tried again. The state is module-level: shared by every admin page for
+ * the whole visit.
  */
-function createPageChecks(queryKey: string) {
+function createPageChecks(name: QueryName) {
+  // The visit itself is the first request.
+  const [requested, setRequested] = createSignal(1);
+  const [busy, setBusy] = createSignal(false);
   const [running, setRunning] = createSignal<string[]>([]);
-  const tried = new Set<string>();
+  let handled = 0;
+
+  /** The request to answer next, or undefined; tracked, for the effect that calls `run`. */
+  const pending = () => {
+    const latest = requested();
+
+    return busy() || latest === handled ? undefined : latest;
+  };
 
   /**
-   * Runs the page check for documents that have none on this build, e.g. all of
-   * them after a deploy or one written straight to the database, so the lists
-   * show each one's page status. Checks run one after the other: each renders a
-   * PDF with Chrome. A document is tried once per visit, so a failing check
-   * doesn't loop.
+   * Answers a request: checks the documents that have no page check on this build, e.g. all
+   * of them after a deploy or one written straight to the database.
    */
-  async function checkMissing(items: Checkable[], checkPages: CheckPages) {
-    const missing = items
-      .filter((item) => item.pageFills.length === 0 && !tried.has(item.id))
-      .map((item) => item.id);
+  async function run(answered: number, items: Checkable[], checkPages: CheckPages) {
+    handled = answered;
+    const missing = items.filter((item) => item.pageFills.length === 0).map((item) => item.id);
 
-    // Read untracked on purpose: this runs from an effect and must not re-run on its own writes.
-    if (missing.length === 0 || untrack(running).length > 0) {
+    if (missing.length === 0) {
       return;
     }
 
-    for (const id of missing) {
-      tried.add(id);
-    }
-
+    setBusy(true);
     setRunning(missing);
 
     async function checkOne(id: string) {
@@ -57,21 +61,19 @@ function createPageChecks(queryKey: string) {
       (previous, id) => previous.then(() => checkOne(id)),
       Promise.resolve(),
     );
-    revalidate(queryKey);
+    await refreshQueries([name]);
+    setBusy(false);
   }
 
-  /** The documents may need a check again. */
-  function forget() {
-    tried.clear();
+  /** Asks for a pass: what was just saved may have cleared stored checks. */
+  function request() {
+    setRequested((current) => current + 1);
   }
 
-  return { checkMissing, forget, running };
+  return { pending, request, run, running };
 }
 
 const cvChecks = createPageChecks("admin-cvs");
 const letterChecks = createPageChecks("admin-cover-letters");
 
-/** CV content changed: every CV may need a check again. */
-const forgetPageChecks = cvChecks.forget;
-
-export { forgetPageChecks, letterChecks, cvChecks };
+export { createPageChecks, cvChecks, letterChecks };

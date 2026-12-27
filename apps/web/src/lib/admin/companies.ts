@@ -1,40 +1,52 @@
 // The admin's company writes and the lookup, as server functions. Arguments are
-// typed for the caller and parsed again on the server.
+// typed for the caller and checked against the contract on the way to the API.
 import type { Company } from "../../data/companies";
 import { adminAction } from "./mutation";
 
 /** Starts describing a company by its name; answers its id. */
-export const createAdminCompany = adminAction(async (name: string): Promise<string> => {
-  "use server";
-
-  const admin = await import("../../server/admin-companies");
-
-  return admin.createAdminCompany(name);
-});
-
-export const saveAdminCompany = adminAction(
-  async (id: string, company: Omit<Company, "id">): Promise<void> => {
+export const createAdminCompany = adminAction(
+  "company.create",
+  async (name: string): Promise<string> => {
     "use server";
 
-    const admin = await import("../../server/admin-companies");
+    const { callApi } = await import("../../server/private-api");
 
-    await admin.saveAdminCompany(id, company);
+    const { id } = await callApi((api) => api.adminWrites.createCompany({ payload: { name } }));
+
+    return id;
   },
 );
 
-export const deleteAdminCompany = adminAction(async (id: string): Promise<void> => {
-  "use server";
+export const saveAdminCompany = adminAction(
+  "company.save",
+  async (id: string, company: Omit<Company, "id">): Promise<void> => {
+    "use server";
 
-  const admin = await import("../../server/admin-companies");
+    const { callApi } = await import("../../server/private-api");
 
-  await admin.deleteAdminCompany(id);
-});
+    await callApi((api) => api.adminWrites.saveCompany({ params: { id }, payload: company }));
+  },
+);
+
+export const deleteAdminCompany = adminAction(
+  "company.delete",
+  async (id: string): Promise<void> => {
+    "use server";
+
+    const { callApi } = await import("../../server/private-api");
+
+    await callApi((api) => api.adminWrites.deleteCompany({ params: { id } }));
+  },
+);
 
 /** Asks the free sources (YC, Wikidata, the ads) about the company again. */
-export const recheckAdminCompany = adminAction(async (id: string): Promise<void> => {
-  "use server";
+export const recheckAdminCompany = adminAction(
+  "company.check",
+  async (id: string): Promise<void> => {
+    "use server";
 
-  const admin = await import("../../server/admin-companies");
+    const { callApi } = await import("../../server/private-api");
 
-  await admin.recheckAdminCompany(id);
-});
+    await callApi((api) => api.adminWrites.checkCompany({ params: { id } }));
+  },
+);

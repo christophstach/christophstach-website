@@ -1,60 +1,60 @@
 // The admin's CV writes, prints and page checks, as server functions.
-// Arguments are typed for the caller and parsed again on the server.
+// Arguments are typed for the caller and checked against the contract on the way to the API.
 import type { CvLayout } from "../../data/cv-print-layout";
 import type { Cv } from "../../data/cvs";
-import { query } from "../query";
+import { defineQuery } from "../query";
 import { adminAction } from "./mutation";
 
 /** A CV as the editor saves it. */
 type CvInput = Omit<Cv, "id">;
 
 export const saveAdminCv = adminAction(
+  "cv.save",
   async (id: string, cv: CvInput, options: { create: boolean }): Promise<void> => {
     "use server";
 
-    const admin = await import("../../server/admin-cvs");
+    const { callApi } = await import("../../server/private-api");
 
-    await admin.saveCv(id, cv, options);
+    await callApi((api) => api.adminWrites.saveCv({ params: { id }, query: options, payload: cv }));
   },
 );
 
-export const deleteAdminCv = adminAction(async (id: string): Promise<void> => {
+export const deleteAdminCv = adminAction("cv.delete", async (id: string): Promise<void> => {
   "use server";
 
-  const admin = await import("../../server/admin-cvs");
+  const { callApi } = await import("../../server/private-api");
 
-  await admin.deleteCv(id);
+  await callApi((api) => api.adminWrites.deleteCv({ params: { id } }));
 });
 
 /** Gives a CV the primary role (the PDF) or the website role (/curriculum). */
 export const markAdminCv = adminAction(
+  "cv.mark",
   async (id: string, role: "primary" | "website"): Promise<void> => {
     "use server";
 
-    const admin = await import("../../server/admin-cvs");
+    const { callApi } = await import("../../server/private-api");
 
-    await admin.markRole(id, role);
+    await callApi((api) => api.adminWrites.markCv({ params: { id }, payload: { role } }));
   },
 );
 
 /**
  * How full each page of a CV's PDF is; a trial layout is printed and
  * shown, never stored. A plain server function, not a query or action: it runs
- * Chrome, and queries are refetched after admin actions.
+ * Chrome, and queries are refetched after admin writes.
  */
 export async function checkCvPages({ id, trial }: { id: string; trial?: CvLayout | undefined }) {
   "use server";
 
-  const { CvLayoutSchema } = await import("../../data/cv-print-layout");
-  const { decodeUnknownEffect, runServerEffect } = await import("../../server/effect");
-  const admin = await import("../../server/admin-cvs");
+  const { callApi } = await import("../../server/private-api");
 
-  const parsedTrial =
-    trial === undefined
-      ? undefined
-      : await runServerEffect(decodeUnknownEffect(CvLayoutSchema, trial));
-
-  return admin.checkPages(id, parsedTrial);
+  return callApi((api) =>
+    api.adminWrites.checkCvPages({
+      params: { id },
+      payload: trial === undefined ? {} : { trial },
+    }),
+  );
 }
 
 /**
@@ -62,19 +62,15 @@ export async function checkCvPages({ id, trial }: { id: string; trial?: CvLayout
  * given. One object argument, the trial field left out when there is none:
  * server function arguments travel as JSON, which can't carry undefined.
  */
-export const getAdminCvPrint = query(async ({ id, trial }: { id: string; trial?: CvLayout }) => {
-  "use server";
+export const adminCvPrintQuery = defineQuery(
+  "admin-cv-print",
+  async ({ id, trial }: { id: string; trial?: CvLayout }) => {
+    "use server";
 
-  const { CvLayoutSchema } = await import("../../data/cv-print-layout");
-  const { decodeUnknownEffect, runServerEffect } = await import("../../server/effect");
-  const admin = await import("../../server/admin-cvs");
+    const { callApi } = await import("../../server/private-api");
 
-  const parsedTrial =
-    trial === undefined
-      ? undefined
-      : await runServerEffect(decodeUnknownEffect(CvLayoutSchema, trial));
-
-  return admin.printForAdmin(id, parsedTrial);
-}, "admin-cv-print");
+    return callApi((api) => api.adminReads.cvPrint({ params: { id }, query: trial ?? {} }));
+  },
+);
 
 export type { CvInput };

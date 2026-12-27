@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   ATS_PROVIDER_LABELS,
   COLLECTOR_TYPES,
@@ -8,7 +9,7 @@ import type { Collector, CollectorType } from "../../../../data/postings";
 import { NEW_BOARD_FORM, toBoard } from "../../../../lib/admin/board-form";
 import type { BoardForm } from "../../../../lib/admin/board-form";
 import { AdminBoardFields } from "../../../../components/admin/AdminBoardFields";
-import { For, Show, createMemo, createStore } from "solid-js";
+import { For, Show, createStore } from "solid-js";
 import { useAppNavigate, useUrlSearchParams } from "../../../../lib/navigation";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
 import { AdminTable } from "../../../../components/admin/AdminTable";
@@ -17,7 +18,7 @@ import { IconPlus } from "../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { createAdminCollector, runAdminCollector } from "../../../../lib/admin/postings";
 import { formatRelative } from "../../../../lib/format";
-import { getAdminCollectors } from "../../../../lib/admin/queries";
+import { adminCollectorsQuery } from "../../../../lib/admin/queries";
 import { paths } from "../../../../lib/paths";
 import { showSecret } from "../../../../lib/admin/collector-secret";
 import styles from "../../../../components/admin/page-postings.module.css";
@@ -242,7 +243,7 @@ function CreateCollector() {
 
 function Collectors() {
   const [search] = useUrlSearchParams();
-  const collectors = createMemo(() => getAdminCollectors());
+  const collectors = createQuery(adminCollectorsQuery);
   const adding = () => search().new !== undefined;
 
   return (
@@ -297,7 +298,7 @@ function Collectors() {
 
 export const Route = createFileRoute("/admin/_shell/collectors/")({
   loader: () => {
-    void getAdminCollectors();
+    preloadQuery(adminCollectorsQuery());
   },
   component: Collectors,
 });

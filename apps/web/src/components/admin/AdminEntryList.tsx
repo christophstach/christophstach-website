@@ -1,10 +1,11 @@
-import { Show, createMemo, createStore } from "solid-js";
-import { getAdminContent, getAdminCvs } from "../../lib/admin/queries";
+import { createQuery } from "../../lib/query";
+import { Show, createStore } from "solid-js";
+import { adminContentQuery, adminCvsQuery } from "../../lib/admin/queries";
 import { useAppNavigate, useUrlSearchParams } from "../../lib/navigation";
 import type { EntryRecord } from "../../data/cv";
 import { AdminTable } from "./AdminTable";
 import { IconPlus } from "../icons";
-import { forgetPageChecks } from "../../lib/admin/page-checks";
+import { cvChecks } from "../../lib/admin/page-checks";
 import { formatMonth } from "../../lib/format";
 import { paths } from "../../lib/paths";
 import { saveAdminEntry } from "../../lib/admin/content";
@@ -46,7 +47,7 @@ function CreateEntry(props: { section: Section }) {
     };
 
     if (await request.run(() => saveAdminEntry(entry, { create: true }))) {
-      forgetPageChecks();
+      cvChecks.request();
       setForm(() => ({ ...EMPTY_FORM }));
       navigate(paths.admin.content[props.section](id));
     }
@@ -123,8 +124,8 @@ function CreateEntry(props: { section: Section }) {
 /** The entries of one section, as cards, with "New entry". */
 export function AdminEntryList(props: { section: Section }) {
   const [search] = useUrlSearchParams();
-  const content = createMemo(() => getAdminContent());
-  const cvs = createMemo(() => getAdminCvs());
+  const content = createQuery(adminContentQuery);
+  const cvs = createQuery(adminCvsQuery);
   const entries = () => content().entries.filter((entry) => entry.section === props.section);
   const heading = () => (props.section === "experience" ? "Experience" : "Education");
   const creating = () => search().new !== undefined;

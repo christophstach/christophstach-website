@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   APPLICATION_SOURCES,
   APPLICATION_STATUSES,
@@ -13,7 +14,7 @@ import {
   markAdminApplicationSent,
   saveAdminApplication,
 } from "../../../../lib/admin/applications";
-import { getAdminApplications, getAdminCvs } from "../../../../lib/admin/queries";
+import { adminApplicationsQuery, adminCvsQuery } from "../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../lib/navigation";
 import { fromTermsForm, toTermsForm } from "../../../../lib/posting";
 import { AdminFormSection } from "../../../../components/admin/AdminFormSection";
@@ -109,8 +110,8 @@ function freeId(prefix: string, items: { id: string }[]): string {
 function ApplicationEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const applications = createMemo(() => getAdminApplications());
-  const cvs = createMemo(() => getAdminCvs());
+  const applications = createQuery(adminApplicationsQuery);
+  const cvs = createQuery(adminCvsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has it: keep showing the
   // last one until the page has navigated away.
@@ -644,8 +645,8 @@ function ApplicationEditor() {
 
 export const Route = createFileRoute("/admin/_shell/applications/$id")({
   loader: () => {
-    void getAdminApplications();
-    void getAdminCvs();
+    preloadQuery(adminApplicationsQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: ApplicationEditor,
 });

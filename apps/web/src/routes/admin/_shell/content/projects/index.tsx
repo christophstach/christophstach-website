@@ -1,5 +1,6 @@
-import { For, Show, createMemo, createStore } from "solid-js";
-import { getAdminProjects, getAdminCvs } from "../../../../../lib/admin/queries";
+import { createQuery, preloadQuery } from "../../../../../lib/query";
+import { For, Show, createStore } from "solid-js";
+import { adminProjectsQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { useAppNavigate, useUrlSearchParams } from "../../../../../lib/navigation";
 import { AdminMeta } from "../../../../../components/admin/AdminMeta";
 import { AdminTable } from "../../../../../components/admin/AdminTable";
@@ -99,8 +100,8 @@ function CreateProject() {
 
 function ProjectsPage() {
   const [search] = useUrlSearchParams();
-  const projects = createMemo(() => getAdminProjects());
-  const cvs = createMemo(() => getAdminCvs());
+  const projects = createQuery(adminProjectsQuery);
+  const cvs = createQuery(adminCvsQuery);
   const creating = () => search().new !== undefined;
 
   /** Labels of the CVs that show a project. */
@@ -201,8 +202,8 @@ function ProjectsPage() {
 
 export const Route = createFileRoute("/admin/_shell/content/projects/")({
   loader: () => {
-    void getAdminProjects();
-    void getAdminCvs();
+    preloadQuery(adminProjectsQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: ProjectsPage,
 });

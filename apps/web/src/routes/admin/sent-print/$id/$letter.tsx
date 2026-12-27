@@ -1,16 +1,16 @@
+import { createQuery } from "../../../../lib/query";
 import { useHead } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo } from "solid-js";
 import { CoverLetterDocument } from "../../../../components/CoverLetterDocument";
 import {
   COVER_LETTER_MARGIN_MM,
   COVER_LETTER_WORDING,
 } from "../../../../data/cover-letter-wording";
-import { getAdminSentLetter } from "../../../../lib/admin/applications";
+import { adminSentLetterQuery } from "../../../../lib/admin/applications";
 
 function AdminSentLetterPrint() {
   const params = Route.useParams();
-  const letter = createMemo(() => getAdminSentLetter(params().id, params().letter));
+  const letter = createQuery(() => adminSentLetterQuery(params().id, params().letter));
 
   useHead(() => [
     {

@@ -1,12 +1,12 @@
+import { createQuery } from "../../../../lib/query";
 import { useHead } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo } from "solid-js";
 import { CvDocument } from "../../../../components/CvDocument";
-import { getAdminSentCv } from "../../../../lib/admin/applications";
+import { adminSentCvQuery } from "../../../../lib/admin/applications";
 
 function AdminSentCvPrint() {
   const params = Route.useParams();
-  const cv = createMemo(() => getAdminSentCv(params().id));
+  const cv = createQuery(() => adminSentCvQuery(params().id));
 
   useHead(() => [
     { tag: "title", props: { children: `CV - ${cv().profile.name}` } },

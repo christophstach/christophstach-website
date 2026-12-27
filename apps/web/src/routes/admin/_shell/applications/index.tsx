@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   APPLICATION_SOURCES,
   APPLICATION_STATUSES,
@@ -5,7 +6,7 @@ import {
   STATUS_LABELS,
 } from "../../../../data/applications";
 import type { Application, ApplicationRecord } from "../../../../data/applications";
-import { Show, createMemo, createStore } from "solid-js";
+import { Show, createStore } from "solid-js";
 import { applicationName, isDue, nextStepText, statusTone } from "../../../../lib/application";
 import { useAppNavigate, useUrlSearchParams } from "../../../../lib/navigation";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
@@ -14,7 +15,7 @@ import type { AdminTableColumn, AdminTableFilter } from "../../../../components/
 import { IconPlus } from "../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { formatDay } from "../../../../lib/format";
-import { getAdminApplications } from "../../../../lib/admin/queries";
+import { adminApplicationsQuery } from "../../../../lib/admin/queries";
 import { paths } from "../../../../lib/paths";
 import { saveAdminApplication } from "../../../../lib/admin/applications";
 import { slugify } from "../../../../lib/cover-letter";
@@ -203,7 +204,7 @@ function CreateApplication() {
 
 function Applications() {
   const [search] = useUrlSearchParams();
-  const applications = createMemo(() => getAdminApplications());
+  const applications = createQuery(adminApplicationsQuery);
   const creating = () => search().new !== undefined;
 
   return (
@@ -253,7 +254,7 @@ function Applications() {
 
 export const Route = createFileRoute("/admin/_shell/applications/")({
   loader: () => {
-    void getAdminApplications();
+    preloadQuery(adminApplicationsQuery());
   },
   component: Applications,
 });

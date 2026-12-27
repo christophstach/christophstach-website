@@ -4,7 +4,14 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as Redacted from "effect/Redacted";
+
+import {
+  RATE_PERIOD,
+  REQUEST_BUDGETS,
+  type RequestOperation,
+} from "../../apps/web/src/data/admission.ts";
+import { exportSettings, readSettings } from "./settings.ts";
+import { COMPATIBILITY as compatibility, SITE_MAIN, SITE_ROOT } from "./site.ts";
 
 const name = "christophstach-website";
 const apex = "christophstach.dev";
@@ -16,13 +23,35 @@ const stateLayer = Layer.unwrap(
   ),
 );
 
-function optionalString(key: string) {
-  return Config.NonEmptyString(key).pipe(Config.option, Effect.map(Option.getOrUndefined));
-}
+/**
+ * One id per deployment, given to both Workers: the site keys its cache by it, and the
+ * API purges those keys and marks page checks with it. Never built into either.
+ */
+const readBuildId = Config.NonEmptyString("GITHUB_SHA").pipe(
+  Config.option,
+  Effect.map(Option.getOrElse(() => Date.now().toString(36))),
+);
 
-function optionalRedacted(key: string) {
-  return Config.Redacted(key).pipe(Config.option, Effect.map(Option.getOrUndefined));
-}
+/**
+ * Our own events, one line of JSON each (docs/observability.md). Cloudflare's line per
+ * invocation and its automatic traces stay off: both hold the request's address, where a
+ * sign-in has its code, and the traces the SQL as well.
+ */
+const observability = {
+  enabled: true,
+  headSamplingRate: 1,
+  logs: { enabled: true, invocationLogs: false, headSamplingRate: 1, persist: true },
+  traces: { enabled: false },
+};
+
+/**
+ * The browser journey's (apps/web/tools/journey.ts): the site build-site.ts wrote to this
+ * directory instead of Vite's dev server, on this port. Read in local development only.
+ */
+const readJourney = Config.all({
+  site: Config.NonEmptyString("JOURNEY_SITE"),
+  port: Config.Port("JOURNEY_PORT"),
+}).pipe(Config.option, Effect.map(Option.getOrUndefined), Effect.orDie);
 
 export default Alchemy.Stack(
   name,
@@ -38,68 +67,62 @@ export default Alchemy.Stack(
       return yield* Effect.die(new Error("Pass --stage production or --stage staging"));
     }
 
+    // Before any resource, so nothing is deployed with a setting missing.
+    const settings = yield* readSettings({ dev: isDev }).pipe(Effect.orDie);
+    const buildId = yield* readBuildId;
+    const journey = isDev ? yield* readJourney : undefined;
+
     const production = !isDev && stage === "production";
     const suffix = production ? "" : isDev ? "-dev" : "-staging";
 
+    function rateLimit(operation: RequestOperation) {
+      const { namespace, limit } = REQUEST_BUDGETS[operation];
+      return Cloudflare.Workers.RateLimit(`LIMIT_${operation}`, {
+        namespaceId: (production ? 34000 : isDev ? 34020 : 34010) + namespace,
+        simple: { limit, period: RATE_PERIOD },
+      });
+    }
+
     const database = yield* Cloudflare.D1.Database("Database", {
       name: `${name}-db${suffix}`,
-      migrations: "../apps/web/server/db/migrations",
+      migrations: "../apps/api/server/db/migrations",
     });
 
-    const model = yield* optionalString("JOB_SCORE_MODEL");
-
-    const sessionSecret = isDev
-      ? ((yield* optionalRedacted("SESSION_SECRET")) ??
-        Redacted.make("dev-only-session-secret-change-before-deploying-32chars"))
-      : yield* Config.Redacted("SESSION_SECRET");
-
-    const githubClientId = isDev
-      ? ((yield* optionalString("GITHUB_CLIENT_ID")) ?? "dev-github-client-id")
-      : yield* Config.NonEmptyString("GITHUB_CLIENT_ID");
-
-    const githubClientSecret = isDev
-      ? ((yield* optionalRedacted("GITHUB_CLIENT_SECRET")) ??
-        Redacted.make("dev-github-client-secret"))
-      : yield* Config.Redacted("GITHUB_CLIENT_SECRET");
-
-    const adminGithubUserId = isDev
-      ? ((yield* optionalString("ADMIN_GITHUB_USER_ID")) ?? "1")
-      : yield* Config.NonEmptyString("ADMIN_GITHUB_USER_ID");
-
-    const cronSecret = isDev
-      ? yield* optionalRedacted("CRON_SECRET")
-      : yield* Config.Redacted("CRON_SECRET");
-
-    const cloudflareZoneId = isDev
-      ? yield* optionalString("CLOUDFLARE_ZONE_ID")
-      : yield* Config.NonEmptyString("CLOUDFLARE_ZONE_ID");
-
-    const cachePurgeToken = isDev
-      ? yield* optionalRedacted("CACHE_PURGE_TOKEN")
-      : yield* Config.Redacted("CACHE_PURGE_TOKEN");
-
-    const web = yield* Cloudflare.Website.Vite("Web", {
-      name: `${name}${suffix}`,
-      rootDir: "../apps/web",
-      main: "src/worker.ts",
-      memo: {
-        include: ["**/*", "../../packages/ui/src/**"],
-        lockfile: true,
-      },
-      assets: {
-        runWorkerFirst: [
-          "/api/*",
-          "/admin",
-          "/admin/*",
-          "/auth/*",
-          "/robots.txt",
-          "/sitemap.xml",
-          "/christoph-stach-cv.pdf",
-        ],
-      },
-      compatibility: { date: "2026-11-24", flags: ["nodejs_compat"] },
-      ...(isDev ? {} : { workersDev: false }),
+    // No domain, no route and no workers.dev address: only the site's binding reaches it.
+    const api = yield* Cloudflare.Workers.Worker("Api", {
+      name: `${name}-api${suffix}`,
+      main: "../apps/api/src/worker.ts",
+      compatibility,
+      observability,
+      workersDev: false,
       crons: production ? ["*/15 * * * *"] : [],
+      env: {
+        APP_STAGE: isDev ? "dev" : stage,
+        WEB_BUILD_ID: buildId,
+        DB: database,
+        AI: Cloudflare.Workers.AI(),
+        // The journey prints nothing, and this one would download a Chrome of its own.
+        ...(journey === undefined && { BROWSER: Cloudflare.Browser() }),
+        ...settings,
+      },
+    });
+
+    const assets = {
+      runWorkerFirst: [
+        "/api/*",
+        "/admin",
+        "/admin/*",
+        "/auth/*",
+        "/robots.txt",
+        "/sitemap.xml",
+        "/christoph-stach-cv.pdf",
+      ],
+    };
+    const site = {
+      name: `${name}${suffix}`,
+      compatibility,
+      observability,
+      ...(isDev ? {} : { workersDev: false }),
       ...(isDev
         ? {}
         : {
@@ -112,19 +135,36 @@ export default Alchemy.Stack(
           }),
       env: {
         APP_STAGE: isDev ? "dev" : stage,
-        DB: database,
-        AI: Cloudflare.Workers.AI(),
-        BROWSER: Cloudflare.Browser(),
-        SESSION_SECRET: sessionSecret,
-        GITHUB_CLIENT_ID: githubClientId,
-        GITHUB_CLIENT_SECRET: githubClientSecret,
-        ADMIN_GITHUB_USER_ID: adminGithubUserId,
-        ...(cronSecret === undefined ? {} : { CRON_SECRET: cronSecret }),
-        ...(cloudflareZoneId === undefined ? {} : { CLOUDFLARE_ZONE_ID: cloudflareZoneId }),
-        ...(cachePurgeToken === undefined ? {} : { CACHE_PURGE_TOKEN: cachePurgeToken }),
-        ...(model === undefined ? {} : { JOB_SCORE_MODEL: model }),
+        LIMIT_OAUTH_START: rateLimit("OAUTH_START"),
+        LIMIT_AUTH: rateLimit("AUTH"),
+        LIMIT_CRON: rateLimit("CRON"),
+        LIMIT_COLLECTOR: rateLimit("COLLECTOR"),
+        LIMIT_BROWSER_WRITE: rateLimit("BROWSER_WRITE"),
+        WEB_BUILD_ID: buildId,
+        API: api,
+        ...exportSettings(settings),
       },
-    });
+    };
+
+    const web =
+      journey === undefined
+        ? yield* Cloudflare.Website.Vite("Web", {
+            ...site,
+            rootDir: SITE_ROOT,
+            main: SITE_MAIN,
+            memo: {
+              include: ["**/*", "../../packages/ui/src/**", "../../packages/contracts/src/**"],
+              lockfile: true,
+            },
+            assets,
+          })
+        : yield* Cloudflare.Workers.Worker("Web", {
+            ...site,
+            main: `${journey.site}/worker/index.js`,
+            bundle: false,
+            assets: { ...assets, directory: `${journey.site}/client` },
+            dev: { port: journey.port, strictPort: true },
+          });
 
     return { url: web.url, databaseId: database.databaseId };
   }),

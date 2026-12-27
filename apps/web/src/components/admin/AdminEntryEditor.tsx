@@ -1,7 +1,8 @@
+import { createQuery } from "../../lib/query";
 import { Bullets, EMPTY_ENTRY_FORM, Links, bind, toForm } from "./AdminEntryParts";
 import { Show, createMemo, createSignal, snapshot } from "solid-js";
 import { deleteAdminEntry, saveAdminEntry } from "../../lib/admin/content";
-import { getAdminContent, getAdminCvs } from "../../lib/admin/queries";
+import { adminContentQuery, adminCvsQuery } from "../../lib/admin/queries";
 import { AdminFormSection } from "./AdminFormSection";
 import { AdminMenu } from "./AdminMenu";
 import { AdminMeta } from "./AdminMeta";
@@ -9,7 +10,7 @@ import { AdminSaveBar } from "./AdminSaveBar";
 import type { EntryRecord } from "../../data/cv";
 import { IconTrash } from "../icons";
 import type { Section } from "./AdminEntryParts";
-import { forgetPageChecks } from "../../lib/admin/page-checks";
+import { cvChecks } from "../../lib/admin/page-checks";
 import { paths } from "../../lib/paths";
 import styles from "./AdminEntryEditor.module.css";
 import { useAdminRequest } from "../../lib/admin/request";
@@ -24,8 +25,8 @@ function notFound(message: string): Error {
 /** Edits one timeline entry: its fields, bullets and links. */
 export function AdminEntryEditor(props: { section: Section; id: string }) {
   const navigate = useAppNavigate();
-  const content = createMemo(() => getAdminContent());
-  const cvs = createMemo(() => getAdminCvs());
+  const content = createQuery(adminContentQuery);
+  const cvs = createQuery(adminCvsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched content no longer has the entry: keep
   // showing the last one until the page has navigated away.
@@ -68,7 +69,7 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
     const entry = { ...draft, id: props.id, section: props.section, tech: draft.tech.split(",") };
 
     if (await request.run(() => saveAdminEntry(entry, { create: false }))) {
-      forgetPageChecks();
+      cvChecks.request();
     }
   }
 
@@ -84,7 +85,7 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
     setRemoving(true);
 
     if (await request.run(() => deleteAdminEntry(props.id))) {
-      forgetPageChecks();
+      cvChecks.request();
       leave();
       navigate(paths.admin.content[props.section]());
     } else {

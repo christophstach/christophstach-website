@@ -1,64 +1,81 @@
 // The admin's application writes, as server functions. Arguments are typed for
-// the caller and parsed again on the server.
+// the caller and checked against the contract on the way to the API.
 import type { Application } from "../../data/applications";
-import { query } from "../query";
+import { defineQuery } from "../query";
 import { adminAction } from "./mutation";
 
 export const saveAdminApplication = adminAction(
+  "application.save",
   async (application: Application, options: { create: boolean }): Promise<void> => {
     "use server";
 
-    const admin = await import("../../server/admin-applications");
+    const { callApi } = await import("../../server/private-api");
 
-    await admin.saveAdminApplication(application.id, application, options);
+    await callApi((api) =>
+      api.adminWrites.saveApplication({
+        params: { id: application.id },
+        query: options,
+        payload: application,
+      }),
+    );
   },
 );
 
-export const deleteAdminApplication = adminAction(async (id: string): Promise<void> => {
-  "use server";
+export const deleteAdminApplication = adminAction(
+  "application.delete",
+  async (id: string): Promise<void> => {
+    "use server";
 
-  const admin = await import("../../server/admin-applications");
+    const { callApi } = await import("../../server/private-api");
 
-  await admin.deleteAdminApplication(id);
-});
+    await callApi((api) => api.adminWrites.deleteApplication({ params: { id } }));
+  },
+);
 
 /**
  * Settles an application's next step: "done" moves it into the history,
  * "later" moves it three days on. `today` is the browser's day.
  */
 export const settleAdminNextStep = adminAction(
+  "application.settle",
   async (id: string, settle: { action: "done" | "later"; today: string }): Promise<void> => {
     "use server";
 
-    const admin = await import("../../server/admin-applications");
+    const { callApi } = await import("../../server/private-api");
 
-    await admin.settleAdminNextStep(id, settle);
+    await callApi((api) => api.adminWrites.settleNextStep({ params: { id }, payload: settle }));
   },
 );
 
 /** Freezes what the application sends now: its CV and cover letters as they print. */
-export const markAdminApplicationSent = adminAction(async (id: string): Promise<void> => {
-  "use server";
+export const markAdminApplicationSent = adminAction(
+  "application.sent",
+  async (id: string): Promise<void> => {
+    "use server";
 
-  const admin = await import("../../server/admin-applications");
+    const { callApi } = await import("../../server/private-api");
 
-  await admin.markAdminApplicationSent(id);
-});
+    await callApi((api) => api.adminWrites.markApplicationSent({ params: { id } }));
+  },
+);
 
 /** The CV an application sent, as /admin/sent-print/<id> prints it. */
-export const getAdminSentCv = query(async (id: string) => {
+export const adminSentCvQuery = defineQuery("admin-sent-cv", async (id: string) => {
   "use server";
 
-  const admin = await import("../../server/admin-applications");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.sentCv(id);
-}, "admin-sent-cv");
+  return callApi((api) => api.adminReads.sentCv({ params: { id } }));
+});
 
 /** A cover letter an application sent, as /admin/sent-print/<id>/<letter> prints it. */
-export const getAdminSentLetter = query(async (id: string, letterId: string) => {
-  "use server";
+export const adminSentLetterQuery = defineQuery(
+  "admin-sent-letter",
+  async (id: string, letterId: string) => {
+    "use server";
 
-  const admin = await import("../../server/admin-applications");
+    const { callApi } = await import("../../server/private-api");
 
-  return admin.sentLetter(id, letterId);
-}, "admin-sent-letter");
+    return callApi((api) => api.adminReads.sentLetter({ params: { id, letter: letterId } }));
+  },
+);

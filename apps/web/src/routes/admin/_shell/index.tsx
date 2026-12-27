@@ -1,14 +1,15 @@
+import { createQuery, preloadQuery } from "../../../lib/query";
 import { For, Show, createMemo } from "solid-js";
 import { applicationName, isDue, nextStepText, statusTone, today } from "../../../lib/application";
 import {
-  getAdminApplications,
-  getAdminCollectors,
-  getAdminContent,
-  getAdminCoverLetters,
-  getAdminCvs,
-  getAdminJobSearch,
-  getAdminPostings,
-  getAdminProjects,
+  adminApplicationsQuery,
+  adminCollectorsQuery,
+  adminContentQuery,
+  adminCoverLettersQuery,
+  adminCvsQuery,
+  adminJobSearchQuery,
+  adminPostingsQuery,
+  adminProjectsQuery,
 } from "../../../lib/admin/queries";
 import { FREE_SCORES_PER_DAY, fitTone, isScoreDue, scoredToday } from "../../../lib/posting";
 import { settleAdminNextStep } from "../../../lib/admin/applications";
@@ -41,8 +42,8 @@ function isFresh(posting: JobPostingRecord): boolean {
 
 /** The numbers that ask for something, each a link to where it is dealt with. */
 function Figures() {
-  const applications = createMemo(() => getAdminApplications());
-  const postings = createMemo(() => getAdminPostings());
+  const applications = createQuery(adminApplicationsQuery);
+  const postings = createQuery(adminPostingsQuery);
   const due = () => applications().filter((application) => isDue(application)).length;
   const count = (status: ApplicationStatus) =>
     applications().filter((application) => application.status === status).length;
@@ -103,7 +104,7 @@ function isQuiet(application: ApplicationRecord): boolean {
  * it into the application's history, "+3 days" moves it on.
  */
 function TodayPanel() {
-  const applications = createMemo(() => getAdminApplications());
+  const applications = createQuery(adminApplicationsQuery);
   const request = useAdminRequest();
   const due = () =>
     applications()
@@ -200,8 +201,8 @@ const OTHER_KEY = "*other";
  * together as "other".
  */
 function WeeklyPanel() {
-  const postings = createMemo(() => getAdminPostings());
-  const collectors = createMemo(() => getAdminCollectors());
+  const postings = createQuery(adminPostingsQuery);
+  const collectors = createQuery(adminCollectorsQuery);
   const days = createMemo(() => {
     const thisWeek = weekOf(new Date().toISOString());
 
@@ -353,8 +354,8 @@ function WeeklyPanel() {
 
 /** What happened in the last days: found, scored, sent, written down. */
 function ActivityPanel() {
-  const applications = createMemo(() => getAdminApplications());
-  const postings = createMemo(() => getAdminPostings());
+  const applications = createQuery(adminApplicationsQuery);
+  const postings = createQuery(adminPostingsQuery);
   const since = daysAgo(ACTIVITY_DAYS);
   const sinceDay = since.slice(0, 10);
 
@@ -407,9 +408,9 @@ function ActivityPanel() {
 }
 
 function PostingsPanel() {
-  const postings = createMemo(() => getAdminPostings());
-  const search = createMemo(() => getAdminJobSearch());
-  const collectors = createMemo(() => getAdminCollectors());
+  const postings = createQuery(adminPostingsQuery);
+  const search = createQuery(adminJobSearchQuery);
+  const collectors = createQuery(adminCollectorsQuery);
   const fresh = () => postings().filter(isFresh).length;
   const dueForScore = () =>
     postings().filter((posting) => isScoreDue(posting, search().updatedAt, search().model)).length;
@@ -502,7 +503,7 @@ function letterRowStatus(letter: { id: string; pageFills: number[] }) {
 }
 
 function CvsPanel() {
-  const data = createMemo(() => getAdminCvs());
+  const data = createQuery(adminCvsQuery);
   const isPublic = (id: string) => id === data().primaryId || id === data().websiteId;
 
   // The public CVs first, then the most recently edited.
@@ -559,7 +560,7 @@ function CvsPanel() {
 }
 
 function ApplicationsPanel() {
-  const applications = createMemo(() => getAdminApplications());
+  const applications = createQuery(adminApplicationsQuery);
   const quiet = () => applications().filter(isQuiet).length;
 
   // Due first, then the ones still in preparation, then by the next step's
@@ -639,7 +640,7 @@ function ApplicationsPanel() {
 }
 
 function LettersPanel() {
-  const letters = createMemo(() => getAdminCoverLetters());
+  const letters = createQuery(adminCoverLettersQuery);
   const latest = () => letters().slice(0, LATEST_LETTERS);
   const hasMore = () => letters().length > latest().length;
 
@@ -727,14 +728,14 @@ function AdminOverview() {
 
 export const Route = createFileRoute("/admin/_shell/")({
   loader: () => {
-    void getAdminApplications();
-    void getAdminPostings();
-    void getAdminJobSearch();
-    void getAdminCollectors();
-    void getAdminCvs();
-    void getAdminCoverLetters();
-    void getAdminContent();
-    void getAdminProjects();
+    preloadQuery(adminApplicationsQuery());
+    preloadQuery(adminPostingsQuery());
+    preloadQuery(adminJobSearchQuery());
+    preloadQuery(adminCollectorsQuery());
+    preloadQuery(adminCvsQuery());
+    preloadQuery(adminCoverLettersQuery());
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminProjectsQuery());
   },
   component: AdminOverview,
 });

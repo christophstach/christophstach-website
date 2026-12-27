@@ -1,5 +1,6 @@
-import { Show, createMemo } from "solid-js";
-import { getAdminContent, getAdminProjects } from "../../lib/admin/queries";
+import { createQuery } from "../../lib/query";
+import { Show } from "solid-js";
+import { adminContentQuery, adminProjectsQuery } from "../../lib/admin/queries";
 import { inOrder, setItems, toggled } from "../../lib/admin/picks";
 import { AdminCvBullets } from "./AdminCvBullets";
 import { AdminCvRows } from "./AdminCvRows";
@@ -98,7 +99,7 @@ function SectionHead(props: {
 }
 
 function Entries(props: PicksProps & { section: Section; title: string }) {
-  const content = createMemo(() => getAdminContent());
+  const content = createQuery(adminContentQuery);
   const entries = () => content().entries.filter((entry) => entry.section === props.section);
   const ids = () => props.form[props.section].map((pick) => pick.id);
   const picked = () => inOrder(ids(), entries(), (entry) => entry.id);
@@ -168,7 +169,7 @@ function Entries(props: PicksProps & { section: Section; title: string }) {
 }
 
 function Skills(props: PicksProps) {
-  const content = createMemo(() => getAdminContent());
+  const content = createQuery(adminContentQuery);
   const groups = () => content().skills;
 
   return (
@@ -205,7 +206,7 @@ function Skills(props: PicksProps) {
 }
 
 function Projects(props: PicksProps) {
-  const projects = createMemo(() => getAdminProjects());
+  const projects = createQuery(adminProjectsQuery);
 
   return (
     <section class={styles.picks__section} aria-labelledby="picks-projects">

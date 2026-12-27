@@ -1,10 +1,10 @@
+import { createQuery } from "../../../lib/query";
 import { useHead } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Result } from "effect";
-import { createMemo } from "solid-js";
 import { CvDocument } from "../../../components/CvDocument";
 import { type CvLayout, decodeCvLayout } from "../../../data/cv-print-layout";
-import { getAdminCvPrint } from "../../../lib/admin/cvs";
+import { adminCvPrintQuery } from "../../../lib/admin/cvs";
 import { useUrlSearchParams } from "../../../lib/navigation";
 
 function withTrial(id: string, trial: CvLayout | undefined) {
@@ -24,7 +24,7 @@ function AdminCvPrint() {
 
     return Result.isSuccess(parsed) ? parsed.success : undefined;
   };
-  const cv = createMemo(() => getAdminCvPrint(withTrial(params().id, trial())));
+  const cv = createQuery(() => adminCvPrintQuery(withTrial(params().id, trial())));
 
   useHead([
     { tag: "title", props: { children: "CV - Christoph Stach" } },

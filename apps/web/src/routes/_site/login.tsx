@@ -23,7 +23,8 @@ function Login() {
   const search = Route.useSearch();
   const error = () => {
     const code = search().error;
-    return code === undefined ? undefined : ERRORS[code];
+    // Better Auth has many error codes; all but "forbidden" mean the sign-in failed.
+    return code === undefined ? undefined : (ERRORS[code] ?? ERRORS.oauth);
   };
 
   return (
