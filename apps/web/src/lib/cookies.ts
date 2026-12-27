@@ -1,26 +1,5 @@
 import { getRequestEvent, isServer } from "@solidjs/web";
-
-/** Decodes a percent-encoded cookie value, falling back to the raw value if malformed. */
-export function safeDecodeCookieValue(raw: string): string {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
-
-/** A cookie's value from a Cookie header (or document.cookie), or undefined. */
-export function readCookie(header: string | null | undefined, name: string): string | undefined {
-  for (const part of header?.split(";") ?? []) {
-    const separator = part.indexOf("=");
-
-    if (separator > 0 && part.slice(0, separator).trim() === name) {
-      return safeDecodeCookieValue(part.slice(separator + 1).trim());
-    }
-  }
-
-  return undefined;
-}
+import { readCookie } from "@christophstach/contracts/lib/cookies";
 
 /**
  * A cookie of the current page: the request's on the server, the document's
@@ -31,3 +10,5 @@ export function pageCookie(name: string): string | undefined {
 
   return readCookie(header, name);
 }
+
+export { readCookie, safeDecodeCookieValue } from "@christophstach/contracts/lib/cookies";

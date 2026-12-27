@@ -1,7 +1,8 @@
 import { useHead } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
 import { CvDocument } from "../components/CvDocument";
-import { getPrimaryCv } from "../lib/cv-print";
+import { primaryCvQuery } from "../lib/cv-print";
+import { fetchQuery } from "../lib/query";
 
 // The public CV, unlinked and kept out of search; /christoph-stach-cv.pdf
 // prints it with headless Chrome.
@@ -21,6 +22,6 @@ function CvPrint() {
 }
 
 export const Route = createFileRoute("/cv-print")({
-  loader: () => getPrimaryCv(),
+  loader: () => fetchQuery(primaryCvQuery()),
   component: CvPrint,
 });

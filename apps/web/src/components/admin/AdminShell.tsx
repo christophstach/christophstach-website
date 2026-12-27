@@ -1,9 +1,10 @@
+import { createQuery } from "../../lib/query";
 import { IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from "../icons";
-import { Show, createEffect, createMemo, createSignal } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
 import { AdminNav } from "./AdminNav";
 import { AdminSession } from "./AdminSession";
 import type { ParentProps } from "solid-js";
-import { getAdminCoverLetters, getAdminCvs } from "../../lib/admin/queries";
+import { adminCoverLettersQuery, adminCvsQuery } from "../../lib/admin/queries";
 import { letterChecks, cvChecks } from "../../lib/admin/page-checks";
 import { checkAdminLetterPages } from "../../lib/admin/letters";
 import { checkCvPages } from "../../lib/admin/cvs";
@@ -18,22 +19,27 @@ const COLLAPSED_COOKIE = "admin-sidebar-collapsed";
 
 /** The admin's frame: the sidebar with its sections, the session, the page. */
 export function AdminShell(props: ParentProps) {
-  const cvs = createMemo(() => getAdminCvs());
-  const letters = createMemo(() => getAdminCoverLetters());
+  const cvs = createQuery(adminCvsQuery);
+  const letters = createQuery(adminCoverLettersQuery);
 
   // After a deploy no CV or letter has a page check on the new build, nor
   // does one written straight to the database; run them in the background
-  // (browser only) so the lists show every page status.
+  // (browser only) so the lists show every page status. Only a request starts
+  // them, never a refetched list.
   createEffect(
-    () => cvs().cvs,
-    (list) => {
-      void cvChecks.checkMissing(list, (id) => checkCvPages({ id }));
+    () => ({ list: cvs().cvs, request: cvChecks.pending() }),
+    ({ list, request }) => {
+      if (request !== undefined) {
+        void cvChecks.run(request, list, (id) => checkCvPages({ id }));
+      }
     },
   );
   createEffect(
-    () => letters(),
-    (list) => {
-      void letterChecks.checkMissing(list, (id) => checkAdminLetterPages(id));
+    () => ({ list: letters(), request: letterChecks.pending() }),
+    ({ list, request }) => {
+      if (request !== undefined) {
+        void letterChecks.run(request, list, (id) => checkAdminLetterPages(id));
+      }
     },
   );
 

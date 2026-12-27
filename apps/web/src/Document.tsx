@@ -1,34 +1,10 @@
 import { COLOR_MODE_SCRIPT } from "./color-mode-script";
-import { HydrationScript, getRequestEvent, isServer } from "@solidjs/web";
+import { HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import { THEME_COLORS } from "./lib/color-mode";
+import { resolveScriptNonce } from "./lib/script-nonce";
 import monoLatin from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url";
 import plexLatin from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
-
-function resolveScriptNonce(): string | undefined {
-  if (!isServer) {
-    return undefined;
-  }
-
-  const event = getRequestEvent();
-  if (event === undefined) {
-    return undefined;
-  }
-
-  const raw: unknown = Reflect.get(event, "nonce");
-  if (typeof raw === "string" && raw.length > 0) {
-    return raw;
-  }
-
-  if (typeof raw === "object" && raw !== null) {
-    const script: unknown = Reflect.get(raw, "script");
-    if (typeof script === "string" && script.length > 0) {
-      return script;
-    }
-  }
-
-  return undefined;
-}
 
 // The document shell, picked up by the src/Document.* convention. It stays
 // cookie-independent on SSR so public pages can be edge cached; the inline

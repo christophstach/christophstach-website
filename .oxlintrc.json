@@ -27,7 +27,7 @@
     "no-underscore-dangle": [
       "error",
       {
-        "allow": ["__BUILD_ID__", "_tag"]
+        "allow": ["_tag"]
       }
     ],
     "import/no-unassigned-import": [

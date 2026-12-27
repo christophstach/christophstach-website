@@ -1,8 +1,13 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import { DEFAULT_CV_LAYOUT, sameLayout } from "../../../../data/cv-print-layout";
 import { IconCopy, IconFileDownload, IconTrash, IconWorld } from "../../../../components/icons";
 import { Show, createMemo, createSignal, snapshot } from "solid-js";
 import { deleteAdminCv, markAdminCv, saveAdminCv } from "../../../../lib/admin/cvs";
-import { getAdminContent, getAdminProjects, getAdminCvs } from "../../../../lib/admin/queries";
+import {
+  adminContentQuery,
+  adminProjectsQuery,
+  adminCvsQuery,
+} from "../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../lib/navigation";
 import type { CvLayout } from "../../../../data/cv-print-layout";
 import { AdminCvLayout } from "../../../../components/admin/AdminCvLayout";
@@ -107,7 +112,7 @@ function CvRail(props: CvRailProps) {
 function CvEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const data = createMemo(() => getAdminCvs());
+  const data = createQuery(adminCvsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has the CV: keep
   // showing the last one until the page has navigated away.
@@ -264,9 +269,9 @@ function CvEditor() {
 
 export const Route = createFileRoute("/admin/_shell/cvs/$id")({
   loader: () => {
-    void getAdminCvs();
-    void getAdminContent();
-    void getAdminProjects();
+    preloadQuery(adminCvsQuery());
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminProjectsQuery());
   },
   component: CvEditor,
 });

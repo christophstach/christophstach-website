@@ -1,5 +1,6 @@
+import { createQuery, preloadQuery } from "../../../../../lib/query";
 import { For, Show, createMemo, createSignal, snapshot } from "solid-js";
-import { getAdminContent, getAdminCvs } from "../../../../../lib/admin/queries";
+import { adminContentQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../../lib/navigation";
 import { AdminFormSection } from "../../../../../components/admin/AdminFormSection";
 import { AdminMenu } from "../../../../../components/admin/AdminMenu";
@@ -8,7 +9,7 @@ import { AdminSaveBar } from "../../../../../components/admin/AdminSaveBar";
 import { IconTrash } from "../../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import type { SkillGroupRecord } from "../../../../../data/cv";
-import { forgetPageChecks } from "../../../../../lib/admin/page-checks";
+import { cvChecks } from "../../../../../lib/admin/page-checks";
 import { paths } from "../../../../../lib/paths";
 import { saveAdminSkillGroups } from "../../../../../lib/admin/content";
 import styles from "../../../../../components/admin/page-cv-skills-id.module.css";
@@ -32,8 +33,8 @@ const EMPTY_FORM: GroupForm = { name: "", note: "", title: "", items: "" };
 function SkillGroupEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const content = createMemo(() => getAdminContent());
-  const cvs = createMemo(() => getAdminCvs());
+  const content = createQuery(adminContentQuery);
+  const cvs = createQuery(adminCvsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has the group: keep showing
   // the last one until the page has navigated away.
@@ -77,7 +78,7 @@ function SkillGroupEditor() {
     const groups = content().skills.map((group) => (group.label === params().id ? changed : group));
 
     if (await request.run(() => saveAdminSkillGroups(groups))) {
-      forgetPageChecks();
+      cvChecks.request();
     }
   }
 
@@ -97,7 +98,7 @@ function SkillGroupEditor() {
     const groups = content().skills.filter((group) => group.label !== params().id);
 
     if (await request.run(() => saveAdminSkillGroups(groups))) {
-      forgetPageChecks();
+      cvChecks.request();
       leave();
       navigate(paths.admin.content.skills());
     } else {
@@ -204,8 +205,8 @@ function SkillGroupEditor() {
 
 export const Route = createFileRoute("/admin/_shell/content/skills/$id")({
   loader: () => {
-    void getAdminContent();
-    void getAdminCvs();
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: SkillGroupEditor,
 });

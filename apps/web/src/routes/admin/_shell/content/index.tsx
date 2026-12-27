@@ -1,6 +1,7 @@
+import { preloadQuery } from "../../../../lib/query";
 import { For } from "solid-js";
 import { createFileRoute } from "@tanstack/solid-router";
-import { getAdminContent, getAdminProjects } from "../../../../lib/admin/queries";
+import { adminContentQuery, adminProjectsQuery } from "../../../../lib/admin/queries";
 import { AdminContentPanel } from "../../../../components/admin/AdminContentPanel";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
 import { adminContentLinks } from "../../../../data/admin";
@@ -48,8 +49,8 @@ function AdminContent() {
 
 export const Route = createFileRoute("/admin/_shell/content/")({
   loader: () => {
-    void getAdminContent();
-    void getAdminProjects();
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminProjectsQuery());
   },
   component: AdminContent,
 });

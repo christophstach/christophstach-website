@@ -1,5 +1,6 @@
+import { preloadQuery } from "../../../../../lib/query";
 import { createFileRoute } from "@tanstack/solid-router";
-import { getAdminContent, getAdminCvs } from "../../../../../lib/admin/queries";
+import { adminContentQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { AdminEntryList } from "../../../../../components/admin/AdminEntryList";
 import { AdminMeta } from "../../../../../components/admin/AdminMeta";
 
@@ -14,8 +15,8 @@ function EducationList() {
 
 export const Route = createFileRoute("/admin/_shell/content/education/")({
   loader: () => {
-    void getAdminContent();
-    void getAdminCvs();
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: EducationList,
 });

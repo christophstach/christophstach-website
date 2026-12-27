@@ -1,6 +1,7 @@
+import { createQuery, preloadQuery } from "../../../../../lib/query";
 import { For, Show, createMemo, createSignal, snapshot } from "solid-js";
 import { deleteAdminProject, saveAdminProject } from "../../../../../lib/admin/content";
-import { getAdminProjects, getAdminCvs } from "../../../../../lib/admin/queries";
+import { adminProjectsQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../../lib/navigation";
 import { AdminFormSection } from "../../../../../components/admin/AdminFormSection";
 import { AdminMenu } from "../../../../../components/admin/AdminMenu";
@@ -9,7 +10,7 @@ import { AdminSaveBar } from "../../../../../components/admin/AdminSaveBar";
 import { IconTrash } from "../../../../../components/icons";
 import type { ProjectRecord } from "../../../../../data/projects";
 import { createFileRoute } from "@tanstack/solid-router";
-import { forgetPageChecks } from "../../../../../lib/admin/page-checks";
+import { cvChecks } from "../../../../../lib/admin/page-checks";
 import { paths } from "../../../../../lib/paths";
 import styles from "../../../../../components/admin/page-cv-projects-id.module.css";
 import { useAdminRequest } from "../../../../../lib/admin/request";
@@ -41,8 +42,8 @@ const EMPTY_FORM: ProjectForm = {
 function ProjectEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const projects = createMemo(() => getAdminProjects());
-  const cvs = createMemo(() => getAdminCvs());
+  const projects = createQuery(adminProjectsQuery);
+  const cvs = createQuery(adminCvsQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has the project: keep
   // showing the last one until the page has navigated away.
@@ -85,7 +86,7 @@ function ProjectEditor() {
     const project = { ...draft, id: params().id, tech: draft.tech.split(",") };
 
     if (await request.run(() => saveAdminProject(project, { create: false }))) {
-      forgetPageChecks();
+      cvChecks.request();
     }
   }
 
@@ -99,7 +100,7 @@ function ProjectEditor() {
     setRemoving(true);
 
     if (await request.run(() => deleteAdminProject(params().id))) {
-      forgetPageChecks();
+      cvChecks.request();
       leave();
       navigate(paths.admin.content.projects());
     } else {
@@ -217,8 +218,8 @@ function ProjectEditor() {
 
 export const Route = createFileRoute("/admin/_shell/content/projects/$id")({
   loader: () => {
-    void getAdminProjects();
-    void getAdminCvs();
+    preloadQuery(adminProjectsQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: ProjectEditor,
 });

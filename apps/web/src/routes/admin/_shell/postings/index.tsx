@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   POSTING_SOURCES,
   POSTING_SOURCE_LABELS,
@@ -26,9 +27,9 @@ import {
   COMPANY_FUNDING_LABELS,
 } from "../../../../data/companies";
 import {
-  getAdminCollectors,
-  getAdminCompanies,
-  getAdminPostings,
+  adminCollectorsQuery,
+  adminCompaniesQuery,
+  adminPostingsQuery,
 } from "../../../../lib/admin/queries";
 import {
   YC_FUNDING_OPTION,
@@ -424,9 +425,9 @@ function AddByUrl() {
 
 function Postings() {
   const [search] = useUrlSearchParams();
-  const postings = createMemo(() => getAdminPostings());
-  const collectors = createMemo(() => getAdminCollectors());
-  const described = createMemo(() => getAdminCompanies());
+  const postings = createQuery(adminPostingsQuery);
+  const collectors = createQuery(adminCollectorsQuery);
+  const described = createQuery(adminCompaniesQuery);
   const companies = createMemo(() => companiesByKey(described()));
   const duplicates = createMemo(() => findDuplicates(postings()));
   const adding = () => search().new !== undefined;
@@ -523,9 +524,9 @@ function Postings() {
 
 export const Route = createFileRoute("/admin/_shell/postings/")({
   loader: () => {
-    void getAdminPostings();
-    void getAdminCollectors();
-    void getAdminCompanies();
+    preloadQuery(adminPostingsQuery());
+    preloadQuery(adminCollectorsQuery());
+    preloadQuery(adminCompaniesQuery());
   },
   component: Postings,
 });

@@ -1,0 +1,34 @@
+{
+  "name": "@christophstach/api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server/db/schema": "./server/db/schema.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "vite build",
+    "db:generate": "node tools/db-generate.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.31",
+    "@christophstach/contracts": "workspace:*",
+    "@cloudflare/puppeteer": "3.0.0",
+    "better-auth": "1.7.31",
+    "drizzle-orm": "1.0.0-rc.4",
+    "effect": "4.2.1",
+    "unpdf": "3.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "24.19.5",
+    "drizzle-kit": "1.0.0-rc.4",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

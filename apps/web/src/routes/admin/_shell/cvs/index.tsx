@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import { For, Show, createMemo, createStore } from "solid-js";
 import { useAppNavigate, useUrlSearchParams } from "../../../../lib/navigation";
 import { cvContent, cvCounts } from "../../../../lib/admin-cv";
@@ -8,7 +9,7 @@ import type { AdminCv } from "../../../../lib/admin/queries";
 import { IconPlus } from "../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { formatRelative } from "../../../../lib/format";
-import { getAdminCvs } from "../../../../lib/admin/queries";
+import { adminCvsQuery } from "../../../../lib/admin/queries";
 import { pageStatus } from "../../../../lib/cv-layout";
 import { paths } from "../../../../lib/paths";
 import { cvChecks } from "../../../../lib/admin/page-checks";
@@ -129,7 +130,7 @@ function CreateCv(props: { cvs: AdminCv[]; from: string }) {
 
 function CvList() {
   const [search] = useUrlSearchParams();
-  const data = createMemo(() => getAdminCvs());
+  const data = createQuery(adminCvsQuery);
   const isPublic = (cv: AdminCv) => cv.id === data().primaryId || cv.id === data().websiteId;
   // The public ones first, until a column sorts them.
   const rows = createMemo(() => [
@@ -253,7 +254,7 @@ function CvList() {
 
 export const Route = createFileRoute("/admin/_shell/cvs/")({
   loader: () => {
-    void getAdminCvs();
+    preloadQuery(adminCvsQuery());
   },
   component: CvList,
 });

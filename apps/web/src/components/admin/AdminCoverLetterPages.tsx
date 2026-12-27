@@ -4,7 +4,7 @@ import { checkAdminLetterPages } from "../../lib/admin/letters";
 import { adminLetterPdfPath } from "../../data/endpoints";
 import { errorMessage } from "../../lib/admin/request";
 import { letterWarnings } from "../../lib/cv-layout";
-import { revalidate } from "../../lib/query";
+import { refreshQueries } from "../../lib/query";
 import styles from "./AdminCoverLetterPages.module.css";
 
 interface AdminCoverLetterPagesProps {
@@ -41,7 +41,7 @@ export function AdminCoverLetterPages(props: AdminCoverLetterPagesProps) {
 
           if (current) {
             setCheck(result);
-            revalidate("admin-cover-letters");
+            void refreshQueries(["admin-cover-letters"]);
           }
         } catch (error_) {
           if (current) {

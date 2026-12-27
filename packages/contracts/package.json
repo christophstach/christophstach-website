@@ -14,7 +14,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:unit": "vitest run --project unit"
+    "test:unit": "vitest run --project unit",
+    "check:operations": "node tools/check-operations.ts"
   },
   "dependencies": {
     "effect": "4.2.1"

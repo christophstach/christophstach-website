@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import { For, Show, createMemo, createSignal, snapshot } from "solid-js";
 import {
   POSTING_SOURCE_LABELS,
@@ -14,10 +15,10 @@ import {
   setAdminPostingsStatus,
 } from "../../../../lib/admin/postings";
 import {
-  getAdminCollectors,
-  getAdminCompanies,
-  getAdminCvs,
-  getAdminPostings,
+  adminCollectorsQuery,
+  adminCompaniesQuery,
+  adminCvsQuery,
+  adminPostingsQuery,
 } from "../../../../lib/admin/queries";
 import { companiesByKey, companyFacts } from "../../../../lib/company";
 import { useAppNavigate } from "../../../../lib/navigation";
@@ -81,9 +82,9 @@ type TextKey = "company" | "title" | "location" | "description" | "postedOn";
 function PostingEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const postings = createMemo(() => getAdminPostings());
-  const collectors = createMemo(() => getAdminCollectors());
-  const companies = createMemo(() => getAdminCompanies());
+  const postings = createQuery(adminPostingsQuery);
+  const collectors = createQuery(adminCollectorsQuery);
+  const companies = createQuery(adminCompaniesQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has it: keep the last one.
   const stored = createMemo((previous?: JobPostingRecord) => {
@@ -110,7 +111,7 @@ function PostingEditor() {
     "Added by hand";
   // The company described in the admin, by the stored name.
   const company = createMemo(() => companiesByKey(companies()).get(companyKey(stored().company)));
-  const cvs = createMemo(() => getAdminCvs());
+  const cvs = createQuery(adminCvsQuery);
   // The CV its score suggests, while that CV exists.
   const suggestedCv = createMemo(() =>
     cvs().cvs.find((cv) => cv.id !== "" && cv.id === stored().score?.cvId),
@@ -508,10 +509,10 @@ function PostingEditor() {
 
 export const Route = createFileRoute("/admin/_shell/postings/$id")({
   loader: () => {
-    void getAdminPostings();
-    void getAdminCollectors();
-    void getAdminCompanies();
-    void getAdminCvs();
+    preloadQuery(adminPostingsQuery());
+    preloadQuery(adminCollectorsQuery());
+    preloadQuery(adminCompaniesQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: PostingEditor,
 });

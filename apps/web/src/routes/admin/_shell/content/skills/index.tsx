@@ -1,5 +1,6 @@
-import { Show, createMemo, createStore } from "solid-js";
-import { getAdminContent, getAdminCvs } from "../../../../../lib/admin/queries";
+import { createQuery, preloadQuery } from "../../../../../lib/query";
+import { Show, createStore } from "solid-js";
+import { adminContentQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { useAppNavigate, useUrlSearchParams } from "../../../../../lib/navigation";
 import { AdminMeta } from "../../../../../components/admin/AdminMeta";
 import { AdminSaveBar } from "../../../../../components/admin/AdminSaveBar";
@@ -7,7 +8,7 @@ import { AdminTable } from "../../../../../components/admin/AdminTable";
 import { IconPlus } from "../../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import type { SkillGroupRecord } from "../../../../../data/cv";
-import { forgetPageChecks } from "../../../../../lib/admin/page-checks";
+import { cvChecks } from "../../../../../lib/admin/page-checks";
 import { inOrder, setItems } from "../../../../../lib/admin/picks";
 import { paths } from "../../../../../lib/paths";
 import { saveAdminSkillGroups } from "../../../../../lib/admin/content";
@@ -42,7 +43,7 @@ function CreateGroup(props: { groups: SkillGroupRecord[] }) {
 
     // The server refuses a list with a taken id.
     if (await request.run(() => saveAdminSkillGroups([...props.groups, group]))) {
-      forgetPageChecks();
+      cvChecks.request();
       setForm(() => ({ ...EMPTY_FORM }));
       navigate(paths.admin.content.skills(label));
     }
@@ -98,8 +99,8 @@ function CreateGroup(props: { groups: SkillGroupRecord[] }) {
 
 function SkillsPage() {
   const [search] = useUrlSearchParams();
-  const content = createMemo(() => getAdminContent());
-  const cvs = createMemo(() => getAdminCvs());
+  const content = createQuery(adminContentQuery);
+  const cvs = createQuery(adminCvsQuery);
   const creating = () => search().new !== undefined;
   // Only the order is edited here; each group's fields have their own page.
   const { form, setForm, dirty, reset } = useDraft<{ order: string[] }>(
@@ -119,7 +120,7 @@ function SkillsPage() {
     event.preventDefault();
 
     if (await request.run(() => saveAdminSkillGroups(rows()))) {
-      forgetPageChecks();
+      cvChecks.request();
     }
   }
 
@@ -236,8 +237,8 @@ function SkillsPage() {
 
 export const Route = createFileRoute("/admin/_shell/content/skills/")({
   loader: () => {
-    void getAdminContent();
-    void getAdminCvs();
+    preloadQuery(adminContentQuery());
+    preloadQuery(adminCvsQuery());
   },
   component: SkillsPage,
 });

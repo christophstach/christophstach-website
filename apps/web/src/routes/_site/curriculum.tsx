@@ -11,20 +11,9 @@ import styles from "../../components/curriculum/curriculum.module.css";
 async function getCurriculumData(): Promise<PrintedCv> {
   "use server";
 
-  const [{ Effect }, { printStoredCvEffect, requireMarkedCvEffect }, { runServerEffect }] =
-    await Promise.all([
-      import("effect"),
-      import("../../server/cvs"),
-      import("../../server/effect"),
-    ]);
+  const { callApi } = await import("../../server/private-api");
 
-  return runServerEffect(
-    Effect.gen(function* () {
-      const marked = yield* requireMarkedCvEffect("isWebsite");
-
-      return yield* printStoredCvEffect(marked);
-    }),
-  );
+  return callApi((api) => api.publicData.websiteCv());
 }
 
 function Curriculum() {

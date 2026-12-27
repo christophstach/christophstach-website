@@ -1,13 +1,15 @@
 // The server middleware chain, in front of page renders, server functions,
 // and HTTP endpoints.
-import { Effect } from "effect";
+import { env as workerEnv } from "cloudflare:workers";
+import { admitRequest } from "./server/request-admission";
 import type { StartMiddleware } from "@solidjs/vite-plugin";
-import { env } from "./server/env";
+import { siteEnv } from "./server/env";
 import { paths } from "./lib/paths";
 import { isProductionRequest } from "./lib/stage";
 import { dispatchApiRequest } from "./server/api/router";
+import { buildCsp } from "./server/csp";
 import { withPublicCache, workerCache } from "./server/edge-cache";
-import { readSessionEffect } from "./server/session";
+import { isOwner } from "./server/private-api";
 
 const NOINDEX_PREFIXES = ["/api/", "/auth/", "/admin/"];
 const NOINDEX_EXACT = new Set(["/admin", "/login", "/cv-print"]);
@@ -18,25 +20,21 @@ function isNoindexPath(pathname: string): boolean {
   );
 }
 
-/** Where a request for this path has to go instead, given the session; undefined lets it through. */
-function guardedPathEffect(request: Request, path: string): Effect.Effect<string | undefined> {
-  return Effect.gen(function* () {
-    const admin = paths.admin();
-    const login = paths.login();
-    const isAdmin = path === admin || path === `${admin}/` || path.startsWith(`${admin}/`);
+/**
+ * Where a request for this path has to go instead, given the session; undefined lets it
+ * through. Spares a visitor the render: the API checks the session of every read itself.
+ */
+async function guardedPath(path: string): Promise<string | undefined> {
+  const admin = paths.admin();
+  const login = paths.login();
+  const isAdmin = path === admin || path === `${admin}/` || path.startsWith(`${admin}/`);
 
-    if (!isAdmin && path !== login) {
-      return undefined;
-    }
+  if (isAdmin) {
+    return (await isOwner()) ? undefined : login;
+  }
 
-    const signedIn = (yield* readSessionEffect(request)) !== undefined;
-
-    if (isAdmin) {
-      return signedIn ? undefined : login;
-    }
-
-    return signedIn ? admin : undefined;
-  });
+  // Where nobody can say who this is, the login page still opens.
+  return path === login && (await isOwner().catch(() => false)) ? admin : undefined;
 }
 
 const BASELINE_SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
@@ -47,26 +45,6 @@ const BASELINE_SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 const HSTS_HEADER = "max-age=31536000; includeSubDomains";
-
-function buildCsp(scriptNonce: string | undefined): string {
-  const scriptSrc =
-    scriptNonce === undefined
-      ? "script-src 'self'"
-      : `script-src 'self' 'nonce-${scriptNonce}' 'strict-dynamic'`;
-
-  return [
-    "default-src 'self'",
-    scriptSrc,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://avatars.githubusercontent.com",
-    "font-src 'self'",
-    "connect-src 'self'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "frame-ancestors 'none'",
-    "form-action 'self'",
-  ].join("; ");
-}
 
 function readScriptNonce(event: Parameters<StartMiddleware>[0]): string | undefined {
   if (typeof event.nonce === "string" && event.nonce.length > 0) {
@@ -85,6 +63,8 @@ function readScriptNonce(event: Parameters<StartMiddleware>[0]): string | undefi
 /**
  * Generates a per-request CSP script nonce before SSR runs and attaches strict
  * security and non-production indexing headers without mutating immutable responses.
+ * It wraps the edge cache, so hits get these headers anew; a page from the cache
+ * brings the policy for its own nonce.
  */
 const securityHeaders: StartMiddleware = async (event, next) => {
   const generated = crypto.randomUUID();
@@ -106,7 +86,7 @@ const securityHeaders: StartMiddleware = async (event, next) => {
 
   const url = new URL(event.request.url);
 
-  if (!isProductionRequest(url, env.APP_STAGE) || isNoindexPath(url.pathname)) {
+  if (!isProductionRequest(url, siteEnv().APP_STAGE) || isNoindexPath(url.pathname)) {
     headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
@@ -121,19 +101,44 @@ const securityHeaders: StartMiddleware = async (event, next) => {
   });
 };
 
+const requestAdmission: StartMiddleware = async (event, next) => {
+  const result = await admitRequest(event.request, siteEnv().APP_STAGE, workerEnv);
+  if (result instanceof Response) {
+    return result;
+  }
+  event.request = result;
+  return next();
+};
+
 const adminGuard: StartMiddleware = async (event, next) => {
   const url = new URL(event.request.url);
-  const target = await Effect.runPromise(guardedPathEffect(event.request, url.pathname));
+  let target: string | undefined;
+
+  try {
+    target = await guardedPath(url.pathname);
+  } catch {
+    // Not the login page: whoever is signed in still is.
+    return new Response("The admin can't be reached right now. Try again in a moment.", {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store", "Retry-After": "10" },
+    });
+  }
 
   return target === undefined ? next() : Response.redirect(new URL(target, url), 302);
 };
 
 const edgeCache: StartMiddleware = (event, next) =>
-  withPublicCache(event.request, next, workerCache());
+  withPublicCache(event.request, next, workerCache(), readScriptNonce(event));
 
 const apiEndpoints: StartMiddleware = async (event, next) => {
   const response = await dispatchApiRequest(event.request);
   return response ?? next();
 };
 
-export default [adminGuard, edgeCache, securityHeaders, apiEndpoints] satisfies StartMiddleware[];
+export default [
+  requestAdmission,
+  adminGuard,
+  securityHeaders,
+  edgeCache,
+  apiEndpoints,
+] satisfies StartMiddleware[];

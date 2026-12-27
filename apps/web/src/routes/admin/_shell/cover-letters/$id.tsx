@@ -1,11 +1,12 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import { IconCopy, IconTrash } from "../../../../components/icons";
 import { Show, createMemo, createSignal, snapshot } from "solid-js";
 import { deleteAdminLetter, saveAdminLetter } from "../../../../lib/admin/letters";
 import {
-  getAdminApplications,
-  getAdminCoverLetters,
-  getAdminCvs,
-  getAdminProfile,
+  adminApplicationsQuery,
+  adminCoverLettersQuery,
+  adminCvsQuery,
+  adminProfileQuery,
 } from "../../../../lib/admin/queries";
 import { useAppNavigate } from "../../../../lib/navigation";
 import { COVER_LETTER_MARGIN_MM } from "../../../../data/cover-letter-wording";
@@ -57,10 +58,10 @@ const EMPTY_FORM: CoverLetter = toForm({
 function CoverLetterEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const letters = createMemo(() => getAdminCoverLetters());
-  const cvs = createMemo(() => getAdminCvs());
-  const applications = createMemo(() => getAdminApplications());
-  const profile = createMemo(() => getAdminProfile());
+  const letters = createQuery(adminCoverLettersQuery);
+  const cvs = createQuery(adminCvsQuery);
+  const applications = createQuery(adminApplicationsQuery);
+  const profile = createQuery(adminProfileQuery);
   const [removing, setRemoving] = createSignal(false);
   // While deleting, the refetched list no longer has the letter: keep
   // showing the last one until the page has navigated away.
@@ -179,10 +180,10 @@ function CoverLetterEditor() {
 
 export const Route = createFileRoute("/admin/_shell/cover-letters/$id")({
   loader: () => {
-    void getAdminCoverLetters();
-    void getAdminApplications();
-    void getAdminCvs();
-    void getAdminProfile();
+    preloadQuery(adminCoverLettersQuery());
+    preloadQuery(adminApplicationsQuery());
+    preloadQuery(adminCvsQuery());
+    preloadQuery(adminProfileQuery());
   },
   component: CoverLetterEditor,
 });

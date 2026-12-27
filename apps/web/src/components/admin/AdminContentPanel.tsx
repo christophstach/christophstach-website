@@ -1,12 +1,12 @@
-import { createMemo } from "solid-js";
-import { getAdminContent, getAdminProjects } from "../../lib/admin/queries";
+import { createQuery } from "../../lib/query";
+import { adminContentQuery, adminProjectsQuery } from "../../lib/admin/queries";
 import { AdminStats } from "./AdminStats";
 import { paths } from "../../lib/paths";
 
 /** How much content the CVs pick from, each count linking to its page. */
 export function AdminContentPanel() {
-  const content = createMemo(() => getAdminContent());
-  const projects = createMemo(() => getAdminProjects());
+  const content = createQuery(adminContentQuery);
+  const projects = createQuery(adminProjectsQuery);
 
   const stats = () => {
     const { entries, skills } = content();

@@ -1,6 +1,7 @@
+import { preloadQuery } from "../../lib/query";
 import { Outlet, createFileRoute } from "@tanstack/solid-router";
 import { AdminShell } from "../../components/admin/AdminShell";
-import { getAdminUser } from "../../lib/admin/queries";
+import { adminUserQuery } from "../../lib/admin/queries";
 
 function Shell() {
   return (
@@ -12,7 +13,7 @@ function Shell() {
 
 export const Route = createFileRoute("/admin/_shell")({
   loader: () => {
-    void getAdminUser();
+    preloadQuery(adminUserQuery());
   },
   component: Shell,
 });

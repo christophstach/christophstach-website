@@ -1,102 +1,106 @@
-// The admin's reads as router queries: cached per key, shared between a
-// route's preload and its render, revalidated after admin writes. Each body
-// runs on the server; the server-only module is imported inside it, so the
-// client build never resolves it.
-import type { adminCvs } from "../../server/admin-read";
-import { query } from "../query";
+// The admin's reads: shared between a route's preload and its render, and
+// refreshed after the admin writes that change them (./mutation.ts). Each body
+// runs on the site's server, which asks the private API; the server-only module is
+// imported inside it, so the client build never resolves it.
+import type { CvListSchema } from "@christophstach/contracts/schemas/answers";
+import { defineQuery } from "../query";
 
-// What the reads answer, for components that pass their rows around (a
-// type-only import of the server module: no runtime edge).
-type AdminCvs = Awaited<ReturnType<typeof adminCvs>>;
+// What the reads answer, for components that pass their rows around.
+type AdminCvs = typeof CvListSchema.Type;
 type AdminCv = AdminCvs["cvs"][number];
 
-export const getAdminCvs = query(async () => {
+export const adminCvsQuery = defineQuery("admin-cvs", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminCvs();
-}, "admin-cvs");
+  return callApi((api) => api.adminReads.cvs());
+});
 
-export const getAdminApplications = query(async () => {
+export const adminApplicationsQuery = defineQuery("admin-applications", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminApplications();
-}, "admin-applications");
+  return callApi((api) => api.adminReads.applications());
+});
 
-export const getAdminCoverLetters = query(async () => {
+export const adminCoverLettersQuery = defineQuery("admin-cover-letters", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminCoverLetters();
-}, "admin-cover-letters");
+  return callApi((api) => api.adminReads.coverLetters());
+});
 
-export const getAdminContent = query(async () => {
+export const adminContentQuery = defineQuery("admin-cv-content", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminContent();
-}, "admin-cv-content");
+  return callApi((api) => api.adminReads.content());
+});
 
-export const getAdminProfile = query(async () => {
+export const adminProfileQuery = defineQuery("admin-profile", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminProfile();
-}, "admin-profile");
+  return callApi((api) => api.adminReads.profile());
+});
 
-export const getAdminProjects = query(async () => {
+export const adminProjectsQuery = defineQuery("admin-projects", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminProjects();
-}, "admin-projects");
+  return callApi((api) => api.adminReads.projects());
+});
 
-export const getAdminPostings = query(async () => {
+export const adminPostingsQuery = defineQuery("admin-postings", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminPostings();
-}, "admin-postings");
+  return callApi((api) => api.adminReads.postings());
+});
 
-export const getAdminCollectors = query(async () => {
+export const adminCollectorsQuery = defineQuery("admin-collectors", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminCollectors();
-}, "admin-collectors");
+  return callApi((api) => api.adminReads.collectors());
+});
 
-export const getAdminCompanies = query(async () => {
+export const adminCompaniesQuery = defineQuery("admin-companies", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-read");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminCompanies();
-}, "admin-companies");
+  return callApi((api) => api.adminReads.companies());
+});
 
 /** What the admin looks for (the scoring model's brief), and that model. */
-export const getAdminJobSearch = query(async () => {
+export const adminJobSearchQuery = defineQuery("admin-job-search", async () => {
   "use server";
 
-  const admin = await import("../../server/admin-postings");
+  const { callApi } = await import("../../server/private-api");
 
-  return admin.adminJobSearch();
-}, "admin-job-search");
+  return callApi((api) => api.adminReads.jobSearch());
+});
 
-export const getAdminUser = query(async () => {
-  "use server";
+/** Who is signed in; another account's answer drops what was read before it. */
+export const adminUserQuery = defineQuery(
+  "admin-user",
+  async () => {
+    "use server";
 
-  const admin = await import("../../server/admin-read");
+    const { callApi } = await import("../../server/private-api");
 
-  return admin.requireUser();
-}, "admin-user");
+    return callApi((api) => api.adminReads.user());
+  },
+  (user) => String(user.githubId),
+);
 
 export type { AdminCv, AdminCvs };

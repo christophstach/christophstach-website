@@ -1,5 +1,6 @@
-import { Show, createMemo, createSignal } from "solid-js";
-import { getAdminJobSearch, getAdminPostings } from "../../../../lib/admin/queries";
+import { createQuery, preloadQuery } from "../../../../lib/query";
+import { Show, createSignal } from "solid-js";
+import { adminJobSearchQuery, adminPostingsQuery } from "../../../../lib/admin/queries";
 import { saveAdminJobSearch, scoreAdminPostings } from "../../../../lib/admin/postings";
 import type { AdminScoreRun } from "../../../../lib/admin/postings";
 import { AdminFormSection } from "../../../../components/admin/AdminFormSection";
@@ -22,8 +23,8 @@ Product companies over agencies; AI and developer tools welcome.
 No consulting, no on-call heavy ops roles.`;
 
 function Scoring() {
-  const search = createMemo(() => getAdminJobSearch());
-  const postings = createMemo(() => getAdminPostings());
+  const search = createQuery(adminJobSearchQuery);
+  const postings = createQuery(adminPostingsQuery);
   const { form, setForm, dirty, reset } = useDraft(
     () => ({ id: "search", notes: search().notes }),
     { id: "search", notes: "" },
@@ -177,8 +178,8 @@ function Scoring() {
 
 export const Route = createFileRoute("/admin/_shell/postings/scoring")({
   loader: () => {
-    void getAdminJobSearch();
-    void getAdminPostings();
+    preloadQuery(adminJobSearchQuery());
+    preloadQuery(adminPostingsQuery());
   },
   component: Scoring,
 });

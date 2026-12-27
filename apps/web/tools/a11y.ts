@@ -15,7 +15,7 @@ declare global {
 }
 
 const BASE_URL = process.argv[2] ?? "http://localhost:3000";
-const CHROME = process.env.CV_PDF_CHROME_PATH ?? "/usr/bin/google-chrome";
+const CHROME = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 // shortcut: hand-kept list (a script can't import the typed router), add new public pages here.
 const PAGES = [
   "/",

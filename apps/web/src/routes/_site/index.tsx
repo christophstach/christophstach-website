@@ -21,11 +21,8 @@ interface HomeData {
 async function getHomeData(): Promise<HomeData> {
   "use server";
 
-  const [{ loadCvHomeEffect }, { runServerEffect }] = await Promise.all([
-    import("../../server/cv-content"),
-    import("../../server/effect"),
-  ]);
-  const { experience, degreeCount, skillGroups } = await runServerEffect(loadCvHomeEffect());
+  const { callApi } = await import("../../server/private-api");
+  const { experience, degreeCount, skillGroups } = await callApi((api) => api.publicData.home());
   const totalSkills = skillGroups.reduce((sum, group) => sum + group.items.length, 0);
   const monthsEmployed = experience.reduce(
     (sum, entry) => sum + monthsBetween(entry.from, entry.to),

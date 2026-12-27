@@ -5,7 +5,7 @@ import { AdminPageSheets } from "./AdminPageSheets";
 import { checkCvPages } from "../../lib/admin/cvs";
 import { errorMessage } from "../../lib/admin/request";
 import { layoutWarnings } from "../../lib/cv-layout";
-import { revalidate } from "../../lib/query";
+import { refreshQueries } from "../../lib/query";
 import styles from "./AdminCvPdf.module.css";
 
 interface AdminCvPdfProps {
@@ -49,7 +49,7 @@ export function AdminCvPdf(props: AdminCvPdfProps) {
             setCheck(result);
 
             if (!result.trial) {
-              revalidate("admin-cvs");
+              void refreshQueries(["admin-cvs"]);
             }
           }
         } catch (error_) {

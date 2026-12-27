@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   COVER_LETTER_LANGUAGES,
   COVER_LETTER_WORDING,
@@ -7,7 +8,7 @@ import type {
   CoverLetterLanguage,
   CoverLetterRecord,
 } from "../../../../data/cover-letters";
-import { For, Show, createMemo, createStore } from "solid-js";
+import { For, Show, createStore } from "solid-js";
 import { rewordLetter, slugify } from "../../../../lib/cover-letter";
 import { useAppNavigate, useUrlSearchParams } from "../../../../lib/navigation";
 import { AdminMeta } from "../../../../components/admin/AdminMeta";
@@ -17,7 +18,7 @@ import { IconPlus } from "../../../../components/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { formatDay } from "../../../../lib/format";
 import { applicationName, today } from "../../../../lib/application";
-import { getAdminApplications, getAdminCoverLetters } from "../../../../lib/admin/queries";
+import { adminApplicationsQuery, adminCoverLettersQuery } from "../../../../lib/admin/queries";
 import type { ApplicationRecord } from "../../../../data/applications";
 import { letterChecks } from "../../../../lib/admin/page-checks";
 import { letterStatus } from "../../../../lib/cv-layout";
@@ -302,8 +303,8 @@ function CreateLetter(props: CreateLetterProps) {
 
 function CoverLetters() {
   const [search] = useUrlSearchParams();
-  const letters = createMemo(() => getAdminCoverLetters());
-  const applications = createMemo(() => getAdminApplications());
+  const letters = createQuery(adminCoverLettersQuery);
+  const applications = createQuery(adminApplicationsQuery);
   const creating = () => search().new !== undefined;
   const source = () => letters().find((letter) => letter.id === search().from);
   const applicationParam = () => {
@@ -363,8 +364,8 @@ function CoverLetters() {
 
 export const Route = createFileRoute("/admin/_shell/cover-letters/")({
   loader: () => {
-    void getAdminCoverLetters();
-    void getAdminApplications();
+    preloadQuery(adminCoverLettersQuery());
+    preloadQuery(adminApplicationsQuery());
   },
   component: CoverLetters,
 });

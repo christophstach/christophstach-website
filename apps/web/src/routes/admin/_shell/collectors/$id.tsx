@@ -1,3 +1,4 @@
+import { createQuery, preloadQuery } from "../../../../lib/query";
 import {
   ATS_PROVIDER_LABELS,
   COLLECTOR_TYPE_LABELS,
@@ -27,7 +28,7 @@ import { AdminSaveBar } from "../../../../components/admin/AdminSaveBar";
 import { createFileRoute } from "@tanstack/solid-router";
 import { collectorEndpointPath } from "../../../../data/endpoints";
 import { formatRelative } from "../../../../lib/format";
-import { getAdminCollectors } from "../../../../lib/admin/queries";
+import { adminCollectorsQuery } from "../../../../lib/admin/queries";
 import { paths } from "../../../../lib/paths";
 import styles from "../../../../components/admin/page-postings.module.css";
 import { useAdminRequest } from "../../../../lib/admin/request";
@@ -57,7 +58,7 @@ function origin(): string {
 function CollectorEditor() {
   const params = Route.useParams();
   const navigate = useAppNavigate();
-  const collectors = createMemo(() => getAdminCollectors());
+  const collectors = createQuery(adminCollectorsQuery);
   const [removing, setRemoving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
   // While deleting, the refetched list no longer has it: keep the last one.
@@ -388,7 +389,7 @@ function CollectorEditor() {
 
 export const Route = createFileRoute("/admin/_shell/collectors/$id")({
   loader: () => {
-    void getAdminCollectors();
+    preloadQuery(adminCollectorsQuery());
   },
   component: CollectorEditor,
 });
