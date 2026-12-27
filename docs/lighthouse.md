@@ -3,11 +3,22 @@
 Target: 95–100 in every category on each indexable page (`/`, `/curriculum`, `/datenschutz`).
 Measured for the OpenSpec change `complete-seo-structured-data`; the latest series come first.
 
-**Accessibility, best practices and SEO are at 100 on all three pages. Performance is at 77–85, below
-the target**, and only because of the total blocking time. Most of that time the page waits for the
-one core it shares with Lighthouse, Chrome's other processes and the server (see "Blocking time"),
-so this machine can neither show that the target is met nor that it is missed. What is left to do:
-measure the deployed site, as described at the end.
+**The live site meets it: every page has a median of 100 in every category** (2026-12-27). The older
+series below were measured on a shared one-core machine, which inflated the blocking time.
+
+## Live site, 2026-12-27
+
+`https://christophstach.dev` at commit 429a633, Lighthouse 13.9.1 with default mobile settings on a
+GitHub-hosted `ubuntu-latest` runner, five runs per page (CPU index 2952–3377). Medians in ms:
+
+| Page | Perf. | A11y | Best pr. | SEO | FCP | LCP | TBT | Speed index | Perf. of each run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 100 | 100 | 100 | 100 | 955 | 955 | 17 | 955 | 82, 99, 100, 100, 100 |
+| `/curriculum` | 100 | 100 | 100 | 100 | 943 | 943 | 24 | 1193 | 99, 100, 100, 100, 100 |
+| `/datenschutz` | 100 | 100 | 100 | 100 | 941 | 941 | 10 | 944 | 100, 100, 100, 100, 100 |
+
+The 82 was the runner's very first run, with 753 ms of blocking time. Measure there, or on
+another idle machine, not on the development server.
 
 ## Series of 2026-12-27
 
