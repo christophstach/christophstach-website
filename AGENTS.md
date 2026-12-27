@@ -92,6 +92,16 @@ checks them before anything is deployed, so a remote stage without a required on
 `.env.example` lists them. The site's own bindings are its stage, the request limits, `WEB_BUILD_ID` and
 `API` (`apps/web/src/server/env.ts`); never give it a secret or the database.
 
+## Planning changes
+
+Changes are planned with **OpenSpec**. `openspec/specs/` says what the site has to do; read the matching
+spec before changing its behavior. A new feature, a change of behavior or a larger refactoring starts as a
+change in `openspec/changes/` (`openspec-propose`), is implemented from its `tasks.md`
+(`openspec-apply-change`) and archived once it is done, which updates the specs (`openspec-archive-change`).
+Small fixes, texts, dependency updates and docs need no change, but a spec they contradict is updated
+with them. `openspec validate --all --strict` has to pass; `openspec view` gives an overview. Don't add
+plans in another format or place.
+
 ## Branches and commits
 
 - Work happens on a branch off `main`, named by type: `feat/…`, `fix/…`, `refactor/…`,
