@@ -190,16 +190,12 @@ has another build id than the API purges, but nothing asks that API yet. Run the
 
 **Rolling back**
 
-1. A release from before the Google sign-in needs its `ADMIN_GITHUB_*` settings, so keep those until
-   you no longer want to go back that far. Revert the release's commits on `main` and run **Deploy** for the stage. That one deployment gives the old
-   site its bindings, secrets and cron trigger back, and removes the API Worker.
-2. Leave D1 alone. The migrations only add, the old release ignores what it doesn't know, and sessions stay
-   valid with the same `SESSION_SECRET`.
-3. Wait 2 minutes, so claims of cut-off jobs end. Then check that the trigger is on the site's Worker and no
-   API Worker is left, and repeat step 4 from above without its Cloudflare part.
-
-From the second release with an API Worker on, rolling back is step 1 alone: it deploys both older Workers under
-a new build id, so nothing of the newer site stays in the cache.
+1. Go back at most to `bc7e21a`. Older releases read the `github_id` and `github_login` columns that
+   migration 0004 dropped, so nobody could sign in.
+2. Revert the later commits on `main` and run **Deploy** for the stage. It deploys both older Workers under a
+   new build id, so nothing of the newer site stays in the cache.
+3. Leave D1 alone: an applied migration stays, and sessions stay valid with the same `SESSION_SECRET`.
+4. Wait 2 minutes, so claims of cut-off jobs end. Then open the pages from step 4 above and sign in.
 
 ## Background jobs
 
