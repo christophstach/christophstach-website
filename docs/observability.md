@@ -29,17 +29,17 @@ what each Worker calls its requests.
 `traceId` is the correlation id: the site makes one per request, and the API's events for that request
 have the same one. A run of the schedule has one of its own.
 
-| Field               | What it holds                                                                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `worker`            | `site` or `api`                                                                                                                               |
-| `operation`         | The contract's operation (`adminReads.cvs`), a kind of page (`page.admin.cvs`), `serverFunction`, `schedule.trigger`, `unmatched`              |
-| `span`, `failedIn`  | The service method that logged this, and the one the error came up in: `<area>.<method>`, as in its `Effect.fn("…")`                           |
-| `outcome`, `status` | `ok`, `refused` (4xx, the caller's doing) or `failed` (5xx), and the HTTP status                                                              |
-| `durationMs`        | Until the answer's headers. In Cloudflare a Worker's clock only moves while it waits, so pure computing counts as 0                            |
-| `error`, `reason`   | The error's tag or class, and its code: `quota`, `job-failed`, or for a query `SQLITE_…`, `overloaded`, `connection`, `timeout`, `locked`, `other` |
-| `at`                | File, line and column in the bundle, for a bug and for a failed query's innermost error                                                       |
-| `stage`             | The stage of the scheduled job that failed: `session`, `lists`, `boards`, `companies`, `texts`, `scores`, `trouble`                            |
-| `kind`, `code`, `items`, `attempts`, `uncertain` | Background work, as in the `background_jobs` table; `kind` is also where Solid met an error                       |
+| Field                                            | What it holds                                                                                                                                      |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `worker`                                         | `site` or `api`                                                                                                                                    |
+| `operation`                                      | The contract's operation (`adminReads.cvs`), a kind of page (`page.admin.cvs`), `serverFunction`, `schedule.trigger`, `unmatched`                  |
+| `span`, `failedIn`                               | The service method that logged this, and the one the error came up in: `<area>.<method>`, as in its `Effect.fn("…")`                               |
+| `outcome`, `status`                              | `ok`, `refused` (4xx, the caller's doing) or `failed` (5xx), and the HTTP status                                                                   |
+| `durationMs`                                     | Until the answer's headers. In Cloudflare a Worker's clock only moves while it waits, so pure computing counts as 0                                |
+| `error`, `reason`                                | The error's tag or class, and its code: `quota`, `job-failed`, or for a query `SQLITE_…`, `overloaded`, `connection`, `timeout`, `locked`, `other` |
+| `at`                                             | File, line and column in the bundle, for a bug and for a failed query's innermost error                                                            |
+| `stage`                                          | The stage of the scheduled job that failed: `session`, `lists`, `boards`, `companies`, `texts`, `scores`, `trouble`                                |
+| `kind`, `code`, `items`, `attempts`, `uncertain` | Background work, as in the `background_jobs` table; `kind` is also where Solid met an error                                                        |
 
 Nothing else can be written. `fields.ts` lists the fields with the shape of their values, and the events
 by name; the logger and the tracer drop the rest, a message, a stack and a cause included. An event it
@@ -91,10 +91,10 @@ Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. **No destination is approved.**
 where and for how long; it has no content, but it says when the admin was used and for what. Then, per
 GitHub environment, staging first:
 
-| Name                          | Kind     | Value                                                                                       |
-| ----------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| Name                          | Kind     | Value                                                                                              |
+| ----------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Variable | The base address, https, without credentials or a query. Spans go to `<address>/v1/traces` as JSON |
-| `OTEL_EXPORTER_OTLP_HEADERS`  | Secret   | `name=value,other=value`, values percent-encoded, usually a token                             |
+| `OTEL_EXPORTER_OTLP_HEADERS`  | Secret   | `name=value,other=value`, values percent-encoded, usually a token                                  |
 
 Both Workers get them. A wrong value stops the deployment. To turn export off, remove the variable and deploy.
 

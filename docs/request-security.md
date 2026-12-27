@@ -7,13 +7,13 @@ supplied at the Cloudflare edge. Clients sharing an IP share the operation budge
 Requests without a visitor IP, including internal scheduled calls, use one unattributed
 bucket per operation. Credentials, collector IDs and forwarded IP headers never enter keys.
 
-| Operation | Requests per minute | Maximum body |
-| --- | ---: | ---: |
-| Google sign-in at `/auth/google` and direct social sign-in | 10 | 64 KiB |
-| Other Better Auth requests including callbacks | 60 | 64 KiB |
-| POST to any collector | 60 | 8 MiB |
-| Other browser writes including Solid server functions | 120 | 2 MiB |
-| GET or HEAD to either page-check alias (`admin` or `desk`) | 5 | None |
+| Operation                                                  | Requests per minute | Maximum body |
+| ---------------------------------------------------------- | ------------------: | -----------: |
+| Google sign-in at `/auth/google` and direct social sign-in |                  10 |       64 KiB |
+| Other Better Auth requests including callbacks             |                  60 |       64 KiB |
+| POST to any collector                                      |                  60 |        8 MiB |
+| Other browser writes including Solid server functions      |                 120 |        2 MiB |
+| GET or HEAD to either page-check alias (`admin` or `desk`) |                   5 |         None |
 
 The Alchemy namespace IDs are 34001–34005 for production, 34011–34015 for staging
 and 34021–34025 for local development. Reserve those numbers for this site.
