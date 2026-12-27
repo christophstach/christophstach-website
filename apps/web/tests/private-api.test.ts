@@ -3,15 +3,16 @@ import apiWorker from "@christophstach/api/worker";
 import { isResponseEnvelope } from "@solidjs/web";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ownerCookie, signIn } from "../../api/tests/fixtures/admin-client.ts";
+import { playGoogle } from "../../api/tests/fixtures/google.ts";
 import { LocalD1, migratedDatabase } from "../../api/tests/fixtures/local-d1.ts";
 import { callApi } from "../src/server/private-api.ts";
 import { signOut } from "../src/server/sign-out.ts";
 import { type Render, visit } from "./fixtures/visit.ts";
 
 // The site in front of the API: its whole middleware, and the API Worker as the
-// service binding reaches it. Only GitHub is played.
+// service binding reaches it. Only Google is played.
 
-const OWNER_ID = 42;
+const OWNER = "owner@example.com";
 const PUSH_SECRET = "local-push-secret";
 const CRON_SECRET = "local-cron-test-secret";
 const origin = "https://christophstach.dev";
@@ -89,35 +90,23 @@ function count(table: "user" | "session" | "job_postings"): unknown {
   return sqlite.prepare(`select count(*) as n from ${table}`).get()?.n;
 }
 
-/** Follows the sign-in link and comes back as GitHub's cross-site navigation does. */
-async function signInAs(id: number, changeState = (value: string) => value): Promise<Response> {
-  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    switch (url.pathname) {
-      case "/login/oauth/access_token":
-        return Response.json({ access_token: "mock-token", token_type: "bearer" });
-      case "/user":
-        return Response.json({ id, login: "someone", name: "Someone", email: "one@example.com" });
-      case "/user/emails":
-        return Response.json([{ email: "one@example.com", primary: true, verified: true }]);
-      default:
-        throw new Error("Unexpected provider endpoint.");
-    }
-  });
+/** Follows the sign-in link and comes back as Google's cross-site navigation does. */
+async function signInAs(email: string, changeState = (value: string) => value): Promise<Response> {
+  vi.stubGlobal("fetch", playGoogle(email));
 
-  const login = await ask("/auth/github", {}, unreachable);
+  const login = await ask("/auth/google", {}, unreachable);
   expect(login.status).toBe(302);
-  const github = new URL(login.headers.get("location") ?? "");
-  expect(github.origin).toBe("https://github.com");
-  expect(github.searchParams.get("redirect_uri")).toBe(`${origin}/api/auth/callback/github`);
+  const google = new URL(login.headers.get("location") ?? "");
+  expect(google.origin).toBe("https://accounts.google.com");
+  expect(google.searchParams.get("redirect_uri")).toBe(`${origin}/api/auth/callback/google`);
   const query = new URLSearchParams({
-    state: changeState(github.searchParams.get("state") ?? ""),
+    state: changeState(google.searchParams.get("state") ?? ""),
     code: "mock-code",
   });
-  return ask(`/api/auth/callback/github?${query}`, {
+  return ask(`/api/auth/callback/google?${query}`, {
     headers: {
       cookie: cookiesOf(login),
-      referer: "https://github.com/",
+      referer: "https://accounts.google.com/",
       "sec-fetch-site": "cross-site",
       "sec-fetch-mode": "navigate",
       "sec-fetch-dest": "document",
@@ -126,8 +115,8 @@ async function signInAs(id: number, changeState = (value: string) => value): Pro
 }
 
 describe("signing in", () => {
-  it("brings the owner through GitHub's cross-site callback, first and later times", async () => {
-    const first = await signInAs(OWNER_ID);
+  it("brings the owner through Google's cross-site callback, first and later times", async () => {
+    const first = await signInAs(OWNER);
     expect(first.status).toBe(302);
     expect(first.headers.get("location")).toMatch(/\/admin$/u);
     expect(first.headers.getSetCookie().length).toBeGreaterThan(1);
@@ -135,14 +124,14 @@ describe("signing in", () => {
     expect(await (await ask("/admin", { headers })).text()).toBe("page");
     expect((await ask("/login", { headers })).headers.get("location")).toBe(`${origin}/admin`);
 
-    const second = await signInAs(OWNER_ID);
+    const second = await signInAs(OWNER);
     expect(second.headers.get("location")).toMatch(/\/admin$/u);
     expect(count("user")).toBe(1);
     expect(count("session")).toBe(2);
   });
 
-  it("sends any other GitHub account back to the login page without a user or session", async () => {
-    const result = await signInAs(7);
+  it("sends any other Google account back to the login page without a user or session", async () => {
+    const result = await signInAs("other@example.com");
     expect(result.status).toBe(302);
     const location = new URL(result.headers.get("location") ?? "", origin);
     expect(location.pathname).toBe("/login");
@@ -153,7 +142,7 @@ describe("signing in", () => {
   });
 
   it("refuses a callback whose state was changed", async () => {
-    const result = await signInAs(OWNER_ID, (value) => `${value}x`);
+    const result = await signInAs(OWNER, (value) => `${value}x`);
     expect(result.headers.get("location")).not.toMatch(/\/admin$/u);
     expect(cookiesOf(result)).not.toContain("session_token=");
     expect(count("session")).toBe(0);
@@ -222,7 +211,7 @@ describe("the API's public addresses", () => {
     ["GET", "/api/cv-website"],
     ["GET", "/sitemap.xml"],
     ["GET", "/christoph-stach-cv.pdf"],
-    ["GET", "/auth/github"],
+    ["GET", "/auth/google"],
     ["GET", "/auth/dev"],
     ["GET", "/api/admin/cv/general"],
     ["GET", "/api/admin/cover-letters/one/pdf"],
@@ -311,16 +300,16 @@ describe("a request handed on", () => {
 
   it("comes back with its redirect unfollowed and each cookie apart", async () => {
     const asked = playApi(() => {
-      const headers = new Headers({ location: "https://github.com/login" });
+      const headers = new Headers({ location: "https://accounts.google.com/login" });
       headers.append("set-cookie", "a=1; Expires=Sat, 26 Dec 2026 10:00:00 GMT");
       headers.append("set-cookie", "b=2; HttpOnly");
       return new Response(null, { status: 302, headers });
     });
-    const response = await ask("/auth/github", {}, unreachable);
+    const response = await ask("/auth/google", {}, unreachable);
 
     expect(asked[0]?.redirect).toBe("manual");
     expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://github.com/login");
+    expect(response.headers.get("location")).toBe("https://accounts.google.com/login");
     expect(response.headers.getSetCookie()).toEqual([
       "a=1; Expires=Sat, 26 Dec 2026 10:00:00 GMT",
       "b=2; HttpOnly",
@@ -383,7 +372,7 @@ const deleteMissing = () =>
 describe("a server function's call", () => {
   it("carries the visitor's session, each visitor's own", async () => {
     signIn(sqlite);
-    await expect(within(await ownerCookie(), user)).resolves.toMatchObject({ githubId: OWNER_ID });
+    await expect(within(await ownerCookie(), user)).resolves.toMatchObject({ email: OWNER });
     await expect(within("color-mode=dark", user)).rejects.toMatchObject({ status: 401 });
   });
 

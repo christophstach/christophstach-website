@@ -20,7 +20,7 @@ export const { handler } = makeApi(
 /** Stores a session of the owner; `asOwner` sends its cookie. */
 export function signIn(sqlite: DatabaseSync): void {
   sqlite.exec(
-    "insert into user(id,name,email,github_id,github_login) values ('u','N','e@x.y',42,'me')",
+    "insert into user(id,name,email,email_verified) values ('u','Me','owner@example.com',1)",
   );
   sqlite
     .prepare("insert into session(id,expires_at,token,user_id) values ('s',?,?,'u')")

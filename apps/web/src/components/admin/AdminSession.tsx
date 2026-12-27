@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import { createQuery } from "../../lib/query";
 import { IconLogout } from "../icons";
 import { ThemeToggle } from "../ThemeToggle";
@@ -21,10 +22,21 @@ export function AdminSession(props: { collapsed: boolean }) {
     <div class={styles.admin__session}>
       <p
         class={[styles.admin__item, styles.admin__user]}
-        title={props.collapsed ? user().login : undefined}
+        title={props.collapsed ? user().name : undefined}
       >
-        <img src={user().avatarUrl} alt="" width="20" height="20" class={styles.admin__avatar} />
-        <span class={styles.admin__label}>{user().login}</span>
+        <Show when={user().avatarUrl}>
+          {(url) => (
+            <img
+              src={url()}
+              alt=""
+              width="20"
+              height="20"
+              referrerpolicy="no-referrer"
+              class={styles.admin__avatar}
+            />
+          )}
+        </Show>
+        <span class={styles.admin__label}>{user().name}</span>
       </p>
 
       <div class={styles.admin__actions}>

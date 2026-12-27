@@ -100,7 +100,7 @@ export const adminUserQuery = defineQuery(
 
     return callApi((api) => api.adminReads.user());
   },
-  (user) => String(user.githubId),
+  (user) => user.email,
 );
 
 export type { AdminCv, AdminCvs };

@@ -83,7 +83,7 @@ vi.mock("../src/lib/admin/queries", () => ({
   adminCvsQuery: defineQuery("admin-cvs", () => read("cvs", readCvs)),
   adminCoverLettersQuery: defineQuery("admin-cover-letters", () => read("letters", () => [])),
   adminUserQuery: defineQuery("admin-user", () =>
-    read("user", () => ({ githubId: 1, login: "ada", avatarUrl: "" })),
+    read("user", () => ({ email: "ada@example.com", name: "ada", avatarUrl: "" })),
   ),
 }));
 

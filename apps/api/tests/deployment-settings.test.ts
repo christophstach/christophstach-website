@@ -4,11 +4,11 @@ import { exportSettings, readSettings } from "../../../infra/src/settings.ts";
 
 const SETTINGS = {
   SESSION_SECRET: "0123456789abcdef0123456789abcdef0123456789abcdef",
-  GITHUB_CLIENT_SECRET: "private-github",
+  GOOGLE_CLIENT_SECRET: "private-google",
   CRON_SECRET: "private-cron-secret-0123456789",
   CACHE_PURGE_TOKEN: "private-purge",
-  GITHUB_CLIENT_ID: "client",
-  ADMIN_GITHUB_USER_ID: "42",
+  GOOGLE_CLIENT_ID: "client",
+  ADMIN_GOOGLE_EMAIL: "private-owner@example.com",
   CLOUDFLARE_ZONE_ID: "0123456789abcdef0123456789abcdef",
 };
 
@@ -26,7 +26,7 @@ it("gives the API every setting, secrets hidden", async () => {
   expect(Object.keys(settings).toSorted()).toEqual(Object.keys(SETTINGS).toSorted());
   expect(Redacted.isRedacted(settings.CRON_SECRET)).toBe(true);
   expect(JSON.stringify(settings)).not.toContain("private-");
-  expect(settings.ADMIN_GITHUB_USER_ID).toBe("42");
+  expect(settings.GOOGLE_CLIENT_ID).toBe("client");
 });
 
 it.each(Object.keys(SETTINGS))("deploys nothing without %s", async (name) => {
@@ -39,11 +39,11 @@ it("names each setting the API would refuse, never its value", async () => {
   const error = await read({
     ...SETTINGS,
     SESSION_SECRET: "private-short",
-    ADMIN_GITHUB_USER_ID: "private-name",
+    ADMIN_GOOGLE_EMAIL: "private-name",
   }).catch((failure: unknown) => failure);
 
   expect(error).toMatchObject({
-    message: "Invalid deployment settings: SESSION_SECRET, ADMIN_GITHUB_USER_ID.",
+    message: "Invalid deployment settings: SESSION_SECRET, ADMIN_GOOGLE_EMAIL.",
   });
   expect(String(error)).not.toContain("private-");
 });

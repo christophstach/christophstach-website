@@ -2,7 +2,7 @@ import { Context } from "effect";
 
 /** What a service may know of the deployment it runs in. It never asks which Worker. */
 interface DeploymentInfo {
-  /** The local dev server: its own Chrome, no edge cache, a sign-in without GitHub. */
+  /** The local dev server: its own Chrome, no edge cache, a sign-in without Google. */
   readonly dev: boolean;
   /** The site's build, not the API's: page checks and public cache keys name it. */
   readonly webBuild: string;

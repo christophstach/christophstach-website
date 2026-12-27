@@ -9,7 +9,7 @@ Personal CV website of Christoph Stach, built as a pnpm monorepo (`apps/web`, `a
 - **TanStack Solid Router v2** — file-based routing (`@tanstack/solid-router` + `@tanstack/router-plugin`) with typed route paths and search params
 - **Vite 8 + Alchemy v2 (`Cloudflare.Website.Vite`)** — streaming-free async SSR on Cloudflare Workers (with local `workerd` + D1 via `alchemy dev`); public pages (`/`, `/curriculum`), `/sitemap.xml`, public CV JSON endpoints, and the CV PDF are cached at the edge with the Cache API
 - **Cloudflare D1 and Drizzle** — CV content, CVs, job postings, and auth tables, edited in the private `/admin` and printed to PDF via Cloudflare Browser Rendering
-- **Better Auth + GitHub OAuth** — D1-backed sessions via `@better-auth/drizzle-adapter` mounted at `/api/auth/*`, restricted to `ADMIN_GITHUB_USER_ID`
+- **Better Auth + Google OAuth** — D1-backed sessions via `@better-auth/drizzle-adapter` mounted at `/api/auth/*`, restricted to `ADMIN_GOOGLE_EMAIL`
 - **Effect v4 (`effect/Schema`)** — validates the environment and every external input, and powers typed server effects and error handling
 - **Pure CSS design system (`@christophstach/ui`)** — `@layer reset, tokens, base, components, utilities;` in `packages/ui/src/styles/`, shared Tabler SVG icons, admin-only styles split into `admin.css`, and a CSS Module per component
 - **Dark mode** — a `color-mode` cookie resolved by an inline nonce-gated head script before first paint so SSR stays cookie-independent for shared caching; semantic token overrides on `.dark`
@@ -49,7 +49,7 @@ fields, how to find a failure, and what a destination needs.
 
 ```bash
 pnpm install
-cp .env.example .env   # optional locally; /auth/dev signs in without GitHub OAuth
+cp .env.example .env   # optional locally; /auth/dev signs in without Google OAuth
 pnpm dev               # starts alchemy dev (local workerd + D1 with auto-applied migrations)
 ```
 
@@ -129,16 +129,16 @@ remote state across runs. Pull requests run CI checks; pushes to `main` verify a
 
 Configure the `staging` and `production` GitHub environments independently.
 
-| Kind      | Names                                                                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Variables | `CLOUDFLARE_ZONE_ID` (the `.dev` zone), `ADMIN_GITHUB_USER_ID`, `ADMIN_GITHUB_OAUTH_CLIENT_ID`                                            |
-| Secrets   | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `ADMIN_GITHUB_OAUTH_CLIENT_SECRET` |
-| Optional  | `OTEL_EXPORTER_OTLP_ENDPOINT` variable and `OTEL_EXPORTER_OTLP_HEADERS` secret: where traces go; unset, nowhere (docs/observability.md)   |
-| Optional  | `JOB_SCORE_MODEL` variable (defaults to `@cf/google/gemma-4-26b-a4b-it` via the Workers AI binding; no API key required)                  |
+| Kind      | Names                                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variables | `CLOUDFLARE_ZONE_ID` (the `.dev` zone), `GOOGLE_CLIENT_ID`                                                                                          |
+| Secrets   | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CACHE_PURGE_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`, `GOOGLE_CLIENT_SECRET`, `ADMIN_GOOGLE_EMAIL` |
+| Optional  | `OTEL_EXPORTER_OTLP_ENDPOINT` variable and `OTEL_EXPORTER_OTLP_HEADERS` secret: where traces go; unset, nowhere (docs/observability.md)             |
+| Optional  | `JOB_SCORE_MODEL` variable (defaults to `@cf/google/gemma-4-26b-a4b-it` via the Workers AI binding; no API key required)                            |
 
-Create distinct GitHub OAuth apps with callback URLs ending in `/api/auth/callback/github` on
-each HTTPS origin (e.g. `https://christophstach.dev/api/auth/callback/github` and
-`https://staging.christophstach.dev/api/auth/callback/github`). Generate independent random
+Create distinct Google OAuth clients (type "Web application") with redirect URIs ending in
+`/api/auth/callback/google` on each HTTPS origin (e.g. `https://christophstach.dev/api/auth/callback/google` and
+`https://staging.christophstach.dev/api/auth/callback/google`). Generate independent random
 session and cron secrets. Grant deployment access for the Alchemy state store, Workers, D1,
 custom domains, DNS, and Single Redirects. Scope the runtime purge token to cache purge on
 the `.dev` zone only.
@@ -170,12 +170,14 @@ A missing or invalid setting stops the deployment before it contacts Cloudflare,
 **First release with the API Worker**
 
 1. Take the current production commit's SHA and note it for a rollback.
-2. Push to `main`, or run **Deploy** with `stage=staging`. The secrets and variables are the same as before.
+2. Push to `main`, or run **Deploy** with `stage=staging`. Set `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET` and `ADMIN_GOOGLE_EMAIL` for the stage first; the others are the same as before.
 3. In Cloudflare, check for that stage: the API Worker (`christophstach-website-api…`) has no domain, route or
    `workers.dev` address; the site's Worker has no secret, database, AI or Browser binding, only `API`,
    `APP_STAGE`, `WEB_BUILD_ID` and `LIMIT_*` (and the `OTEL_*` two, if set); both have the same `WEB_BUILD_ID`.
 4. On the stage's own address: `/`, `/curriculum` and `/christoph-stach-cv.pdf` open, twice each. `/admin` leads
-   to `/login`, and a session from before the release still works. Sign in with GitHub, save a CV and see
+   to `/login`, and a session from before the release works only if its account has the address in
+   `ADMIN_GOOGLE_EMAIL`. Sign in with Google, save a CV and see
    `/curriculum` change, open a private PDF, check a CV's pages, and sign out: `/admin` leads to `/login`
    again. `GET /api/admin/session` is a 404. The PDFs prove that Chrome gets through the site back to the API.
 5. Run **Deploy** with `stage=production` for the same commit and repeat step 4 there. Exactly one Worker has the
@@ -188,7 +190,8 @@ has another build id than the API purges, but nothing asks that API yet. Run the
 
 **Rolling back**
 
-1. Revert the release's commits on `main` and run **Deploy** for the stage. That one deployment gives the old
+1. A release from before the Google sign-in needs its `ADMIN_GITHUB_*` settings, so keep those until
+   you no longer want to go back that far. Revert the release's commits on `main` and run **Deploy** for the stage. That one deployment gives the old
    site its bindings, secrets and cron trigger back, and removes the API Worker.
 2. Leave D1 alone. The migrations only add, the old release ignores what it doesn't know, and sessions stay
    valid with the same `SESSION_SECRET`.

@@ -22,7 +22,7 @@ export const requireOwnerEffect = Effect.fn("auth.requireOwner")(function* (
     return yield* new UnauthorizedError({ message: "Sign in to use the admin." });
   }
 
-  if (user.githubId !== env.ADMIN_GITHUB_USER_ID) {
+  if (user.email !== env.ADMIN_GOOGLE_EMAIL) {
     return yield* new ForbiddenError({
       message: "This account is not allowed to use the admin.",
     });

@@ -3,10 +3,10 @@ import { admitRequest, requestOperation } from "../src/server/request-admission"
 
 describe("request admission", () => {
   it.each([
-    ["GET", "/auth/github", "OAUTH_START"],
-    ["HEAD", "/auth/github", "OAUTH_START"],
+    ["GET", "/auth/google", "OAUTH_START"],
+    ["HEAD", "/auth/google", "OAUTH_START"],
     ["POST", "/api/auth/sign-in/social", "OAUTH_START"],
-    ["GET", "/api/auth/callback/github", "AUTH"],
+    ["GET", "/api/auth/callback/google", "AUTH"],
     ["POST", "/api/auth/sign-out", "AUTH"],
     ["GET", "/api/auth", "AUTH"],
     ["GET", "/api/admin/page-checks", "CRON"],
@@ -17,7 +17,7 @@ describe("request admission", () => {
     ["POST", "/api/admin/page-checks", "BROWSER_WRITE"],
     ["POST", "/_server", "BROWSER_WRITE"],
     ["PATCH", "/admin/cvs", "BROWSER_WRITE"],
-    ["UNRECOGNIZED", "/auth/github", "BROWSER_WRITE"],
+    ["UNRECOGNIZED", "/auth/google", "BROWSER_WRITE"],
     ["GET", "/api/collectors/mail", undefined],
     ["GET", "/curriculum", undefined],
     ["OPTIONS", "/_server", undefined],
@@ -59,7 +59,7 @@ describe("Worker rate limits", () => {
     expect(await result.json()).toEqual({ code: "RATE_LIMITED" });
     expect(push.bodyUsed).toBe(false);
 
-    const signIn = new Request(`${origin}/auth/github`, { headers });
+    const signIn = new Request(`${origin}/auth/google`, { headers });
     expect(await admitRequest(signIn, "production", bindings)).toBe(signIn);
     expect(keys).toEqual([
       "production:COLLECTOR:203.0.113.1",
@@ -184,7 +184,7 @@ describe("origin policy", () => {
   });
 
   it("passes OAuth state and machine credentials to their handlers without an Origin", async () => {
-    const auth = new Request(`${origin}/api/auth/callback/github?state=state&code=code`, {
+    const auth = new Request(`${origin}/api/auth/callback/google?state=state&code=code`, {
       headers,
     });
     const cron = new Request(`${origin}/api/desk/page-checks`, { headers });

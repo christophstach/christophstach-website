@@ -9,7 +9,7 @@ bucket per operation. Credentials, collector IDs and forwarded IP headers never 
 
 | Operation | Requests per minute | Maximum body |
 | --- | ---: | ---: |
-| GitHub sign-in at `/auth/github` and direct social sign-in | 10 | 64 KiB |
+| Google sign-in at `/auth/google` and direct social sign-in | 10 | 64 KiB |
 | Other Better Auth requests including callbacks | 60 | 64 KiB |
 | POST to any collector | 60 | 8 MiB |
 | Other browser writes including Solid server functions | 120 | 2 MiB |
@@ -21,7 +21,7 @@ Exhaustion returns 429 with `Retry-After: 60`. Missing or broken limiters return
 The body ceiling applies to actual bytes including JSON overhead. Larger requests
 return 413 before parsing. Browser writes also need a matching stage Origin or
 return 403. OAuth navigations still need valid state at callback time, and every
-sign-in checks the GitHub ID against `ADMIN_GITHUB_USER_ID`; any other account goes
+sign-in checks the address Google verified against `ADMIN_GOOGLE_EMAIL`; any other account goes
 back to `/login?error=forbidden`. Collectors and scheduled calls authenticate with
 their own bearer tokens. A client still uploading when a rejection is sent may see
 its connection reset instead of the status.

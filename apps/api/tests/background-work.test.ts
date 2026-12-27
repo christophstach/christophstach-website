@@ -25,7 +25,7 @@ const mocks = vi.hoisted((): Mocks => ({
 }));
 vi.mock("../src/bindings.ts", () => ({ getBindings: async () => mocks.bindings }));
 vi.mock("../src/env.ts", () => ({
-  env: { CRON_SECRET: "cron-secret-of-the-test", ADMIN_GITHUB_USER_ID: 1 },
+  env: { CRON_SECRET: "cron-secret-of-the-test" },
 }));
 vi.mock("../src/auth/session.ts", async () => {
   const { Effect: E } = await import("effect");

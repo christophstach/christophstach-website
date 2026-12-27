@@ -8,7 +8,7 @@ import type { AppError } from "../effect/errors.ts";
 import { currentRequest } from "../request.ts";
 import { Observed } from "../telemetry.ts";
 import { readSessionEffect } from "./session.ts";
-import { betterAuthEffect, devSignInEffect, githubSignInEffect, signOutEffect } from "./sign-in.ts";
+import { betterAuthEffect, devSignInEffect, googleSignInEffect, signOutEffect } from "./sign-in.ts";
 
 /** Sign-in, and who is signed in. */
 export const AuthApi = HttpApi.make("auth")
@@ -39,9 +39,9 @@ const betterAuth = passOn(betterAuthEffect);
 const Handlers = Layer.mergeAll(
   HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
     handlers
-      .handle("githubSignIn", () => passOn(githubSignInEffect))
+      .handle("googleSignIn", () => passOn(googleSignInEffect))
       .handle("devSignIn", () => passOn(devSignInEffect))
-      .handle("githubCallback", () => betterAuth)
+      .handle("googleCallback", () => betterAuth)
       // Raw: Better Auth reads the body itself.
       .handleRaw("signInSocial", () => betterAuth)
       .handleRaw("signOut", () => passOn(signOutEffect))

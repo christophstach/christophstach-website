@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
-import { DEV_SIGN_IN_PATH, GITHUB_SIGN_IN_PATH } from "../data/endpoints.ts";
+import { DEV_SIGN_IN_PATH, GOOGLE_SIGN_IN_PATH } from "../data/endpoints.ts";
 import { BROWSER_WRITE, COUNTED, InternalText, NotFoundText, UnavailableError } from "../errors.ts";
 import { AdminUserSchema } from "../schemas/answers.ts";
 import { CallerOf, SetsCookies, redirect } from "./shared.ts";
@@ -24,21 +24,21 @@ const AUTH_FAILURES = [
 ] as const;
 
 class Auth extends HttpApiGroup.make("auth").add(
-  /** The link on the login page: on to GitHub, with the state cookie. */
-  HttpApiEndpoint.get("githubSignIn", GITHUB_SIGN_IN_PATH, {
+  /** The link on the login page: on to Google, with the state cookie. */
+  HttpApiEndpoint.get("googleSignIn", GOOGLE_SIGN_IN_PATH, {
     success: redirect(302),
     error: [InternalText, ...COUNTED],
   }).annotate(SetsCookies, true),
-  /** Signs in without GitHub, on the local dev server only; 404 anywhere else. */
+  /** Signs in without Google, on the local dev server only; 404 anywhere else. */
   HttpApiEndpoint.get("devSignIn", DEV_SIGN_IN_PATH, {
     success: redirect(302),
     error: [NotFoundText, InternalText],
   }).annotate(SetsCookies, true),
   /**
-   * Where GitHub sends the browser back: on to the admin with the session
+   * Where Google sends the browser back: on to the admin with the session
    * cookies, or to the login page with `?error=`.
    */
-  HttpApiEndpoint.get("githubCallback", "/api/auth/callback/github", {
+  HttpApiEndpoint.get("googleCallback", "/api/auth/callback/google", {
     query: {
       code: Schema.optionalKey(Schema.String),
       state: Schema.optionalKey(Schema.String),
@@ -48,10 +48,10 @@ class Auth extends HttpApiGroup.make("auth").add(
     success: redirect(302),
     error: [InternalText, ...COUNTED],
   }).annotate(SetsCookies, true),
-  /** The same start as `githubSignIn`, for a script: answers GitHub's address. */
+  /** The same start as `googleSignIn`, for a script: answers Google's address. */
   HttpApiEndpoint.post("signInSocial", "/api/auth/sign-in/social", {
     payload: Schema.Struct({
-      provider: Schema.Literal("github"),
+      provider: Schema.Literal("google"),
       callbackURL: Schema.optionalKey(Schema.String),
       errorCallbackURL: Schema.optionalKey(Schema.String),
     }),

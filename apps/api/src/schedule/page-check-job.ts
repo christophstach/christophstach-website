@@ -107,14 +107,7 @@ const runPageCheckJobEffect = Effect.fn("schedule.runPageCheckJob")(function* (
   const started = yield* Clock.currentTimeMillis;
   // Chrome prints admin pages, which need a session; the server seals one for
   // the admin's own account, and only Chrome gets it.
-  const cookie = yield* inStage(
-    "session",
-    serverSessionCookieEffect(request, {
-      githubId: env.ADMIN_GITHUB_USER_ID,
-      login: "page-check",
-      avatarUrl: "",
-    }),
-  );
+  const cookie = yield* inStage("session", serverSessionCookieEffect(request));
   const chrome = new Request(request.url, { headers: { cookie } });
   const [{ cvs, primaryId }, letters] = yield* inStage(
     "lists",

@@ -1,7 +1,7 @@
 import { ADMISSION, type AdmissionCode } from "@christophstach/contracts/data/admission";
 import { Schema } from "effect";
 import { RATE_PERIOD, REQUEST_BUDGETS, type RequestOperation } from "../data/admission.ts";
-import { GITHUB_SIGN_IN_PATH, PAGE_CHECKS_API_PATH } from "../data/endpoints.ts";
+import { GOOGLE_SIGN_IN_PATH, PAGE_CHECKS_API_PATH } from "../data/endpoints.ts";
 
 import { SITE_URL } from "../lib/site.ts";
 
@@ -20,7 +20,7 @@ export function isAuthPath(path: string): boolean {
  * potential write (including Solid server functions) is a browser request. */
 export function requestOperation(method: string, path: string): RequestOperation | undefined {
   if (
-    (isRead(method) && path === GITHUB_SIGN_IN_PATH) ||
+    (isRead(method) && path === GOOGLE_SIGN_IN_PATH) ||
     (method === "POST" && /^\/api\/auth\/sign-in\/social\/?$/u.test(path))
   ) {
     return "OAUTH_START";

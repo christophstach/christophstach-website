@@ -18,26 +18,6 @@ function sessionCookieName(url: URL): string {
   return url.protocol === "https:" ? secure : plain;
 }
 
-function readGithubId(user: unknown): number | undefined {
-  if (typeof user !== "object" || user === null) {
-    return undefined;
-  }
-
-  const raw: unknown = Reflect.get(user, "githubId");
-  return typeof raw === "number" && Number.isInteger(raw) ? raw : undefined;
-}
-
-function readGithubLogin(user: unknown, fallbackName: string): string {
-  if (typeof user === "object" && user !== null) {
-    const raw: unknown = Reflect.get(user, "githubLogin");
-    if (typeof raw === "string" && raw.trim() !== "") {
-      return raw;
-    }
-  }
-
-  return fallbackName;
-}
-
 /**
  * Why a session couldn't be read. Not the cause itself: Drizzle's words quote the
  * query's parameters, the session's token among them.
@@ -89,16 +69,12 @@ const readSessionEffect = Effect.fn("auth.readSession")((
       return undefined;
     }
 
-    const githubId = readGithubId(session.user);
-    if (githubId !== env.ADMIN_GITHUB_USER_ID) {
+    const { email, name, image } = session.user;
+    if (email !== env.ADMIN_GOOGLE_EMAIL) {
       return undefined;
     }
 
-    return {
-      githubId,
-      login: readGithubLogin(session.user, session.user.name),
-      avatarUrl: session.user.image ?? "",
-    };
+    return { email, name, avatarUrl: image ?? "" };
   }).pipe(
     // Whoever asked is told to try again; only this says why.
     Effect.tapError(({ cause }) =>
@@ -114,7 +90,6 @@ const readSessionEffect = Effect.fn("auth.readSession")((
  */
 const writeSessionEffect = Effect.fn("auth.writeSession")(function* (
   request: Request,
-  user: AdminUser,
 ): Effect.fn.Return<string[], ConfigError> {
   const secret = yield* Effect.try({
     try: primaryAuthSecret,
@@ -126,44 +101,37 @@ const writeSessionEffect = Effect.fn("auth.writeSession")(function* (
   });
   const now = new Date();
   const expiresAt = new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000);
-  const userId = `admin-${String(user.githubId)}`;
   const token = crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
   const sessionId = crypto.randomUUID();
 
-  yield* Effect.tryPromise({
+  // The owner's one user, whether Google's sign-in made it or an earlier call did.
+  const [user] = yield* Effect.tryPromise({
     try: () =>
       db
         .insert(authUsers)
         .values({
-          id: userId,
-          name: user.login,
-          email: `${user.login}@users.noreply.github.com`,
+          id: crypto.randomUUID(),
+          name: "Owner",
+          email: env.ADMIN_GOOGLE_EMAIL,
           emailVerified: true,
-          image: user.avatarUrl || null,
-          githubId: user.githubId,
-          githubLogin: user.login,
           createdAt: now,
           updatedAt: now,
         })
-        .onConflictDoUpdate({
-          target: authUsers.id,
-          set: {
-            name: user.login,
-            image: user.avatarUrl || null,
-            githubId: user.githubId,
-            githubLogin: user.login,
-            updatedAt: now,
-          },
-        }),
+        .onConflictDoUpdate({ target: authUsers.email, set: { updatedAt: now } })
+        .returning({ id: authUsers.id }),
     catch: (cause) => new ConfigError({ message: "Could not persist admin auth user.", cause }),
   });
+
+  if (user === undefined) {
+    return yield* new ConfigError({ message: "Could not persist admin auth user." });
+  }
 
   yield* Effect.tryPromise({
     try: () =>
       db.insert(authSessions).values({
         id: sessionId,
         token,
-        userId,
+        userId: user.id,
         expiresAt,
         createdAt: now,
         updatedAt: now,
@@ -192,9 +160,8 @@ const writeSessionEffect = Effect.fn("auth.writeSession")(function* (
  */
 const serverSessionCookieEffect = Effect.fn("auth.serverSessionCookie")(function* (
   request: Request,
-  user: AdminUser,
 ): Effect.fn.Return<string, ConfigError> {
-  const [cookie] = yield* writeSessionEffect(request, user);
+  const [cookie] = yield* writeSessionEffect(request);
   const pair = cookie?.split(";")[0];
 
   if (pair === undefined || pair === "") {

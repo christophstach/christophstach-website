@@ -30,8 +30,8 @@ private API (`apps/api`, Effect v4 `HttpApi`) owns the database, sessions, secre
 Rendering and the cron, has no public address, and is reached over the site's `API` service binding.
 What they say to each other is `packages/contracts`. The public pages (`/`, `/curriculum`), `/sitemap.xml`, their data
 endpoints, and the CV PDF are cached at the edge with the Cache API. The private `/admin` area is
-server-rendered behind **Better Auth** (`better-auth` + `@better-auth/drizzle-adapter`, GitHub OAuth
-restricted to `ADMIN_GITHUB_USER_ID`). CV content (entries, bullets, skills, projects) and the CVs,
+server-rendered behind **Better Auth** (`better-auth` + `@better-auth/drizzle-adapter`, Google OAuth
+restricted to `ADMIN_GOOGLE_EMAIL`). CV content (entries, bullets, skills, projects) and the CVs,
 which pick from it for `/curriculum` and the printed CV, live in Cloudflare D1, accessed with
 Drizzle ORM and edited in the admin. Styling is a layered (`@layer`) pure-CSS design system shared
 from `packages/ui`.
@@ -131,7 +131,7 @@ callbacks and the address Chrome prints.
 layout (header, footer, head tags); `src/routes/admin/_shell/` holds the admin pages under the
 `_shell.tsx` layout (sidebar); the print pages (`/cv-print`, `/admin/cv-print/<id>`,
 `/admin/cover-letter-print/<id>`) sit outside both. Endpoints (`/api/…`,
-`/christoph-stach-cv.pdf`, `/auth/github`) aren't routes: `src/server/api/router.ts` answers `/robots.txt` and `/about-me` and forwards the API's,
+`/christoph-stach-cv.pdf`, `/auth/google`) aren't routes: `src/server/api/router.ts` answers `/robots.txt` and `/about-me` and forwards the API's,
 called from `src/middleware.ts` before the pages. Links use the typed `paths`
 (`src/lib/paths.ts`; e.g. `paths.admin.cvs(id, { new: "1" })`, and an empty query value is
 dropped); URLs that aren't pages are constants in `src/data/endpoints.ts`. Never write a
@@ -244,7 +244,7 @@ keyed by build (`publicCacheKey`), since a cached page links scripts that only i
 `WEB_BUILD_ID`, one id per deployment that `infra/src/alchemy.run.ts` binds to both Workers: the API purges the keys the
 site stored, and marks page checks with it. A write purges the affected URLs via Cloudflare; local dev skips that. See the README for bindings.
 
-**Admin and auth.** Better Auth (`apps/api/src/auth/better-auth.ts`) handles `/api/auth/*`; `/auth/github` (`apps/api/src/auth/sign-in.ts`) starts its GitHub OAuth. Only `ADMIN_GITHUB_USER_ID` can sign in.
+**Admin and auth.** Better Auth (`apps/api/src/auth/better-auth.ts`) handles `/api/auth/*`; `/auth/google` (`apps/api/src/auth/sign-in.ts`) starts its Google OAuth. Only `ADMIN_GOOGLE_EMAIL`, verified by Google, can sign in.
 Sessions are rows in D1 with a signed cookie (`apps/api/src/auth/session.ts`; the first of the
 comma-separated `SESSION_SECRET` signs). `src/middleware.ts`
 redirects anonymous `/admin/**` requests to `/login`, before anything renders, and answers 503 when the API can't say. Sidebar sections

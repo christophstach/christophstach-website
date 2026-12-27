@@ -20,12 +20,13 @@ const ServerEnvSchema = Schema.Struct({
         "Every SESSION_SECRET must be at least 32 characters",
     ),
   ),
-  GITHUB_CLIENT_ID: Schema.String.check(Schema.isMinLength(1)),
-  GITHUB_CLIENT_SECRET: Schema.String.check(Schema.isMinLength(1)),
-  ADMIN_GITHUB_USER_ID: Schema.String.check(Schema.isPattern(/^\d+$/u)).pipe(
-    Schema.decodeTo(Schema.Int, {
-      decode: SchemaGetter.transform(Number),
-      encode: SchemaGetter.transform(String),
+  GOOGLE_CLIENT_ID: Schema.String.check(Schema.isMinLength(1)),
+  GOOGLE_CLIENT_SECRET: Schema.String.check(Schema.isMinLength(1)),
+  /** Lower case, as Better Auth stores addresses. */
+  ADMIN_GOOGLE_EMAIL: Schema.String.check(Schema.isPattern(/^[^\s@]+@[^\s@]+$/u)).pipe(
+    Schema.decodeTo(Schema.String, {
+      decode: SchemaGetter.transform((email) => email.toLowerCase()),
+      encode: SchemaGetter.transform((email) => email),
     }),
   ),
   CACHE_PURGE_TOKEN: optionalSetting(Schema.String.check(Schema.isMinLength(1))),
