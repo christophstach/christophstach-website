@@ -10,18 +10,22 @@ interface PageMetaConfig {
   ogTitle?: string;
   ogLocale?: string;
   noindex?: boolean;
+  /** The page is about the site's owner. */
+  profile?: boolean;
 }
 
 const PAGE_META: Partial<Record<string, PageMetaConfig>> = {
   [paths()]: {
     title: "Senior Software Engineer in Berlin",
     ogTitle: "Christoph Stach, Senior Software Engineer in Berlin",
+    profile: true,
   },
   [paths.curriculum()]: {
     title: "Curriculum",
     ogTitle: "Curriculum · Christoph Stach",
     description:
       "Professional experience, education, and selected projects of Christoph Stach, Senior Software Engineer based in Berlin.",
+    profile: true,
   },
   [paths.impressum()]: {
     title: "Impressum",
@@ -56,6 +60,7 @@ function Site() {
         ogTitle={page()?.ogTitle}
         ogLocale={page()?.ogLocale}
         noindex={page()?.noindex}
+        profile={page()?.profile}
       />
       <Outlet />
     </SiteLayout>
