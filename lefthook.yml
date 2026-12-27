@@ -24,10 +24,8 @@ pre-commit:
       run: pnpm lint:design
     format:
       glob: "*.{ts,tsx,js,mjs,json,css,md,yml,yaml}"
-      # oxfmt ignores the lockfile, and fails when that leaves it no file to check.
-      exclude:
-        - "pnpm-lock.yaml"
-      run: pnpm exec oxfmt --check {staged_files}
+      # oxfmt ignores some of these, e.g. docs/, and may be left with no file to check.
+      run: pnpm exec oxfmt --check --no-error-on-unmatched-pattern {staged_files}
 
 commit-msg:
   commands:
