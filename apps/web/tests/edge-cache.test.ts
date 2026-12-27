@@ -328,7 +328,7 @@ describe("cached pages", () => {
       home({ cookie: "__Secure-better-auth.session_token=secret" }),
       home({ authorization: "Bearer token" }),
       new Request(`${origin}/?build=${BUILD_ID}`),
-      new Request(`${origin}/datenschutz`),
+      new Request(`${origin}/privacy-policy`),
     ];
     const documents = await Promise.all(
       requests.map(async (request) => readDocument(await visit(request, page("own")))),

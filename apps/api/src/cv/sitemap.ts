@@ -13,7 +13,7 @@ interface SitemapEntry {
 const PUBLIC_SITEMAP_ENTRIES: readonly SitemapEntry[] = [
   { path: "/", priority: "1.0", cv: true },
   { path: "/curriculum", priority: "0.8", cv: true },
-  { path: paths.datenschutz(), priority: "0.1", cv: false },
+  { path: paths.privacyPolicy(), priority: "0.1", cv: false },
 ];
 
 function formatSitemapXml(updatedAt: string | null): string {

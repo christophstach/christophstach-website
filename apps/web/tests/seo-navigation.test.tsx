@@ -45,25 +45,25 @@ it("keeps only the current page's metadata while navigating", async () => {
   const home = readGraph(graphs()[0]?.textContent);
   expect(home.page["@id"]).toBe(`${SITE_URL}/#webpage`);
 
-  router.history.push(paths.datenschutz());
+  router.history.push(paths.privacyPolicy());
   await vi.waitFor(() => {
-    expect(canonicals()).toEqual([`${SITE_URL}/datenschutz`]);
+    expect(canonicals()).toEqual([`${SITE_URL}/privacy-policy`]);
   });
   expect(graphs()).toHaveLength(1);
   const privacy = readGraph(graphs()[0]?.textContent);
   expect(privacy.page).toMatchObject({
     "@type": "WebPage",
-    "@id": `${SITE_URL}/datenschutz#webpage`,
-    inLanguage: "de-DE",
+    "@id": `${SITE_URL}/privacy-policy#webpage`,
+    inLanguage: "en-US",
     name: document.title,
   });
   expect(privacy.page).not.toHaveProperty("mainEntity");
   expect(privacy.site).toEqual(home.site);
   expect(privacy.person).toEqual(home.person);
-  expect(metaContents("og:locale")).toEqual(["de_DE"]);
-  expect(metaContents("og:url")).toEqual([`${SITE_URL}/datenschutz`]);
+  expect(metaContents("og:locale")).toEqual(["en_US"]);
+  expect(metaContents("og:url")).toEqual([`${SITE_URL}/privacy-policy`]);
 
-  router.history.push(paths.impressum());
+  router.history.push(paths.legalNotice());
   await vi.waitFor(() => {
     expect(metaContents("robots")).toEqual(["noindex, nofollow"]);
   });
@@ -73,7 +73,7 @@ it("keeps only the current page's metadata while navigating", async () => {
 
   router.history.back();
   await vi.waitFor(() => {
-    expect(canonicals()).toEqual([`${SITE_URL}/datenschutz`]);
+    expect(canonicals()).toEqual([`${SITE_URL}/privacy-policy`]);
   });
   expect(graphs()).toHaveLength(1);
   expect(metaContents("robots")).toEqual([]);

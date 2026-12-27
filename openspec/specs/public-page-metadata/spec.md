@@ -17,7 +17,7 @@ Each indexable page SHALL describe the site, its owner and the current page with
 
 #### Scenario: Client navigation
 
-- **WHEN** a visitor navigates from home to the German privacy page
+- **WHEN** a visitor navigates from home to the privacy page
 - **THEN** only the current page metadata remains and its language matches its content
 
 #### Scenario: Social preview
@@ -31,7 +31,7 @@ Private and explicitly excluded pages MUST retain their indexing exclusions and 
 
 #### Scenario: Excluded page
 
-- **WHEN** a visitor opens login or Impressum
+- **WHEN** a visitor opens login or the legal notice
 - **THEN** the page remains noindex without a public entity graph
 
 #### Scenario: Staging

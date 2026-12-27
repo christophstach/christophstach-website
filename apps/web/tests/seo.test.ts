@@ -35,10 +35,10 @@ const INDEXABLE = [
     type: "ProfilePage",
   },
   {
-    path: "/datenschutz",
-    canonical: `${SITE_URL}/datenschutz`,
-    locale: "de_DE",
-    language: "de-DE",
+    path: "/privacy-policy",
+    canonical: `${SITE_URL}/privacy-policy`,
+    locale: "en_US",
+    language: "en-US",
     type: "WebPage",
   },
 ] as const;
@@ -87,9 +87,9 @@ describe("public page metadata", () => {
     expect(meta(document, "og:locale")).toBe(route.locale);
     expect(meta(document, "robots")).toBeUndefined();
 
-    // The language the content itself declares, on its own element or on the document.
-    const content = document.querySelector("main [lang]") ?? document.documentElement;
-    expect(content.getAttribute("lang")).toBe(route.language.slice(0, 2));
+    // The language declared around the heading, or for the document where these tests render none.
+    const content = document.querySelector("h1") ?? document.documentElement;
+    expect(content.closest("[lang]")?.getAttribute("lang")).toBe(route.language.slice(0, 2));
   });
 
   it.each(INDEXABLE)("gives $path a large-image preview, icons and a manifest", async (route) => {
@@ -109,7 +109,7 @@ describe("public page metadata", () => {
     expect(document.querySelectorAll('link[rel="manifest"]')).toHaveLength(1);
   });
 
-  it.each(["/login", "/impressum", "/no-such-page"])(
+  it.each(["/login", "/legal-notice", "/no-such-page"])(
     "keeps %s out of the index without a graph",
     async (path) => {
       const document = parse(await renderRoute(path, NONCE));
@@ -137,7 +137,7 @@ describe("public page metadata", () => {
   });
 
   it("gives the graph and the theme script the request's nonce", async () => {
-    const document = parse(await renderRoute("/datenschutz", NONCE));
+    const document = parse(await renderRoute("/privacy-policy", NONCE));
     expect(graphs(document)[0]?.getAttribute("nonce")).toBe(NONCE);
     // The theme script has to stay first in the head and inline, ahead of the first paint.
     const theme = document.head.firstElementChild;

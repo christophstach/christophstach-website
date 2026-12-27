@@ -3,7 +3,6 @@ export const SITE_URL = "https://christophstach.dev";
 export const SITE_OWNER = {
   name: "Christoph Stach",
   location: "Berlin, Germany",
-  locationDe: "Berlin, Deutschland",
   streetAddress: "",
   postalCodeCity: "Berlin",
   githubUrl: "https://github.com/christophstach",

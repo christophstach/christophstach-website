@@ -53,8 +53,6 @@ export interface SiteMetaProps {
   description?: string | undefined;
   /** The title for link previews; defaults to the site name. */
   ogTitle?: string | undefined;
-  /** OpenGraph locale, e.g. "en_US" or "de_DE"; defaults to "en_US". */
-  ogLocale?: string | undefined;
   /** When true, marks the page noindex and omits canonical, OG/Twitter tags, and JSON-LD. */
   noindex?: boolean | undefined;
   /** A robots directive, e.g. "noindex, nofollow". */
@@ -105,7 +103,6 @@ interface PageEntity {
   canonical: string;
   title: string;
   description: string;
-  locale: string;
   profile: boolean;
 }
 
@@ -136,7 +133,7 @@ function buildJsonLd(page: PageEntity, person?: SiteMetaPerson): string {
         url: page.canonical,
         name: page.title,
         description: page.description,
-        inLanguage: page.locale.replace("_", "-"),
+        inLanguage: "en-US",
         isPartOf: { "@id": WEBSITE_ID },
         ...(page.profile ? { mainEntity: { "@id": PERSON_ID } } : {}),
       },
@@ -170,15 +167,13 @@ export function SiteMeta(props: SiteMetaProps) {
     }
 
     if (!isNoindex) {
-      const locale = props.ogLocale ?? "en_US";
-
       tags.push(
         { tag: "meta", props: { property: "og:type", content: "website" } },
         { tag: "meta", props: { property: "og:site_name", content: SITE_OWNER.name } },
         { tag: "meta", props: { property: "og:title", content: props.ogTitle ?? SITE_OWNER.name } },
         { tag: "meta", props: { property: "og:description", content: description } },
         { tag: "meta", props: { property: "og:url", content: canonical } },
-        { tag: "meta", props: { property: "og:locale", content: locale } },
+        { tag: "meta", props: { property: "og:locale", content: "en_US" } },
         { tag: "meta", props: { property: "og:image", content: OG_IMAGE } },
         { tag: "meta", props: { property: "og:image:width", content: "1200" } },
         { tag: "meta", props: { property: "og:image:height", content: "630" } },
@@ -200,7 +195,7 @@ export function SiteMeta(props: SiteMetaProps) {
           props: {
             type: "application/ld+json",
             children: buildJsonLd(
-              { canonical, title, description, locale, profile: props.profile === true },
+              { canonical, title, description, profile: props.profile === true },
               props.person,
             ),
           },

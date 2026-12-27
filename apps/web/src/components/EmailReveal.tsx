@@ -3,28 +3,16 @@ import { IconCopy, IconMail } from "./icons";
 import { resolveOwnerEmail } from "../lib/site";
 import styles from "./EmailReveal.module.css";
 
-export type EmailRevealLocale = "de" | "en";
-
 export interface EmailRevealProps {
-  locale?: EmailRevealLocale | undefined;
   id?: string | undefined;
 }
 
-const COPY = {
-  de: {
-    reveal: "E-Mail-Adresse anzeigen",
-    copy: "Kopieren",
-    copied: "Kopiert",
-    copyError: "Kopieren fehlgeschlagen. Bitte den E-Mail-Link direkt verwenden.",
-    noscript: "JavaScript wird benötigt, um die E-Mail-Adresse anzuzeigen.",
-  },
-  en: {
-    reveal: "Reveal email",
-    copy: "Copy",
-    copied: "Copied",
-    copyError: "Could not copy email. Use the mail link directly.",
-    noscript: "JavaScript is required to reveal the email address.",
-  },
+const LABELS = {
+  reveal: "Reveal email",
+  copy: "Copy",
+  copied: "Copied",
+  copyError: "Could not copy email. Use the mail link directly.",
+  noscript: "JavaScript is required to reveal the email address.",
 } as const;
 
 /** Click-to-reveal email control that assembles the address only on client interaction. */
@@ -38,8 +26,6 @@ export function EmailReveal(props: EmailRevealProps) {
       clearTimeout(resetTimer);
     }
   });
-
-  const labels = () => COPY[props.locale ?? "en"];
 
   function reveal() {
     setAddress(resolveOwnerEmail());
@@ -65,11 +51,11 @@ export function EmailReveal(props: EmailRevealProps) {
 
   const statusMessage = () => {
     if (status() === "copied") {
-      return labels().copied;
+      return LABELS.copied;
     }
 
     if (status() === "error") {
-      return labels().copyError;
+      return LABELS.copyError;
     }
 
     return "";
@@ -87,9 +73,9 @@ export function EmailReveal(props: EmailRevealProps) {
               onClick={reveal}
             >
               <IconMail size={16} />
-              {labels().reveal}
+              {LABELS.reveal}
             </button>
-            <noscript class={styles.noscript}>{labels().noscript}</noscript>
+            <noscript class={styles.noscript}>{LABELS.noscript}</noscript>
           </>
         }
       >
@@ -106,7 +92,7 @@ export function EmailReveal(props: EmailRevealProps) {
               }}
             >
               <IconCopy size={16} />
-              {status() === "copied" ? labels().copied : labels().copy}
+              {status() === "copied" ? LABELS.copied : LABELS.copy}
             </button>
             <span
               class={[styles.status, { [styles["status--error"] ?? ""]: status() === "error" }]}

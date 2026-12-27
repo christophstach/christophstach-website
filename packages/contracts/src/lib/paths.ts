@@ -80,8 +80,8 @@ const adminPath = Object.assign((query?: QueryRecord) => appendQuery("/admin", q
 /** Type-safe URL builders for every application route. */
 export const paths = Object.assign((query?: QueryRecord) => appendQuery("/", query), {
   curriculum: (query?: QueryRecord) => appendQuery("/curriculum", query),
-  impressum: (query?: QueryRecord) => appendQuery("/impressum", query),
-  datenschutz: (query?: QueryRecord) => appendQuery("/datenschutz", query),
+  legalNotice: (query?: QueryRecord) => appendQuery("/legal-notice", query),
+  privacyPolicy: (query?: QueryRecord) => appendQuery("/privacy-policy", query),
   login: (query?: QueryRecord) => appendQuery("/login", query),
   "cv-print": (query?: QueryRecord) => appendQuery("/cv-print", query),
   admin: adminPath,

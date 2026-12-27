@@ -13,9 +13,9 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as CvPrintRouteImport } from './routes/cv-print'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteCurriculumRouteImport } from './routes/_site/curriculum'
-import { Route as SiteDatenschutzRouteImport } from './routes/_site/datenschutz'
-import { Route as SiteImpressumRouteImport } from './routes/_site/impressum'
+import { Route as SiteLegalNoticeRouteImport } from './routes/_site/legal-notice'
 import { Route as SiteLoginRouteImport } from './routes/_site/login'
+import { Route as SitePrivacyPolicyRouteImport } from './routes/_site/privacy-policy'
 import { Route as AdminShellRouteImport } from './routes/admin/_shell'
 import { Route as AdminShellIndexRouteImport } from './routes/admin/_shell/index'
 import { Route as AdminCoverLetterPrintIdRouteImport } from './routes/admin/cover-letter-print/$id'
@@ -65,19 +65,19 @@ const SiteCurriculumRoute = SiteCurriculumRouteImport.update({
   path: '/curriculum',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteDatenschutzRoute = SiteDatenschutzRouteImport.update({
-  id: '/datenschutz',
-  path: '/datenschutz',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteImpressumRoute = SiteImpressumRouteImport.update({
-  id: '/impressum',
-  path: '/impressum',
+const SiteLegalNoticeRoute = SiteLegalNoticeRouteImport.update({
+  id: '/legal-notice',
+  path: '/legal-notice',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteLoginRoute = SiteLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => SiteRoute,
 } as any)
 const AdminShellRoute = AdminShellRouteImport.update({
@@ -246,9 +246,9 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/cv-print': typeof CvPrintRoute
   '/curriculum': typeof SiteCurriculumRoute
-  '/datenschutz': typeof SiteDatenschutzRoute
-  '/impressum': typeof SiteImpressumRoute
+  '/legal-notice': typeof SiteLegalNoticeRoute
   '/login': typeof SiteLoginRoute
+  '/privacy-policy': typeof SitePrivacyPolicyRoute
   '/admin': typeof AdminShellRouteWithChildren
   '/admin/cover-letter-print/$id': typeof AdminCoverLetterPrintIdRoute
   '/admin/cv-print/$id': typeof AdminCvPrintIdRoute
@@ -282,9 +282,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/cv-print': typeof CvPrintRoute
   '/curriculum': typeof SiteCurriculumRoute
-  '/datenschutz': typeof SiteDatenschutzRoute
-  '/impressum': typeof SiteImpressumRoute
+  '/legal-notice': typeof SiteLegalNoticeRoute
   '/login': typeof SiteLoginRoute
+  '/privacy-policy': typeof SitePrivacyPolicyRoute
   '/': typeof SiteIndexRoute
   '/admin/cover-letter-print/$id': typeof AdminCoverLetterPrintIdRoute
   '/admin/cv-print/$id': typeof AdminCvPrintIdRoute
@@ -320,9 +320,9 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteWithChildren
   '/cv-print': typeof CvPrintRoute
   '/_site/curriculum': typeof SiteCurriculumRoute
-  '/_site/datenschutz': typeof SiteDatenschutzRoute
-  '/_site/impressum': typeof SiteImpressumRoute
+  '/_site/legal-notice': typeof SiteLegalNoticeRoute
   '/_site/login': typeof SiteLoginRoute
+  '/_site/privacy-policy': typeof SitePrivacyPolicyRoute
   '/admin/_shell': typeof AdminShellRouteWithChildren
   '/_site/': typeof SiteIndexRoute
   '/admin/cover-letter-print/$id': typeof AdminCoverLetterPrintIdRoute
@@ -360,9 +360,9 @@ export interface FileRouteTypes {
     | '/'
     | '/cv-print'
     | '/curriculum'
-    | '/datenschutz'
-    | '/impressum'
+    | '/legal-notice'
     | '/login'
+    | '/privacy-policy'
     | '/admin'
     | '/admin/cover-letter-print/$id'
     | '/admin/cv-print/$id'
@@ -396,9 +396,9 @@ export interface FileRouteTypes {
   to:
     | '/cv-print'
     | '/curriculum'
-    | '/datenschutz'
-    | '/impressum'
+    | '/legal-notice'
     | '/login'
+    | '/privacy-policy'
     | '/'
     | '/admin/cover-letter-print/$id'
     | '/admin/cv-print/$id'
@@ -433,9 +433,9 @@ export interface FileRouteTypes {
     | '/_site'
     | '/cv-print'
     | '/_site/curriculum'
-    | '/_site/datenschutz'
-    | '/_site/impressum'
+    | '/_site/legal-notice'
     | '/_site/login'
+    | '/_site/privacy-policy'
     | '/admin/_shell'
     | '/_site/'
     | '/admin/cover-letter-print/$id'
@@ -508,18 +508,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof SiteCurriculumRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/datenschutz': {
-      id: '/_site/datenschutz'
-      path: '/datenschutz'
-      fullPath: '/datenschutz'
-      preLoaderRoute: typeof SiteDatenschutzRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/impressum': {
-      id: '/_site/impressum'
-      path: '/impressum'
-      fullPath: '/impressum'
-      preLoaderRoute: typeof SiteImpressumRouteImport
+    '/_site/legal-notice': {
+      id: '/_site/legal-notice'
+      path: '/legal-notice'
+      fullPath: '/legal-notice'
+      preLoaderRoute: typeof SiteLegalNoticeRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/login': {
@@ -527,6 +520,13 @@ declare module '@tanstack/solid-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof SiteLoginRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/privacy-policy': {
+      id: '/_site/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof SitePrivacyPolicyRouteImport
       parentRoute: typeof SiteRoute
     }
     '/admin/_shell': {
@@ -737,17 +737,17 @@ declare module '@tanstack/solid-router' {
 
 interface SiteRouteChildren {
   SiteCurriculumRoute: typeof SiteCurriculumRoute
-  SiteDatenschutzRoute: typeof SiteDatenschutzRoute
-  SiteImpressumRoute: typeof SiteImpressumRoute
+  SiteLegalNoticeRoute: typeof SiteLegalNoticeRoute
   SiteLoginRoute: typeof SiteLoginRoute
+  SitePrivacyPolicyRoute: typeof SitePrivacyPolicyRoute
   SiteIndexRoute: typeof SiteIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   SiteCurriculumRoute: SiteCurriculumRoute,
-  SiteDatenschutzRoute: SiteDatenschutzRoute,
-  SiteImpressumRoute: SiteImpressumRoute,
+  SiteLegalNoticeRoute: SiteLegalNoticeRoute,
   SiteLoginRoute: SiteLoginRoute,
+  SitePrivacyPolicyRoute: SitePrivacyPolicyRoute,
   SiteIndexRoute: SiteIndexRoute,
 }
 

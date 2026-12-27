@@ -20,8 +20,8 @@ const CHROME = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const PAGES = [
   "/",
   "/curriculum",
-  "/impressum",
-  "/datenschutz",
+  "/legal-notice",
+  "/privacy-policy",
   "/login",
   "/cv-print",
   "/no-such-page",

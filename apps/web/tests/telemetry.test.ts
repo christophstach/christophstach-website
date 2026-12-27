@@ -226,7 +226,7 @@ it("tells an API that can't be reached from one that failed", async () => {
 
 it("answers a page that throws with a code in the exception, too", async () => {
   await expect(
-    ask("/impressum", {}, () => {
+    ask("/legal-notice", {}, () => {
       throw new TypeError("sentinel");
     }),
   ).rejects.toThrow(/^page\.other failed: TypeError\.$/u);
