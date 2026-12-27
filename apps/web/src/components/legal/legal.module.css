@@ -81,4 +81,5 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-heading);
+  overflow-wrap: anywhere;
 }
