@@ -21,6 +21,7 @@ export default defineConfig({
     solid({
       start: { middleware: "./src/middleware.ts", renderMode: "async" },
       ssr: true,
+      solid: { hydratable: true },
       diagnostics: true,
       serverFunctions: { components: true },
     }),
