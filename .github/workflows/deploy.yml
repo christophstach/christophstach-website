@@ -10,13 +10,13 @@ on:
         description: Deployment stage
         type: choice
         required: true
-        default: production
+        default: staging
         options:
           - production
           - staging
 
 concurrency:
-  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.stage || 'staging' }}-${{ github.ref }}
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.stage || 'staging' }}
   cancel-in-progress: false
 
 permissions:
@@ -49,26 +49,92 @@ jobs:
       - name: Scan for secrets
         run: git ls-files -z | xargs -0 pnpm exec secretlint --maskSecrets
 
+  journey:
+    name: Browser journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".node-version"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the browser
+        run: pnpm test:journey --install-browser
+
+      - name: Run the browser journey
+        run: pnpm test:journey
+
   deploy:
     name: Deploy (${{ inputs.stage || 'staging' }})
-    needs: check
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [check, journey]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' &&
+        (inputs.stage == 'staging' || (inputs.stage == 'production' && github.ref == 'refs/heads/main')))
     runs-on: ubuntu-latest
     environment: ${{ inputs.stage || 'staging' }}
     env:
       STAGE: ${{ inputs.stage || 'staging' }}
 
     steps:
-      - name: Validate Cloudflare secrets
+      - name: Validate deployment settings
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          GITHUB_CLIENT_ID: ${{ vars.ADMIN_GITHUB_OAUTH_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.ADMIN_GITHUB_OAUTH_CLIENT_SECRET }}
+          ADMIN_GITHUB_USER_ID: ${{ vars.ADMIN_GITHUB_USER_ID }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
+        shell: bash
         run: |
           set -euo pipefail
-          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]] || [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
-            echo "::error::Missing or invalid CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID environment secret. See README.md for setup instructions."
+          for key in CLOUDFLARE_API_TOKEN CACHE_PURGE_TOKEN GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing environment setting $key"
+              exit 1
+            fi
+          done
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ || ! "$CLOUDFLARE_ZONE_ID" =~ ^[a-f0-9]{32}$ ]]; then
+            echo "::error::Invalid Cloudflare account or zone ID"
             exit 1
           fi
+          if [[ ! "$ADMIN_GITHUB_USER_ID" =~ ^[0-9]+$ || ${#CRON_SECRET} -lt 16 ]]; then
+            echo "::error::Invalid admin ID or cron secret"
+            exit 1
+          fi
+          if [[ -n "$JOB_SCORE_MODEL" && ! "$JOB_SCORE_MODEL" =~ ^@(cf|hf)/[[:alnum:]_.-]+/[[:alnum:]._:-]+$ ]]; then
+            echo "::error::Invalid scoring model identifier"
+            exit 1
+          fi
+          if [[ -z "$SESSION_SECRET" || "$SESSION_SECRET" == *, ]]; then
+            echo "::error::Missing session secret"
+            exit 1
+          fi
+          IFS=, read -ra keys <<< "$SESSION_SECRET"
+          for key in "${keys[@]}"; do
+            key="${key#"${key%%[![:space:]]*}"}"
+            key="${key%"${key##*[![:space:]]}"}"
+            if (( ${#key} < 32 )); then
+              echo "::error::Each session secret must be at least 32 characters"
+              exit 1
+            fi
+          done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,4 +163,6 @@ jobs:
           ADMIN_GITHUB_USER_ID: ${{ vars.ADMIN_GITHUB_USER_ID }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
         run: pnpm --filter @christophstach/infra exec alchemy deploy --config src/alchemy.run.ts --stage "${STAGE}" --yes
