@@ -128,21 +128,49 @@ function Datenschutz() {
           </p>
         </section>
 
-        <section class={styles.section} aria-labelledby="datenschutz-tracking">
-          <h2 id="datenschutz-tracking" class={styles.section__heading}>
-            6. Kein Tracking, keine Analyse und externe Links
+        <section class={styles.section} aria-labelledby="datenschutz-analyse">
+          <h2 id="datenschutz-analyse" class={styles.section__heading}>
+            6. Reichweitenmessung mit Cloudflare Web Analytics
           </h2>
           <p class={styles.section__body}>
-            Diese Website verzichtet vollständig auf Web-Analyse-Dienste, Tracking-Pixel,
-            Werbenetzwerke und eingebettete Social-Media-Plugins. Verweise auf externe Profile (z.
-            B. GitHub oder LinkedIn) sind einfache Hyperlinks; Daten an diese Anbieter werden erst
-            übertragen, wenn Sie den jeweiligen Link aktiv anklicken.
+            Diese Website nutzt Cloudflare Web Analytics, einen Dienst der Cloudflare Inc.
+            (Anschrift siehe Abschnitt 2). Dafür lädt Ihr Browser ein Skript von{" "}
+            <code class={styles.section__code}>static.cloudflareinsights.com</code> und übermittelt
+            Messwerte an Cloudflare. Erfasst werden die aufgerufene Seite, die zuvor besuchte Seite
+            (Referrer), Browser, Betriebssystem, Gerätetyp, das Land sowie Ladezeiten und weitere
+            technische Leistungswerte. Bei der Übertragung wird technisch bedingt auch Ihre
+            IP-Adresse verarbeitet.
+          </p>
+          <p class={styles.section__body}>
+            Der Dienst setzt keine Cookies. Nach Angaben von Cloudflare werden einzelne
+            Besucherinnen und Besucher nicht über verschiedene Websites hinweg verfolgt. Ich sehe
+            nur zusammengefasste Statistiken. Cloudflare bewahrt die vollständigen Messwerte 7 Tage
+            auf, danach nur eine Stichprobe; abrufbar sind die Statistiken bis zu sechs Monate.
+          </p>
+          <p class={styles.section__body}>
+            Die Auswertung dient dazu, die Nutzung und die Ladezeit der Website zu verstehen und zu
+            verbessern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse). Sie
+            können der Verarbeitung nach Art. 21 DSGVO widersprechen oder das Skript in Ihrem
+            Browser blockieren; die Website funktioniert auch ohne es. Zur Verarbeitung in den USA
+            gilt das in Abschnitt 2 Gesagte.
+          </p>
+        </section>
+
+        <section class={styles.section} aria-labelledby="datenschutz-links">
+          <h2 id="datenschutz-links" class={styles.section__heading}>
+            7. Keine Werbung und externe Links
+          </h2>
+          <p class={styles.section__body}>
+            Diese Website verwendet keine Werbenetzwerke und keine eingebetteten
+            Social-Media-Plugins. Verweise auf externe Profile (z. B. GitHub oder LinkedIn) sind
+            einfache Hyperlinks; Daten an diese Anbieter werden erst übertragen, wenn Sie den
+            jeweiligen Link aktiv anklicken.
           </p>
         </section>
 
         <section class={styles.section} aria-labelledby="datenschutz-kontakt">
           <h2 id="datenschutz-kontakt" class={styles.section__heading}>
-            7. Kontaktaufnahme per E-Mail
+            8. Kontaktaufnahme per E-Mail
           </h2>
           <p class={styles.section__body}>
             Wenn Sie mir per E-Mail schreiben, werden die von Ihnen übermittelten Angaben (z. B.
@@ -155,7 +183,7 @@ function Datenschutz() {
 
         <section class={styles.section} aria-labelledby="datenschutz-rechte">
           <h2 id="datenschutz-rechte" class={styles.section__heading}>
-            8. Ihre Rechte als betroffene Person
+            9. Ihre Rechte als betroffene Person
           </h2>
           <p class={styles.section__body}>
             Sie haben im Rahmen der DSGVO jederzeit das Recht auf Auskunft über die Sie betreffenden
