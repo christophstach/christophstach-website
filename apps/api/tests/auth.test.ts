@@ -6,10 +6,11 @@ import { readSessionEffect } from "../src/auth/session.ts";
 import { Deployment } from "../src/deployment.ts";
 import { DatabaseLive } from "../src/effect/db.ts";
 import { testEnv } from "./fixtures/env.ts";
+import { playGoogle } from "./fixtures/google.ts";
 import { LocalD1, migratedDatabase } from "./fixtures/local-d1.ts";
 
 // The API as the site will call it, over the real contract, Better Auth and a
-// migrated database. Only GitHub and Cloudflare's API are played.
+// migrated database. Only Google and Cloudflare's API are played.
 
 const bindings = vi.hoisted((): { DB?: unknown } => {
   // Better Auth checks no origin when it finds itself in a test.
@@ -20,6 +21,7 @@ const bindings = vi.hoisted((): { DB?: unknown } => {
 vi.mock("../src/bindings.ts", () => ({ getBindings: async () => bindings }));
 vi.mock("../src/env.ts", async () => ({ env: (await import("./fixtures/env.ts")).testEnv }));
 
+const OWNER = testEnv.ADMIN_GOOGLE_EMAIL;
 const ORIGIN = "https://christophstach.dev";
 const COOKIE = "__Secure-better-auth.session_token";
 const PROFILE = { name: "New name", role: "", location: "", email: "", phone: "", links: [] };
@@ -61,15 +63,11 @@ function profileName(): unknown {
 }
 
 /** A session as it was stored and signed before the move: rows, and a cookie over the token. */
-async function storedSession({ githubId = 42, secret = testEnv.SESSION_SECRET } = {}) {
+async function storedSession({ email = OWNER, secret = testEnv.SESSION_SECRET } = {}) {
   const token = "a".repeat(64);
   const expires = Date.now() + 86_400_000;
 
-  sqlite
-    .prepare(
-      "insert into user(id,name,email,github_id,github_login) values ('u','N','e@x.y',?,'me')",
-    )
-    .run(githubId);
+  sqlite.prepare("insert into user(id,name,email,email_verified) values ('u','Me',?,1)").run(email);
   sqlite
     .prepare("insert into session(id,expires_at,token,user_id) values ('s',?,?,'u')")
     .run(expires, token);
@@ -84,25 +82,17 @@ function cookiesOf(response: Response): string {
     .join("; ");
 }
 
-/** Follows the sign-in link to GitHub and comes back as this account. */
-async function signInAs(id: number): Promise<{ start: Response; back: Response }> {
-  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
-    switch (new URL(input instanceof Request ? input.url : input).pathname) {
-      case "/login/oauth/access_token":
-        return Response.json({ access_token: "mock-token", token_type: "bearer" });
-      case "/user":
-        return Response.json({ id, login: "someone", name: "Someone", email: "one@example.com" });
-      case "/user/emails":
-        return Response.json([{ email: "one@example.com", primary: true, verified: true }]);
-      default:
-        throw new Error("Unexpected provider endpoint.");
-    }
-  });
+/** Follows the sign-in link to Google and comes back as this account. */
+async function signInAs(
+  email: string,
+  verified = true,
+): Promise<{ start: Response; back: Response }> {
+  vi.stubGlobal("fetch", playGoogle(email, verified));
 
-  const start = await ask("/auth/github");
-  const github = new URL(start.headers.get("location") ?? "");
-  const state = encodeURIComponent(github.searchParams.get("state") ?? "");
-  const back = await ask(`/api/auth/callback/github?code=mock-code&state=${state}`, {
+  const start = await ask("/auth/google");
+  const google = new URL(start.headers.get("location") ?? "");
+  const state = encodeURIComponent(google.searchParams.get("state") ?? "");
+  const back = await ask(`/api/auth/callback/google?code=mock-code&state=${state}`, {
     headers: { cookie: cookiesOf(start), "sec-fetch-site": "cross-site" },
   });
 
@@ -110,18 +100,18 @@ async function signInAs(id: number): Promise<{ start: Response; back: Response }
 }
 
 describe("signing in", () => {
-  it("sends the browser to GitHub with this site's callback and the state cookie", async () => {
-    const { start } = await signInAs(42);
-    const github = new URL(start.headers.get("location") ?? "");
+  it("sends the browser to Google with this site's callback and the state cookie", async () => {
+    const { start } = await signInAs(OWNER);
+    const google = new URL(start.headers.get("location") ?? "");
 
     expect(start.status).toBe(302);
-    expect(github.origin).toBe("https://github.com");
-    expect(github.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/auth/callback/github`);
+    expect(google.origin).toBe("https://accounts.google.com");
+    expect(google.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/auth/callback/google`);
     expect(cookiesOf(start)).toContain("__Secure-better-auth.");
   });
 
   it("brings the owner back with every cookie apart, and they open the admin", async () => {
-    const { back } = await signInAs(42);
+    const { back } = await signInAs(OWNER);
     const cookies = back.headers.getSetCookie();
 
     expect(back.status).toBe(302);
@@ -136,11 +126,27 @@ describe("signing in", () => {
     const user = await ask("/api/admin/user", { headers: { cookie: cookiesOf(back) } });
 
     expect(user.status).toBe(200);
-    expect(await user.json()).toMatchObject({ githubId: 42, login: "someone" });
+    expect(await user.json()).toMatchObject({
+      email: OWNER,
+      name: "Someone",
+      avatarUrl: "https://lh3.googleusercontent.com/a/picture",
+    });
   });
 
-  it("refuses any other account, leaving no user, session or cookie", async () => {
-    const { back } = await signInAs(7);
+  it("takes the address in any case, and stays one user next to the server's own", async () => {
+    await local(new Request("http://localhost:3000/auth/dev"));
+    const { back } = await signInAs("Owner@Example.com");
+    const user = await ask("/api/admin/user", { headers: { cookie: cookiesOf(back) } });
+
+    expect(await user.json()).toMatchObject({ email: OWNER, name: "Someone" });
+    expect(count("user")).toBe(1);
+  });
+
+  it.each([
+    ["any other account", "other@example.com", true],
+    ["the owner's address when Google hasn't verified it", OWNER, false],
+  ])("refuses %s, leaving no user, session or cookie", async (_name, email, verified) => {
+    const { back } = await signInAs(email, verified);
     const location = new URL(back.headers.get("location") ?? "", ORIGIN);
 
     expect(`${location.pathname}${location.search}`).toMatch(/^\/login\?.*error=forbidden/u);
@@ -153,14 +159,14 @@ describe("signing in", () => {
     const response = await ask("/api/auth/sign-in/social", {
       method: "POST",
       headers: { origin: ORIGIN, "content-type": "application/json" },
-      body: JSON.stringify({ provider: "github", callbackURL: "/admin" }),
+      body: JSON.stringify({ provider: "google", callbackURL: "/admin" }),
     });
 
-    expect(await response.text()).toContain("https://github.com/login/oauth/authorize");
+    expect(await response.text()).toContain("https://accounts.google.com/o/oauth2/v2/auth");
     expect(response.headers.getSetCookie()).not.toHaveLength(0);
   });
 
-  it("without GitHub works on the local dev server alone", async () => {
+  it("without Google works on the local dev server alone", async () => {
     const refused = await Promise.all([
       ask("/auth/dev"),
       deployed(new Request("http://localhost:3000/auth/dev")),
@@ -189,7 +195,7 @@ describe("signing in", () => {
     const cookie = await storedSession();
     const session = await ask("/api/auth/get-session", { headers: { cookie } });
 
-    expect(await session.json()).toMatchObject({ user: { githubId: 42 } });
+    expect(await session.json()).toMatchObject({ user: { email: OWNER } });
     expect((await ask("/api/auth/ok")).status).toBe(200);
     expect((await ask("/api/auth/no-such-thing")).status).toBe(404);
     expect((await ask("/api/auth/sign-out")).status).toBe(404);
@@ -199,7 +205,7 @@ describe("signing in", () => {
 describe("a session from before the move", () => {
   it("still opens the admin", async () => {
     const headers = { cookie: `color-mode=dark; ${await storedSession()}` };
-    const owner = { githubId: 42, login: "me", avatarUrl: "" };
+    const owner = { email: OWNER, name: "Me", avatarUrl: "" };
 
     expect(await (await ask("/api/admin/user", { headers })).json()).toEqual(owner);
     expect(await (await ask("/api/admin/session", { headers })).json()).toEqual(owner);
@@ -207,7 +213,7 @@ describe("a session from before the move", () => {
 
   it.each([
     ["signed with another secret", { secret: "x".repeat(48) }],
-    ["of another account", { githubId: 7 }],
+    ["of another account", { email: "other@example.com" }],
   ])("%s is nobody's", async (_name, session) => {
     const headers = { cookie: await storedSession(session) };
 

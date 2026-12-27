@@ -247,7 +247,7 @@ describe("requests", () => {
   it("are refused, not failed, where the caller is at fault", async () => {
     await ask("/api/admin/profile");
     await ask("/sentinel?code=sentinel");
-    await ask("/api/auth/callback/github?code=sentinel-code&state=sentinel-state");
+    await ask("/api/auth/callback/google?code=sentinel-code&state=sentinel-state");
 
     expect(completed()).toMatchObject([
       {
@@ -259,7 +259,7 @@ describe("requests", () => {
         failedIn: "auth.requireOwner",
       },
       { operation: "unmatched", status: 404, outcome: "refused" },
-      { operation: "auth.githubCallback" },
+      { operation: "auth.googleCallback" },
     ]);
     expect(log.text()).not.toContain("sentinel");
   });

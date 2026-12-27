@@ -96,15 +96,15 @@ jobs:
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          GITHUB_CLIENT_ID: ${{ vars.ADMIN_GITHUB_OAUTH_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.ADMIN_GITHUB_OAUTH_CLIENT_SECRET }}
-          ADMIN_GITHUB_USER_ID: ${{ vars.ADMIN_GITHUB_USER_ID }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ADMIN_GOOGLE_EMAIL: ${{ secrets.ADMIN_GOOGLE_EMAIL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
         shell: bash
         run: |
           set -euo pipefail
-          for key in CLOUDFLARE_API_TOKEN CACHE_PURGE_TOKEN GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET; do
+          for key in CLOUDFLARE_API_TOKEN CACHE_PURGE_TOKEN GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do
             if [[ -z "${!key}" ]]; then
               echo "::error::Missing environment setting $key"
               exit 1
@@ -114,8 +114,8 @@ jobs:
             echo "::error::Invalid Cloudflare account or zone ID"
             exit 1
           fi
-          if [[ ! "$ADMIN_GITHUB_USER_ID" =~ ^[0-9]+$ || ${#CRON_SECRET} -lt 16 ]]; then
-            echo "::error::Invalid admin ID or cron secret"
+          if [[ ! "$ADMIN_GOOGLE_EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+$ || ${#CRON_SECRET} -lt 16 ]]; then
+            echo "::error::Invalid admin address or cron secret"
             exit 1
           fi
           if [[ -n "$JOB_SCORE_MODEL" && ! "$JOB_SCORE_MODEL" =~ ^@(cf|hf)/[[:alnum:]_.-]+/[[:alnum:]._:-]+$ ]]; then
@@ -158,9 +158,9 @@ jobs:
           CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
           CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          GITHUB_CLIENT_ID: ${{ vars.ADMIN_GITHUB_OAUTH_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.ADMIN_GITHUB_OAUTH_CLIENT_SECRET }}
-          ADMIN_GITHUB_USER_ID: ${{ vars.ADMIN_GITHUB_USER_ID }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ADMIN_GOOGLE_EMAIL: ${{ secrets.ADMIN_GOOGLE_EMAIL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB_SCORE_MODEL: ${{ vars.JOB_SCORE_MODEL }}
           OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}

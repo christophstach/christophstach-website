@@ -810,6 +810,7 @@ const authUsers = sqliteTable(
     email: text().notNull(),
     emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
     image: text(),
+    // Unused since sign-in moved to Google; kept so the release before it can still be rolled back to.
     githubId: integer("github_id"),
     githubLogin: text("github_login"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })

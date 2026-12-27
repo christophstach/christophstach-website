@@ -3,7 +3,6 @@ import { paths } from "@christophstach/contracts/lib/paths";
 import { connect } from "../db.ts";
 import { Deployment } from "../deployment.ts";
 import { ConfigError, NotFoundError } from "../effect/errors.ts";
-import { env } from "../env.ts";
 import { createAuthEffect } from "./better-auth.ts";
 import { clearSessionEffect, writeSessionEffect } from "./session.ts";
 
@@ -57,11 +56,11 @@ export const signOutEffect = Effect.fn("auth.signOut")(function* (
 });
 
 /**
- * Initiates Better Auth's GitHub OAuth sign-in flow from a plain GET link
- * (`/auth/github`), redirecting the browser to GitHub with Better Auth's state
+ * Initiates Better Auth's Google OAuth sign-in flow from a plain GET link
+ * (`/auth/google`), redirecting the browser to Google with Better Auth's state
  * cookie attached.
  */
-export const githubSignInEffect = Effect.fn("auth.githubSignIn")(function* (
+export const googleSignInEffect = Effect.fn("auth.googleSignIn")(function* (
   request: Request,
 ): Effect.fn.Return<Response, ConfigError> {
   const url = new URL(request.url);
@@ -70,7 +69,7 @@ export const githubSignInEffect = Effect.fn("auth.githubSignIn")(function* (
     try: () =>
       auth.api.signInSocial({
         body: {
-          provider: "github",
+          provider: "google",
           callbackURL: paths.admin(),
           // Better Auth appends its own error code, "forbidden" for another account.
           errorCallbackURL: paths.login(),
@@ -78,7 +77,7 @@ export const githubSignInEffect = Effect.fn("auth.githubSignIn")(function* (
         headers: request.headers,
         asResponse: true,
       }),
-    catch: (cause) => new ConfigError({ message: "Could not start GitHub OAuth.", cause }),
+    catch: (cause) => new ConfigError({ message: "Could not start Google OAuth.", cause }),
   });
 
   const headers = new Headers();
@@ -103,7 +102,7 @@ export const githubSignInEffect = Effect.fn("auth.githubSignIn")(function* (
 });
 
 /**
- * Local development only: signs in as the admin owner without GitHub by writing
+ * Local development only: signs in as the admin owner without Google by writing
  * a Better Auth session into local D1. Answers 404 anywhere else.
  */
 export const devSignInEffect = Effect.fn("auth.devSignIn")(function* (
@@ -116,11 +115,7 @@ export const devSignInEffect = Effect.fn("auth.devSignIn")(function* (
     return yield* new NotFoundError({ message: "Not found" });
   }
 
-  const session = yield* writeSessionEffect(request, {
-    githubId: env.ADMIN_GITHUB_USER_ID,
-    login: "local-dev",
-    avatarUrl: `https://avatars.githubusercontent.com/u/${String(env.ADMIN_GITHUB_USER_ID)}`,
-  });
+  const session = yield* writeSessionEffect(request);
   const headers = new Headers({ Location: new URL(paths.admin(), url).href });
 
   for (const cookie of session) {

@@ -14,14 +14,15 @@ const fields = { ...ServerEnvSchema.fields, ...ExportSettingsSchema.fields };
 
 const SECRETS = [
   "SESSION_SECRET",
-  "GITHUB_CLIENT_SECRET",
+  "GOOGLE_CLIENT_SECRET",
+  // Not a secret as such, but nobody else's business.
+  "ADMIN_GOOGLE_EMAIL",
   "CRON_SECRET",
   "CACHE_PURGE_TOKEN",
   "OTEL_EXPORTER_OTLP_HEADERS",
 ] as const;
 const PLAIN = [
-  "GITHUB_CLIENT_ID",
-  "ADMIN_GITHUB_USER_ID",
+  "GOOGLE_CLIENT_ID",
   "CLOUDFLARE_ZONE_ID",
   "JOB_SCORE_MODEL",
   "OTEL_EXPORTER_OTLP_ENDPOINT",
@@ -41,9 +42,9 @@ const OPTIONAL: ReadonlySet<Name> = new Set<Name>([
 /** What local development runs with; none of them opens anything. */
 const DEV_DEFAULTS: Partial<Record<Name, string>> = {
   SESSION_SECRET: "dev-only-session-secret-change-before-deploying-32chars",
-  GITHUB_CLIENT_ID: "dev-github-client-id",
-  GITHUB_CLIENT_SECRET: "dev-github-client-secret",
-  ADMIN_GITHUB_USER_ID: "1",
+  GOOGLE_CLIENT_ID: "dev-google-client-id",
+  GOOGLE_CLIENT_SECRET: "dev-google-client-secret",
+  ADMIN_GOOGLE_EMAIL: "owner@example.com",
 };
 
 /** Names what is wrong, never a value. */

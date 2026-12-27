@@ -126,9 +126,9 @@ async function startSite({ directory, env }: Run) {
     Object.entries({
       SESSION_SECRET: randomBytes(32).toString("hex"),
       CRON_SECRET: randomBytes(32).toString("hex"),
-      GITHUB_CLIENT_ID: "journey",
-      GITHUB_CLIENT_SECRET: "journey",
-      ADMIN_GITHUB_USER_ID: "1",
+      GOOGLE_CLIENT_ID: "journey",
+      GOOGLE_CLIENT_SECRET: "journey",
+      ADMIN_GOOGLE_EMAIL: "owner@example.com",
     })
       .map(([name, value]) => `${name}=${value}`)
       .join("\n"),
@@ -218,7 +218,7 @@ async function openPage(run: Run, origin: string) {
 
     if (asked === origin || protocol === "data:") {
       void request.continue();
-    } else if (hostname === "avatars.githubusercontent.com") {
+    } else if (hostname === "lh3.googleusercontent.com") {
       void request.respond({ contentType: "image/svg+xml", body: PICTURE });
     } else {
       note(`It asked ${asked}.`);

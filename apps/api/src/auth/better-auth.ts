@@ -14,9 +14,16 @@ import { databaseFailure } from "../effect/db.ts";
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
-const decodeGithubProfile = Schema.decodeUnknownOption(
-  Schema.Struct({ id: Schema.Int, login: Schema.String }),
+const NOT_THE_OWNER = "This Google account does not have access to the admin.";
+
+/** Google's word that the account owns its address; without it, the address proves nothing. */
+const decodeVerifiedProfile = Schema.decodeUnknownOption(
+  Schema.Struct({ email: Schema.String, email_verified: Schema.Literal(true) }),
 );
+
+function isOwnerEmail(email: string | undefined): boolean {
+  return email?.toLowerCase() === env.ADMIN_GOOGLE_EMAIL;
+}
 
 export function primaryAuthSecret(): string {
   const first = env.SESSION_SECRET.split(",")
@@ -55,10 +62,6 @@ export function createAuthEffect(db: DatabaseClient, baseURL: string) {
 
 function makeAuth(db: DatabaseClient, baseURL: string, log: Effect.Success<typeof libraryLog>) {
   const useSecureCookies = baseURL.startsWith("https://");
-  // Better Auth drops `input: false` fields from a provider's profile before it
-  // creates the user, so the create hook takes them from here. Every request
-  // makes its own auth, so this never outlives one callback.
-  let owner: { githubId: number; githubLogin: string } | undefined;
 
   return betterAuth({
     baseURL,
@@ -76,53 +79,36 @@ function makeAuth(db: DatabaseClient, baseURL: string, log: Effect.Success<typeo
       },
     }),
     socialProviders: {
-      github: {
-        clientId: env.GITHUB_CLIENT_ID,
-        clientSecret: env.GITHUB_CLIENT_SECRET,
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        prompt: "select_account",
+        // The server's own sessions may have made the user first, without a name or picture.
+        overrideUserInfoOnSignIn: true,
       },
     },
     user: {
       // Runs before a user is created or linked and on every later sign-in.
       validateUserInfo: ({ source }) => {
         const profile =
-          source.oauth?.providerId === "github"
-            ? Option.getOrUndefined(decodeGithubProfile(source.oauth.profile))
+          source.oauth?.providerId === "google"
+            ? Option.getOrUndefined(decodeVerifiedProfile(source.oauth.profile))
             : undefined;
 
-        if (profile?.id !== env.ADMIN_GITHUB_USER_ID) {
-          return {
-            error: "forbidden",
-            errorDescription: "This GitHub account does not have access to the admin.",
-          };
-        }
-
-        owner = { githubId: profile.id, githubLogin: profile.login };
-        return undefined;
-      },
-      additionalFields: {
-        githubId: {
-          type: "number",
-          required: false,
-          input: false,
-        },
-        githubLogin: {
-          type: "string",
-          required: false,
-          input: false,
-        },
+        return isOwnerEmail(profile?.email)
+          ? undefined
+          : { error: "forbidden", errorDescription: NOT_THE_OWNER };
       },
     },
     databaseHooks: {
       user: {
         create: {
           before: async (user) => {
-            if (owner === undefined) {
-              throw new APIError("FORBIDDEN", {
-                message: "This GitHub account does not have access to the admin.",
-              });
+            if (!isOwnerEmail(user.email)) {
+              throw new APIError("FORBIDDEN", { message: NOT_THE_OWNER });
             }
 
-            return { data: { ...user, ...owner } };
+            return { data: user };
           },
         },
       },

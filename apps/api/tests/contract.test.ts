@@ -23,7 +23,7 @@ import { SchemaFailuresLive } from "../src/schema-failures.ts";
 // The server's side of the contract: stand-in handlers behind the real endpoints
 // and middleware, asked over HTTP like the site will ask them.
 
-const owner = { githubId: 1, login: "owner", avatarUrl: "" };
+const owner = { email: "owner@example.com", name: "Owner", avatarUrl: "" };
 const write = vi.fn<(notes: string) => void>();
 
 const decodeRefusal = Schema.decodeUnknownSync(
@@ -72,7 +72,7 @@ const TestApi = HttpApi.make("api")
     ),
   )
   .add(HttpApiGroup.make("adminDocuments").add(AdminDocuments.endpoints.cv))
-  .add(HttpApiGroup.make("auth").add(Auth.endpoints.githubCallback, Auth.endpoints.signOut))
+  .add(HttpApiGroup.make("auth").add(Auth.endpoints.googleCallback, Auth.endpoints.signOut))
   .add(Collectors)
   .middleware(SchemaFailures);
 
@@ -122,7 +122,7 @@ const Handlers = Layer.mergeAll(
   HttpApiBuilder.group(TestApi, "auth", (handlers) =>
     handlers.handleAll({
       // Like Better Auth: a web Response of its own, with several cookies.
-      githubCallback: () =>
+      googleCallback: () =>
         Effect.sync(() => {
           const headers = new Headers({ location: "/admin" });
 
@@ -292,7 +292,7 @@ describe("an answer", () => {
   });
 
   it("keeps a redirect and each of its cookies as they were made", async () => {
-    const response = await ask("/api/auth/callback/github?code=c&state=s");
+    const response = await ask("/api/auth/callback/google?code=c&state=s");
 
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("/admin");

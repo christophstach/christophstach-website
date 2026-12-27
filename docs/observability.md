@@ -49,7 +49,7 @@ added there. Never add a field for an address, an id from the content, a name, a
 Two more places could repeat private values, and don't:
 
 - Cloudflare's own line per invocation (`invocationLogs`) and its automatic traces are off in
-  `infra/src/alchemy.run.ts`. Both hold the request's address, where the GitHub callback has its code.
+  `infra/src/alchemy.run.ts`. Both hold the request's address, where the Google callback has its code.
   Counts, CPU time and exceeded limits stay visible in the Worker's metrics.
 - Better Auth's logger and Solid's error output are replaced: the first prints queries with the session's
   token. The local dev server keeps Solid's, in the terminal only.

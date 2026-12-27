@@ -4,10 +4,10 @@
 /** The public CV as a PDF, printed from /cv-print. */
 export const CV_PDF_PATH = "/christoph-stach-cv.pdf";
 
-/** GitHub sign-in for the admin (a server handler, not a page). */
-export const GITHUB_SIGN_IN_PATH = "/auth/github";
+/** Google sign-in for the admin (a server handler, not a page). */
+export const GOOGLE_SIGN_IN_PATH = "/auth/google";
 
-/** Admin sign-in without GitHub, on the local dev server only (404 elsewhere). */
+/** Admin sign-in without Google, on the local dev server only (404 elsewhere). */
 export const DEV_SIGN_IN_PATH = "/auth/dev";
 
 /** What the home page shows of the CV (edge-cached JSON). */

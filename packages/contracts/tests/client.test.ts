@@ -221,7 +221,7 @@ describe("a redirect", () => {
     const { client } = answering(
       () => new Response(undefined, { status: 302, headers: { location: "/admin" } }),
     );
-    const { headers } = await runCall(client.auth.githubCallback({ query: { code: "c" } }));
+    const { headers } = await runCall(client.auth.googleCallback({ query: { code: "c" } }));
 
     expect(headers.location).toBe("/admin");
   });
@@ -229,7 +229,7 @@ describe("a redirect", () => {
   it("without a target is no answer", async () => {
     const { client } = answering(() => new Response(undefined, { status: 302 }));
 
-    expect(await failure(runCall(client.auth.githubSignIn()))).toMatchObject({
+    expect(await failure(runCall(client.auth.googleSignIn()))).toMatchObject({
       reason: "invalid-answer",
     });
   });

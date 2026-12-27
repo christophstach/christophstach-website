@@ -21,9 +21,9 @@ function readWorkerKey(key: string): unknown {
 export function getServerEnv(): ServerEnv {
   cached ??= decodeServerEnv({
     SESSION_SECRET: readWorkerKey("SESSION_SECRET"),
-    GITHUB_CLIENT_ID: readWorkerKey("GITHUB_CLIENT_ID"),
-    GITHUB_CLIENT_SECRET: readWorkerKey("GITHUB_CLIENT_SECRET"),
-    ADMIN_GITHUB_USER_ID: readWorkerKey("ADMIN_GITHUB_USER_ID"),
+    GOOGLE_CLIENT_ID: readWorkerKey("GOOGLE_CLIENT_ID"),
+    GOOGLE_CLIENT_SECRET: readWorkerKey("GOOGLE_CLIENT_SECRET"),
+    ADMIN_GOOGLE_EMAIL: readWorkerKey("ADMIN_GOOGLE_EMAIL"),
     CACHE_PURGE_TOKEN: readWorkerKey("CACHE_PURGE_TOKEN"),
     CLOUDFLARE_ZONE_ID: readWorkerKey("CLOUDFLARE_ZONE_ID"),
     CRON_SECRET: readWorkerKey("CRON_SECRET"),
@@ -40,14 +40,14 @@ export const env: ServerEnv = {
   get SESSION_SECRET() {
     return getServerEnv().SESSION_SECRET;
   },
-  get GITHUB_CLIENT_ID() {
-    return getServerEnv().GITHUB_CLIENT_ID;
+  get GOOGLE_CLIENT_ID() {
+    return getServerEnv().GOOGLE_CLIENT_ID;
   },
-  get GITHUB_CLIENT_SECRET() {
-    return getServerEnv().GITHUB_CLIENT_SECRET;
+  get GOOGLE_CLIENT_SECRET() {
+    return getServerEnv().GOOGLE_CLIENT_SECRET;
   },
-  get ADMIN_GITHUB_USER_ID() {
-    return getServerEnv().ADMIN_GITHUB_USER_ID;
+  get ADMIN_GOOGLE_EMAIL() {
+    return getServerEnv().ADMIN_GOOGLE_EMAIL;
   },
   get CACHE_PURGE_TOKEN() {
     return getServerEnv().CACHE_PURGE_TOKEN;

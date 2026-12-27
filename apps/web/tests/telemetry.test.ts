@@ -263,7 +263,7 @@ it.each([
   ["GET", "/admin", "page.admin"],
   ["GET", "/admin/applications/sentinel-company", "page.admin.applications"],
   ["GET", "/admin/sentinel", "page.admin"],
-  ["GET", "/api/auth/callback/github", "auth.githubCallback"],
+  ["GET", "/api/auth/callback/google", "auth.googleCallback"],
   ["POST", "/api/auth/sentinel", "auth.other"],
   ["POST", "/_server/sentinel", "serverFunction"],
   ["GET", "/robots.txt", "site.robots"],
