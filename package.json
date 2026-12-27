@@ -18,6 +18,7 @@
     "typecheck": "pnpm --filter @christophstach/ui typecheck && pnpm --filter @christophstach/contracts typecheck && pnpm --filter @christophstach/api typecheck && pnpm --filter @christophstach/web typecheck && pnpm --filter @christophstach/infra typecheck",
     "test": "pnpm --filter @christophstach/contracts test && pnpm --filter @christophstach/api test && pnpm --filter @christophstach/web test",
     "test:unit": "pnpm --filter @christophstach/contracts test:unit && pnpm --filter @christophstach/api test:unit && pnpm --filter @christophstach/web test:unit",
+    "test:journey": "pnpm --filter @christophstach/web test:journey",
     "a11y": "pnpm --filter @christophstach/web a11y",
     "check": "pnpm format:check && pnpm lint && pnpm lint:design && pnpm check:operations && pnpm typecheck && pnpm test && pnpm build",
     "prepare": "effect-tsgo patch --typescript --oxlint"
