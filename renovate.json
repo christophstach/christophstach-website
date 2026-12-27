@@ -84,6 +84,11 @@
     {
       "groupName": "GitHub Actions",
       "matchManagers": ["github-actions"]
+    },
+    {
+      "description": "Only stable releases and numbered beta or RC builds",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "alchemy", "/^@alchemy\\.run\\//"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:-(?:beta|rc)\\.\\d+)?$/"
     }
   ]
 }
