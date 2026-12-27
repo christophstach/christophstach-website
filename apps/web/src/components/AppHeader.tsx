@@ -1,6 +1,7 @@
 import { For } from "solid-js";
 import { Link, useLocation } from "@tanstack/solid-router";
 import { ThemeToggle } from "./ThemeToggle";
+import { linkClass } from "../lib/link-class";
 import { paths } from "../lib/paths";
 import styles from "./AppHeader.module.css";
 
@@ -29,7 +30,7 @@ export function AppHeader() {
                   id={link.id}
                   to={link.to}
                   aria-current={location().pathname === link.to ? "page" : undefined}
-                  class={[styles.link, { [styles.active ?? ""]: location().pathname === link.to }]}
+                  class={linkClass(styles.link, location().pathname === link.to && styles.active)}
                 >
                   {link.text}
                 </Link>

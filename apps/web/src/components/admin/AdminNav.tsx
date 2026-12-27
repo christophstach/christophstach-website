@@ -2,6 +2,7 @@ import { For, Show, createMemo } from "solid-js";
 import { Link, useLocation } from "@tanstack/solid-router";
 import type { AdminSection } from "../../data/admin";
 import { adminSections } from "../../data/admin";
+import { linkClass } from "../../lib/link-class";
 import { paths } from "../../lib/paths";
 import styles from "./AdminLayout.module.css";
 
@@ -38,15 +39,12 @@ export function AdminNav(props: { collapsed: boolean }) {
                 to={section.to}
                 title={props.collapsed ? section.label : undefined}
                 aria-current={isActive(section.to) && !hasActiveChild(section) ? "page" : undefined}
-                class={[
+                class={linkClass(
                   styles.admin__item,
                   styles.admin__link,
-                  {
-                    [styles["admin__link--active"] ?? ""]:
-                      isActive(section.to) && !hasActiveChild(section),
-                    [styles["admin__link--parent"] ?? ""]: hasActiveChild(section),
-                  },
-                ]}
+                  isActive(section.to) && !hasActiveChild(section) && styles["admin__link--active"],
+                  hasActiveChild(section) && styles["admin__link--parent"],
+                )}
               >
                 <section.icon size={18} class={styles.admin__icon} />
                 <span class={styles.admin__label}>{section.label}</span>
@@ -60,12 +58,10 @@ export function AdminNav(props: { collapsed: boolean }) {
                         <Link
                           to={link.to}
                           aria-current={isActive(link.to) ? "page" : undefined}
-                          class={[
+                          class={linkClass(
                             styles["admin__content-link"],
-                            {
-                              [styles["admin__content-link--active"] ?? ""]: isActive(link.to),
-                            },
-                          ]}
+                            isActive(link.to) && styles["admin__content-link--active"],
+                          )}
                         >
                           <link.icon size={14} />
                           {link.label}
@@ -89,12 +85,10 @@ export function AdminNav(props: { collapsed: boolean }) {
                   <Link
                     to={link.to}
                     aria-current={isActive(link.to) ? "page" : undefined}
-                    class={[
+                    class={linkClass(
                       styles["admin__subnav-link"],
-                      {
-                        [styles["admin__subnav-link--active"] ?? ""]: isActive(link.to),
-                      },
-                    ]}
+                      isActive(link.to) && styles["admin__subnav-link--active"],
+                    )}
                   >
                     <link.icon size={14} class={styles.admin__icon} />
                     {link.label}
