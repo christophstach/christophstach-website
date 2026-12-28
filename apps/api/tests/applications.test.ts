@@ -330,7 +330,7 @@ describe("sent copies", () => {
     expect(await read("/api/admin/cvs/frontend/print")).toMatchObject({
       role: "Other",
       profile: { name: "Other" },
-      experience: [{ title: "Other" }, { title: "Other" }, { title: "Other" }],
+      experience: Array.from({ length: 4 }, () => ({ title: "Other" })),
     });
 
     // The application itself is edited, with a copy of its own in the body.
