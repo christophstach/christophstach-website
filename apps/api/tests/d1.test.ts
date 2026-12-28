@@ -18,6 +18,9 @@ const historical = [
   "2282c5fdc148de9fd5958798f5407fbb3675867cd90a4399803b346ffff54730",
 ];
 
+/** 0005 puts the lost CV content back, so it changes the picks on purpose. */
+const contentRestore = 5;
+
 function fixture(count = migrations.length) {
   const db = new DatabaseSync(":memory:");
   for (const migration of migrations.slice(0, count)) db.exec(migration);
@@ -45,8 +48,22 @@ describe("D1 migrations", () => {
       insert into applications(id,company,cv_id,sent) values ('one','Test','general','{"sentAt":"2026-01-01T00:00:00Z","cv":null,"letters":[]}');`);
     const before = selections(db);
     expect(before.map((row) => row.entry_id)).toEqual(["mbition", "dericon", "slh"]);
-    for (const migration of migrations.slice(historical.length)) db.exec(migration);
+    for (const migration of migrations.slice(historical.length, contentRestore)) db.exec(migration);
     expect(selections(db)).toEqual(before);
+    db.exec(`insert into cvs(id,label,role) values ('own','Own','Engineer');
+      insert into cv_entry_picks values ('own','experience',0,'mbition','["type-safety","monorepo","agent-platform"]');
+      delete from cvs where id='frontend';`);
+    for (const migration of migrations.slice(contentRestore)) db.exec(migration);
+    expect(selections(db).map((row) => row.entry_id)).toEqual([
+      "mbition",
+      "mbition-speech",
+      "dericon",
+      "slh",
+    ]);
+    expect(db.prepare("select bullets from cv_entry_picks where cv_id='own'").get()?.bullets).toBe(
+      '["type-safety","agent-platform"]',
+    );
+    expect(db.prepare("select id from cvs where id='frontend'").get()).toBeUndefined();
     expect(db.prepare("select id from cvs where is_primary").get()?.id).toBe("general");
     expect(db.prepare("select id from cvs where is_website").get()?.id).toBe("website");
     expect(db.prepare("select user_id from session where id='s1'").get()?.user_id).toBe("u1");

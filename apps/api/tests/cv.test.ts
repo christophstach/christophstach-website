@@ -96,9 +96,10 @@ describe("what anyone may read", () => {
 
     expect(await home.json()).toEqual({
       experience: [
-        { organization: "MBition GmbH (Mercedes-Benz)", from: "2023-10" },
+        { organization: "MBition GmbH (Mercedes-Benz)", from: "2026-01" },
+        { organization: "MBition GmbH (Mercedes-Benz)", from: "2023-10", to: "2025-12" },
         having({ to: "2023-10" }),
-        having({ to: "2014-11" }),
+        having({ to: "2014-09" }),
       ],
       degreeCount: 2,
       skillGroups: listWith(having({ label: "frontend" })),
@@ -247,6 +248,8 @@ describe("a CV entry", () => {
   });
 
   it("leaves every CV with a bullet it loses, and with itself", async () => {
+    sqlite.exec(`update cv_entry_picks set bullets='["php-modernization","stakeholders"]'
+      where cv_id='website' and entry_id='slh'`);
     await asOwner("PUT", "/api/admin/entries/slh?create=false", {
       ...ENTRY,
       bullets: [{ id: "stakeholders", text: "Kept." }],

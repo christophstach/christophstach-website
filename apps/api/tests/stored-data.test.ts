@@ -143,7 +143,12 @@ describe("stored data", () => {
     sqlite.exec(`update cvs set layout='{"margin":"wide"}' where id='general'`);
     const cv = await run(requireCvEffect("general"));
     expect(cv.layout).toEqual({ spacing: "normal", textSize: "normal", margin: "wide" });
-    expect(cv.experience.map((pick) => pick.id)).toEqual(["mbition", "dericon", "slh"]);
+    expect(cv.experience.map((pick) => pick.id)).toEqual([
+      "mbition",
+      "mbition-speech",
+      "dericon",
+      "slh",
+    ]);
     for (const [position, pick] of cv.experience.entries()) {
       const row = sqlite
         .prepare(
