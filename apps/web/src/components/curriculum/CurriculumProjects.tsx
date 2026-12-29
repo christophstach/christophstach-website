@@ -36,7 +36,7 @@ export function CurriculumProjects(props: { projects: CvWebsiteProject[] }) {
               <ul class={styles.projects__tech} aria-label="Technologies">
                 <For each={project.tech}>
                   {(tech) => (
-                    <li class="chip chip--accent">
+                    <li class="chip chip--neutral">
                       <CvText text={tech} />
                     </li>
                   )}

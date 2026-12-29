@@ -305,14 +305,6 @@
   list-style: none;
 }
 
-.tree__item {
-  padding: 0.1rem var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  color: var(--color-text-soft);
-}
-
 /* From tablets up, labels and tools share a line, with the tools in one aligned column. */
 @media (min-width: 40rem) {
   .tree {
