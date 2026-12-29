@@ -25,4 +25,4 @@
 
 - [x] 4.1 Look at `/` and `/curriculum` in light and dark at 320, 768 and 1440px, compare them with the live site, and confirm there is no horizontal scrolling and the text contrast clears 4.5:1.
 - [x] 4.2 Confirm the initial HTML of `/` contains the introduction and not the email address.
-- [ ] 4.3 Run `pnpm check`, `pnpm test:journey` and `openspec validate --all --strict`, and confirm all pass.
+- [x] 4.3 Run `pnpm check`, `pnpm test:journey` and `openspec validate --all --strict`, and confirm all pass.
