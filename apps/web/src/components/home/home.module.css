@@ -2,22 +2,6 @@
   padding-block: var(--space-10) var(--space-12);
 }
 
-.hero__grid {
-  /* The source photo is only 272px wide, so it stays small to stay sharp. */
-  --hero-portrait-size: 16rem;
-
-  display: grid;
-  gap: var(--space-8);
-  align-items: start;
-}
-
-@media (min-width: 56rem) {
-  .hero__grid {
-    grid-template-columns: minmax(0, 1fr) var(--hero-portrait-size);
-    gap: var(--space-10);
-  }
-}
-
 /* Terminal window */
 .terminal {
   border: 1px solid var(--color-border-strong);
@@ -42,8 +26,8 @@
 }
 
 .terminal__dots i {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: var(--radius-full);
   background-color: var(--color-border-strong);
 }
@@ -59,12 +43,25 @@
 }
 
 .terminal__body {
+  /* The source photo is only 272px wide, so it stays small to stay sharp. */
+  --hero-portrait-size: 16rem;
+
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
   padding: var(--space-6);
 }
 
 @media (min-width: 40rem) {
   .terminal__body {
     padding: var(--space-8);
+  }
+}
+
+@media (min-width: 56rem) {
+  .terminal__body {
+    grid-template-columns: minmax(0, 1fr) var(--hero-portrait-size);
+    gap: var(--space-10);
   }
 }
 
@@ -124,66 +121,51 @@
   margin-top: var(--space-8);
 }
 
-/* Portrait framed like an image preview pane. */
-.hero__figure {
-  width: 100%;
-  max-width: var(--hero-portrait-size);
-  margin: 0 auto;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  overflow: hidden;
-}
-
-@media (min-width: 56rem) {
-  .hero__figure {
-    margin: 0;
-  }
+/* Large enough for a finger, also where a button holds only an icon. */
+.hero__actions > *,
+.contact__mail > button {
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
 }
 
 .hero__portrait {
   width: 100%;
+  max-width: var(--hero-portrait-size);
   height: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
   aspect-ratio: 1;
   object-fit: cover;
   filter: grayscale(1);
 }
 
-.hero__figcaption {
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--color-border);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-/* Stat tiles */
-.stats {
+/* Result tiles */
+.results {
   padding-block: var(--space-8) 0;
 }
 
-.stats__grid {
+.results__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-3);
   margin-top: var(--space-4);
   list-style: none;
 }
 
 @media (min-width: 48rem) {
-  .stats__grid {
-    grid-template-columns: repeat(4, 1fr);
+  .results__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.stat {
+.result {
   padding: var(--space-4);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
 }
 
-.stat__value {
+.result__figure {
   display: block;
   font-family: var(--font-mono);
   font-size: var(--text-4xl);
@@ -194,22 +176,12 @@
   color: var(--color-heading);
 }
 
-.stat__unit {
-  color: var(--color-accent);
-}
-
-.stat__label {
+.result__text {
   display: block;
-  margin-top: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  color: var(--color-text-muted);
-}
-
-.stat__label::before {
-  content: "› ";
-  color: var(--color-accent);
+  margin-top: var(--space-3);
+  line-height: var(--leading-normal);
+  color: var(--color-text-soft);
+  text-wrap: pretty;
 }
 
 /* About */
@@ -360,17 +332,17 @@
   gap: var(--space-3);
 }
 
-.contact__address {
+.contact__link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-block-size: 2.75rem;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
-.contact__copy {
-  padding-block: var(--space-1-5);
+.contact__address {
+  overflow-wrap: anywhere;
 }
 
 .contact__status {
@@ -387,7 +359,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
+  gap: var(--space-1) var(--space-6);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
 }

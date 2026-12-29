@@ -28,9 +28,6 @@ it("keeps only the current page's metadata while navigating", async () => {
     loader: () =>
       Promise.resolve({
         yearsEmployed: 10,
-        companyCount: 4,
-        degreeCount: 2,
-        totalSkills: 0,
         skillGroups: [],
       }),
   });

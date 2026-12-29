@@ -4,7 +4,7 @@ import { CV_PDF_PATH } from "../../data/endpoints";
 import { IconBriefcase, IconDownload, IconSchool } from "../../components/icons";
 import { CurriculumProjects } from "../../components/curriculum/CurriculumProjects";
 import { CvTimeline } from "../../components/CvTimeline";
-import { cvDownloadVisible } from "../../data/cvs";
+import { CV_DOWNLOAD_LABEL, cvDownloadVisible } from "../../data/cvs";
 import type { PrintedCv } from "../../lib/cv";
 import styles from "../../components/curriculum/curriculum.module.css";
 
@@ -41,7 +41,7 @@ function Curriculum() {
         <div class={[styles.page__actions, "reveal"]} style={{ "animation-delay": "160ms" }}>
           <a href={CV_PDF_PATH} download class="button button--primary">
             <IconDownload size={16} />
-            Download CV (PDF)
+            {CV_DOWNLOAD_LABEL}
           </a>
         </div>
       )}

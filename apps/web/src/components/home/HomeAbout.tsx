@@ -8,20 +8,17 @@ export function HomeAbout() {
 
       <div class={styles.about__content}>
         <p>
-          At <strong>MBition (Mercedes-Benz)</strong>, I work as a Senior Software Engineer and own
-          the <strong>Python</strong> platform on which multiple Mercedes-Benz teams build and run
-          their LLM agents on <strong>Kubernetes</strong>. Its service is the cloud backend for the
-          in-car voice assistant serving several million vehicles. I re-architected it to fully
-          asynchronous Python, which cut its memory use by 50%, and rebuilt the CI/CD pipelines,
-          which took deployment from a ~2-hour manual process to an automated 15 minutes.
+          At <strong>MBition</strong>, I re-architected the agent platform from synchronous to fully
+          asynchronous <strong>Python</strong>, which removed the need for multiple worker
+          processes. I also rebuilt its CI/CD pipelines and gave every merge request its own{" "}
+          <strong>Kubernetes</strong> pod, so contributors can validate their changes.
         </p>
 
         <p>
           Before that, on the company's speech platform, I built a no-code platform for configuring
           and deploying speech applications, shipping features end-to-end in{" "}
           <strong>Vue and Nuxt</strong> with strict <strong>TypeScript</strong>. I owned code
-          quality across the team and cut build times by ~50% by consolidating multiple products
-          into a pnpm monorepo.
+          quality across the team and consolidated multiple products into a pnpm monorepo.
         </p>
 
         <p>

@@ -1,32 +1,32 @@
 import { IconArrowRight, IconBrandGithub, IconBrandLinkedin, IconDownload } from "../icons";
 import { CV_PDF_PATH } from "../../data/endpoints";
 import { SITE_OWNER } from "../../lib/site";
-import { cvDownloadVisible } from "../../data/cvs";
+import { CV_DOWNLOAD_LABEL, cvDownloadVisible } from "../../data/cvs";
 import styles from "./home.module.css";
 
-/** The terminal window with name, role and links, beside the portrait. */
 interface HomeHeroProps {
   yearsEmployed: number;
   /** The typed link to /curriculum, from the page (see there why). */
   curriculumHref: string;
 }
 
+/** The terminal window with name, role, links and the portrait. */
 export function HomeHero(props: HomeHeroProps) {
   return (
     <section class={styles.hero}>
-      <div class={styles.hero__grid}>
-        <div class={styles.terminal}>
-          <div class={styles.terminal__bar}>
-            <span class={styles.terminal__dots} aria-hidden="true">
-              {" "}
-              <i />
-              <i />
-              <i />{" "}
-            </span>
-            <span class={styles.terminal__path}>christoph@berlin: ~</span>
-          </div>
+      <div class={styles.terminal}>
+        <div class={styles.terminal__bar}>
+          <span class={styles.terminal__dots} aria-hidden="true">
+            {" "}
+            <i />
+            <i />
+            <i />{" "}
+          </span>
+          <span class={styles.terminal__path}>christoph@berlin: ~</span>
+        </div>
 
-          <div class={styles.terminal__body}>
+        <div class={styles.terminal__body}>
+          <div>
             <p class={styles.terminal__cmd}>
               <span class={styles.terminal__prompt} aria-hidden="true">
                 $
@@ -53,10 +53,11 @@ export function HomeHero(props: HomeHeroProps) {
               cat about.txt
             </p>
             <p class={styles.hero__text}>
-              Senior software engineer with a strong background in <strong>web development</strong>{" "}
-              who owned features across the full development cycle, enforced code quality and kept
-              software maintainable. Built <strong>LLM agents</strong> and worked with AI coding
-              tools. Experience across enterprise, mid-sized and startup environments.
+              At <strong>MBition (Mercedes-Benz)</strong> I own the <strong>Python</strong> platform
+              on which multiple teams build and run their <strong>LLM agents</strong>. Its service
+              is the cloud backend for the in-car voice assistant in several million vehicles. My
+              background is in <strong>web development</strong> with Vue, Nuxt, React and
+              TypeScript.
             </p>
 
             <div class={styles.hero__actions}>
@@ -66,9 +67,9 @@ export function HomeHero(props: HomeHeroProps) {
               </a>
 
               {cvDownloadVisible && (
-                <a href={CV_PDF_PATH} download class="button button--outline">
+                <a href={CV_PDF_PATH} download class="button button--outline button--icon">
                   <IconDownload size={16} />
-                  cv.pdf
+                  {CV_DOWNLOAD_LABEL}
                 </a>
               )}
 
@@ -93,9 +94,7 @@ export function HomeHero(props: HomeHeroProps) {
               </a>
             </div>
           </div>
-        </div>
 
-        <figure class={styles.hero__figure}>
           <img
             src="/images/hero.webp"
             alt="Portrait of Christoph Stach"
@@ -105,8 +104,7 @@ export function HomeHero(props: HomeHeroProps) {
             fetchpriority="high"
             class={styles.hero__portrait}
           />
-          <figcaption class={styles.hero__figcaption}>portrait.webp, 1 image rendered</figcaption>
-        </figure>
+        </div>
       </div>
     </section>
   );
