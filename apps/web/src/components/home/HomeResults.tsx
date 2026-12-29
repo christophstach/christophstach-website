@@ -8,7 +8,7 @@ const RESULTS = [
   { figure: "~50%", text: "shorter build times, with several products in one pnpm monorepo" },
 ] as const;
 
-/** Measured results of his work, each with what it measures. */
+/** Measured results of the owner's work, each with what it measures. */
 export function HomeResults() {
   return (
     <section class={[styles.results, "reveal--scroll"]}>
