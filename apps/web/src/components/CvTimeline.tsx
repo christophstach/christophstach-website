@@ -19,6 +19,22 @@ function isOngoing(to: string | undefined): boolean {
   return to === undefined || to === "";
 }
 
+/** A title that never breaks inside a hyphenated word, as in "(part-/time". */
+function TitleText(props: { text: string }) {
+  return (
+    <For each={props.text.split(/(\[[^\]]+\]\([^)\s]+\)|[^\s-]+(?:-[^\s-]+)+)/u)}>
+      {(part, index) =>
+        // Every second part is what the pattern matched: a link, or a hyphenated word.
+        index() % 2 === 1 && !part.startsWith("[") ? (
+          <span class={styles.timeline__word}>{part}</span>
+        ) : (
+          <CvText text={part} />
+        )
+      }
+    </For>
+  );
+}
+
 export function CvTimeline(props: CvTimelineProps) {
   return (
     <ol class={styles.timeline}>
@@ -35,7 +51,7 @@ export function CvTimeline(props: CvTimelineProps) {
             </span>
 
             <h3 class={styles.timeline__title}>
-              <CvText text={entry.title} />{" "}
+              <TitleText text={entry.title} />{" "}
               <span class={styles.timeline__organization}>
                 @ <CvText text={entry.organization} />
               </span>

@@ -385,7 +385,7 @@ Hierarchy is established primarily through **tonal stepping** (`--color-bg` → 
 - **Accent Glow (`--glow-accent`):**
   - Light: `0 0 0.35em color-mix(in srgb, var(--color-accent) 20%, transparent)`
   - Dark: `0 0 0.4em color-mix(in srgb, var(--color-accent) 55%, transparent)`
-  - Used strictly on `.button--primary:hover` and the active `.timeline__marker--current` node.
+  - Used strictly on `.button--primary:hover`.
 - **Paper Sheet Shadow (`--color-paper-shadow`):**
   - Light: `0 1px 2px rgb(11 21 20 / 0.06), 0 12px 32px -12px rgb(11 21 20 / 0.18)`
   - Dark: `0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.6)`
@@ -456,7 +456,7 @@ Shared primitives live in `@packages/ui/src/styles/components.css`, `@packages/u
 ### Signature Components & Icons
 
 - **Hero Terminal Window (`.terminal`):** Elevated `--color-surface` frame (`--shadow-lg`, `4px` radius) with a `--color-bg` title bar, three status dots (first in `--color-accent`), monospace path, `$` command prompts, and a paired grayscale square portrait pane.
-- **CV Timeline (`CvTimeline`):** Dashed left rail (`--color-border-strong`), `2rem` square markers (`2px` radius, current role highlighted in `--color-accent` with `--glow-accent`), monospace metadata separated by `//`, and `+` prefixed bullets.
+- **CV Timeline (`CvTimeline`):** Dashed left rail (`--color-border-strong`), `2rem` square markers (`2px` radius, current role filled with `--color-accent`), monospace metadata separated by `//`, and bullets with a muted `+`. Hyphenated words in a title stay on one line.
 - **A4 Print Document (`.cv-paper`):** Fixed-light document rendered by `CvDocument` and `CoverLetterDocument` using layout steps (`--cv-space`, `--cv-scale`) and CSS pagination rules (`break-inside: avoid`, `break-after: avoid`).
 - **Icons:** Inlined Tabler SVG paths in `@packages/ui/src/components/icons.tsx`—no runtime icon library ships. Decorative icons carry `aria-hidden="true"`.
 

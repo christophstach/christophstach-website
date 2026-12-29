@@ -22,6 +22,11 @@
   gap: var(--space-2) var(--space-4);
 }
 
+/* The browser would make <small> smaller than the links beside it. */
+.meta small {
+  font-size: inherit;
+}
+
 .legal {
   display: flex;
   align-items: center;
