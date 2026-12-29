@@ -17,7 +17,7 @@
 
 .timeline__marker {
   position: absolute;
-  top: 0.1rem;
+  top: 0.125rem;
   left: -1rem;
   display: flex;
   align-items: center;
@@ -35,9 +35,6 @@
   background-color: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-contrast);
-  box-shadow:
-    0 0 0 5px var(--color-bg),
-    var(--glow-accent);
 }
 
 .timeline__title {
@@ -45,6 +42,11 @@
   font-size: var(--text-lg);
   font-weight: var(--font-semibold);
   line-height: var(--leading-snug);
+}
+
+/* Moves to the next line whole, and still wraps inside where it is wider than one. */
+.timeline__word {
+  display: inline-block;
 }
 
 .timeline__organization {
@@ -97,7 +99,7 @@
   position: absolute;
   left: 0;
   font-family: var(--font-mono);
-  color: var(--color-accent);
+  color: var(--color-text-muted);
 }
 
 .timeline__links {
