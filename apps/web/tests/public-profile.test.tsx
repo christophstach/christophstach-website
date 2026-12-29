@@ -23,7 +23,7 @@ function renderContact() {
   ));
 }
 
-it("introduces him with his current work", () => {
+it("introduces the owner with their current work", () => {
   const { container } = render(() => <HomeHero yearsEmployed={10} curriculumHref="/curriculum" />);
 
   expect(container).toHaveTextContent("At MBition (Mercedes-Benz) I own the Python platform");
