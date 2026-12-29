@@ -17,8 +17,7 @@
   "dependencies": {
     "@christophstach/contracts": "workspace:*",
     "@christophstach/ui": "workspace:*",
-    "@fontsource/ibm-plex-sans": "5.3.1",
-    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/epilogue": "5.3.0",
     "@solidjs/web": "2.0.6",
     "@tanstack/query-core": "5.108.9",
     "@tanstack/solid-router": "2.0.0-rc.12",

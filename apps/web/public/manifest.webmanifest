@@ -4,8 +4,8 @@
   "description": "Christoph Stach — Senior Software Engineer based in Berlin.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080b0a",
-  "theme_color": "#087a5e",
+  "background_color": "#fefdfb",
+  "theme_color": "#fefdfb",
   "icons": [
     {
       "src": "/favicon.svg",

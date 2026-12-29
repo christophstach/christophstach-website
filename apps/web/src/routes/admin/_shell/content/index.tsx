@@ -12,7 +12,6 @@ function AdminContent() {
       <AdminMeta title="Content · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/content</p>
           <h1 class="admin-head__title">Content</h1>
           <p class="admin-head__sub">
             What every CV picks from. A change here reaches every CV that prints it.
@@ -26,7 +25,7 @@ function AdminContent() {
         <section class="panel" aria-labelledby="panel-pages">
           <header class="panel__head">
             <h2 id="panel-pages" class="panel__title">
-              pages
+              Pages
             </h2>
           </header>
           <ul class="panel__rows">

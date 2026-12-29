@@ -28,6 +28,7 @@ it("keeps only the current page's metadata while navigating", async () => {
     loader: () =>
       Promise.resolve({
         yearsEmployed: 10,
+        career: { bars: [], years: [] },
         skillGroups: [],
       }),
   });

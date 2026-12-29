@@ -1,11 +1,4 @@
-import {
-  IconArrowRight,
-  IconBrandGithub,
-  IconBrandLinkedin,
-  IconCopy,
-  IconDownload,
-  IconMail,
-} from "../icons";
+import { IconBrandGithub, IconBrandLinkedin, IconCopy, IconDownload, IconMail } from "../icons";
 import { Show, createSignal, onSettled } from "solid-js";
 import { CV_DOWNLOAD_LABEL, cvDownloadVisible } from "../../data/cvs";
 import { resolveOwnerEmail } from "../../lib/site";
@@ -18,7 +11,7 @@ export interface HomeContactCtaProps {
   cvPdfHref: string;
 }
 
-/** Quiet, terminal-styled recruiter closing CTA with direct contact and CV links. */
+/** The end of the page, on ink: email first, then the other ways to continue. */
 export function HomeContactCta(props: HomeContactCtaProps) {
   const [revealed, setRevealed] = createSignal<string | null>(null);
   const [status, setStatus] = createSignal<"idle" | "copied" | "error">("idle");
@@ -67,96 +60,96 @@ export function HomeContactCta(props: HomeContactCtaProps) {
   };
 
   return (
-    <section class={[styles.contact, "reveal--scroll"]} aria-labelledby="home-contact-heading">
-      <h2 id="home-contact-heading" class="section-label">
-        contact
-      </h2>
-
-      <div class={styles.contact__card}>
-        <p class={styles.contact__lead}>
-          Full work history, downloadable CV, or direct contact by email.
-        </p>
-
-        <div class={styles.contact__mail}>
-          <Show
-            when={revealed()}
-            fallback={
-              <button
-                type="button"
-                class="button button--outline button--icon"
-                onClick={revealEmail}
-              >
-                <IconMail size={16} />
-                Reveal email
-              </button>
-            }
-          >
-            {(email) => (
-              <a
-                href={`mailto:${email()}`}
-                class={["text-link", styles.contact__link, styles.contact__address]}
-              >
-                <IconMail size={16} />
-                {email()}
-              </a>
-            )}
-          </Show>
-
-          <button
-            type="button"
-            class="button button--outline button--icon"
-            onClick={() => {
-              void copyEmail();
-            }}
-          >
-            <IconCopy size={16} />
-            {status() === "copied" ? "Copied" : "Copy email"}
-          </button>
-
-          <span
-            class={[
-              styles.contact__status,
-              { [styles["contact__status--error"] ?? ""]: status() === "error" },
-            ]}
-            role="status"
-            aria-live="polite"
-          >
-            {statusMessage()}
-          </span>
+    <section class={["on-ink", styles.contact]} aria-labelledby="home-contact-heading">
+      <div class={["container", styles.contact__inner]}>
+        <div>
+          <h2 id="home-contact-heading" class={styles.contact__title}>
+            Write to me
+          </h2>
+          <p class={styles.lead}>Full work history, downloadable CV, or direct contact by email.</p>
         </div>
 
-        <div class={styles.contact__actions}>
-          <a href={props.curriculumHref} class={["text-link", styles.contact__link]}>
-            ./curriculum
-            <IconArrowRight size={16} />
-          </a>
+        <div>
+          <div class={styles.contact__mail}>
+            <Show
+              when={revealed()}
+              fallback={
+                <button
+                  type="button"
+                  class="button button--outline button--large button--icon"
+                  onClick={revealEmail}
+                >
+                  <IconMail size={20} />
+                  Reveal email
+                </button>
+              }
+            >
+              {(email) => (
+                <a
+                  href={`mailto:${email()}`}
+                  class={["text-link", styles.contact__link, styles.contact__address]}
+                >
+                  <IconMail size={20} />
+                  {email()}
+                </a>
+              )}
+            </Show>
 
-          <Show when={cvDownloadVisible && props.cvPdfHref !== ""}>
-            <a href={props.cvPdfHref} download class={["text-link", styles.contact__link]}>
-              <IconDownload size={16} />
-              {CV_DOWNLOAD_LABEL}
+            <button
+              type="button"
+              class="button button--outline button--large button--icon"
+              onClick={() => {
+                void copyEmail();
+              }}
+            >
+              <IconCopy size={20} />
+              {status() === "copied" ? "Copied" : "Copy email"}
+            </button>
+
+            <span
+              class={[
+                styles.contact__status,
+                { [styles["contact__status--error"] ?? ""]: status() === "error" },
+              ]}
+              role="status"
+              aria-live="polite"
+            >
+              {statusMessage()}
+            </span>
+          </div>
+
+          <div class={styles.contact__actions}>
+            <a href={props.curriculumHref} class={["text-link", styles.contact__link]}>
+              Curriculum
             </a>
-          </Show>
 
-          <a
-            href={props.linkedinUrl}
-            target="_blank"
-            rel="noopener"
-            class={["text-link", styles.contact__link]}
-          >
-            <IconBrandLinkedin size={16} />
-            LinkedIn
-          </a>
+            <Show when={cvDownloadVisible && props.cvPdfHref !== ""}>
+              <a href={props.cvPdfHref} download class={["text-link", styles.contact__link]}>
+                <IconDownload size={20} />
+                {CV_DOWNLOAD_LABEL}
+              </a>
+            </Show>
 
-          <a
-            href={props.githubUrl}
-            target="_blank"
-            rel="noopener"
-            class={["text-link", styles.contact__link]}
-          >
-            <IconBrandGithub size={16} />
-            GitHub
-          </a>
+            <a
+              href={props.linkedinUrl}
+              target="_blank"
+              rel="noopener"
+              class={["text-link", styles.contact__link]}
+            >
+              <IconBrandLinkedin size={20} />
+              LinkedIn
+            </a>
+
+            <a
+              href={props.githubUrl}
+              target="_blank"
+              rel="noopener"
+              class={["text-link", styles.contact__link]}
+            >
+              <IconBrandGithub size={20} />
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </section>

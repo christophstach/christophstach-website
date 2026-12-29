@@ -44,17 +44,17 @@ function Heading(props: PicksProps) {
       </header>
       <div class={styles.picks__fields}>
         <label class="field">
-          <span class="field__label">role</span>
+          <span class="field__label">Role</span>
           <input {...bind("role")} class="input" />
           <span class="field__hint">The line under your name. Empty prints none.</span>
         </label>
         <label class="field field--wide">
-          <span class="field__label">summary</span>
+          <span class="field__label">Summary</span>
           <textarea {...bind("summary")} class="input" rows="2" />
           <span class="field__hint">One line under the role. Empty prints none.</span>
         </label>
         <label class="field field--wide">
-          <span class="field__label">core technologies</span>
+          <span class="field__label">Core technologies</span>
           <textarea
             value={props.form.coreTechnologies.join(", ")}
             onInput={(event) => {

@@ -6,12 +6,15 @@ import { HomeContactCta } from "../../components/home/HomeContactCta";
 import { HomeHero } from "../../components/home/HomeHero";
 import { HomeResults } from "../../components/home/HomeResults";
 import { HomeStack } from "../../components/home/HomeStack";
+import { type Career, careerChart } from "../../lib/career";
 import { monthsBetween } from "../../lib/format";
 import { paths } from "../../lib/paths";
 import { SITE_OWNER } from "../../lib/site";
 
 interface HomeData {
   yearsEmployed: number;
+  /** The website CV's jobs and degrees, as /curriculum lists them. */
+  career: Career;
   skillGroups: SkillGroup[];
 }
 
@@ -19,7 +22,10 @@ async function getHomeData(): Promise<HomeData> {
   "use server";
 
   const { callApi } = await import("../../server/private-api");
-  const { experience, skillGroups } = await callApi((api) => api.publicData.home());
+  const [{ experience, skillGroups }, cv] = await Promise.all([
+    callApi((api) => api.publicData.home()),
+    callApi((api) => api.publicData.websiteCv()),
+  ]);
   const monthsEmployed = experience.reduce(
     (sum, entry) => sum + monthsBetween(entry.from, entry.to),
     0,
@@ -28,6 +34,7 @@ async function getHomeData(): Promise<HomeData> {
 
   return {
     yearsEmployed,
+    career: careerChart(cv.experience, cv.education, new Date().toISOString().slice(0, 7)),
     skillGroups,
   };
 }
@@ -36,8 +43,12 @@ function Home() {
   const data = Route.useLoaderData();
 
   return (
-    <div class="container">
-      <HomeHero yearsEmployed={data().yearsEmployed} curriculumHref={paths.curriculum()} />
+    <>
+      <HomeHero
+        yearsEmployed={data().yearsEmployed}
+        career={data().career}
+        curriculumHref={paths.curriculum()}
+      />
       <HomeResults />
       <HomeAbout />
       <HomeStack skills={data().skillGroups} />
@@ -47,7 +58,7 @@ function Home() {
         curriculumHref={paths.curriculum()}
         cvPdfHref={CV_PDF_PATH}
       />
-    </div>
+    </>
   );
 }
 

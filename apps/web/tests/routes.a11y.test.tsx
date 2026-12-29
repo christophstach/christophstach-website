@@ -9,6 +9,7 @@ import { HomeContactCta } from "../src/components/home/HomeContactCta.tsx";
 import { HomeHero } from "../src/components/home/HomeHero.tsx";
 import { HomeResults } from "../src/components/home/HomeResults.tsx";
 import { HomeStack } from "../src/components/home/HomeStack.tsx";
+import { careerChart } from "../src/lib/career.ts";
 import { SITE_OWNER } from "../src/lib/site.ts";
 import { createAppRouter } from "../src/router.ts";
 
@@ -45,7 +46,24 @@ describe("Route & component WCAG accessibility (axe-core)", () => {
   it("renders home page sections and interactive widgets with zero axe violations", async () => {
     const { container, unmount } = render(() => (
       <main>
-        <HomeHero yearsEmployed={10} curriculumHref="/curriculum" />
+        <HomeHero
+          yearsEmployed={10}
+          curriculumHref="/curriculum"
+          career={careerChart(
+            [
+              { id: "now", title: "Engineer", organization: "Acme", from: "2023-10" },
+              {
+                id: "before",
+                title: "Developer",
+                organization: "Initech",
+                from: "2016-12",
+                to: "2023-10",
+              },
+            ],
+            [],
+            "2026-12",
+          )}
+        />
         <HomeResults />
         <HomeAbout />
         <HomeStack

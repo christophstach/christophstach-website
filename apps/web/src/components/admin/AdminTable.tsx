@@ -828,7 +828,7 @@ function AdminTable<T>(props: AdminTableProps<T>): JSX.Element {
           {/* Phones have no header row to click, so sorting moves into a select. */}
           <Show when={sortable().length > 0}>
             <label class={["field", styles["table__sort-select"]]}>
-              <span class="field__label">sort by</span>
+              <span class="field__label">Sort by</span>
               <select
                 class="input"
                 onChange={(event) => {
@@ -931,7 +931,7 @@ function AdminTable<T>(props: AdminTableProps<T>): JSX.Element {
                 </th>
               </Show>
               <Show when={props.reorder !== undefined}>
-                <th scope="col" class={styles.table__head} aria-label="move" />
+                <th scope="col" class={styles.table__head} aria-label="Move" />
               </Show>
               <For each={props.columns} keyed={(column) => column.id}>
                 {(column) => (
@@ -1111,7 +1111,7 @@ function AdminTable<T>(props: AdminTableProps<T>): JSX.Element {
       <footer class={styles.table__foot}>
         <p role="status">
           <Show when={pageCount() > 1}>
-            {`${pageStart() + 1}–${pageStart() + visible().length} · `}
+            {`Rows ${pageStart() + 1}–${pageStart() + visible().length}, `}
           </Show>
           {narrowed()
             ? `${shown().length} of ${tabRows().length} ${noun(tabRows().length)}`

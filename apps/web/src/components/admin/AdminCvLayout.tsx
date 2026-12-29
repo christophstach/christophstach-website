@@ -15,7 +15,7 @@ interface Control<Field extends Key> {
 
 const SPACING: Control<"spacing"> = {
   key: "spacing",
-  label: "spacing",
+  label: "Spacing",
   hint: "gaps, line height",
   steps: [
     ["compact", "compact"],
@@ -27,7 +27,7 @@ const SPACING: Control<"spacing"> = {
 
 const TEXT_SIZE: Control<"textSize"> = {
   key: "textSize",
-  label: "text size",
+  label: "Text size",
   hint: "pt",
   steps: [
     ["small", "9.5"],
@@ -39,7 +39,7 @@ const TEXT_SIZE: Control<"textSize"> = {
 
 const MARGIN: Control<"margin"> = {
   key: "margin",
-  label: "page margin",
+  label: "Page margin",
   hint: "mm",
   steps: [
     ["narrow", "18"],

@@ -1,44 +1,33 @@
 .error {
-  padding-block: var(--space-16);
+  display: grid;
+  align-content: center;
+  min-height: 60svh;
+  padding-block: var(--space-section-s);
 }
 
 .heading {
-  margin-top: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+  font-size: var(--text-title);
   font-weight: var(--font-bold);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
-  color: var(--color-heading);
-}
-
-.shell {
-  margin-top: var(--space-6);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.prompt {
-  color: var(--color-accent);
-  font-weight: var(--font-bold);
-}
-
-.path {
-  color: var(--color-text-soft);
 }
 
 .message {
   max-width: var(--content-max);
-  margin-top: var(--space-2);
+  margin-top: var(--space-6);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.path {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-soft);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-8);
+  margin-top: var(--space-10);
 }

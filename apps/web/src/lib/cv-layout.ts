@@ -39,7 +39,7 @@ function layoutWarnings(fills: number[]): string[] {
 /** A one-line page status for the admin overview, from the last page check. */
 function pageStatus(fills: number[]): { tone: "ok" | "warn" | "none"; text: string } {
   if (fills.length === 0) {
-    return { tone: "none", text: "not checked" };
+    return { tone: "none", text: "Not checked" };
   }
 
   const [warning] = layoutWarnings(fills);
@@ -48,7 +48,7 @@ function pageStatus(fills: number[]): { tone: "ok" | "warn" | "none"; text: stri
     return { tone: "warn", text: warning.split(":")[0]?.replace(/\.$/u, "") ?? warning };
   }
 
-  return { tone: "ok", text: `${fills.length} ${fills.length === 1 ? "page" : "pages"} · fits` };
+  return { tone: "ok", text: `Fits on ${fills.length} ${fills.length === 1 ? "page" : "pages"}` };
 }
 
 /** What looks off in a cover letter with these page fills: it should fit on one page. */
@@ -59,12 +59,12 @@ function letterWarnings(fills: number[]): string[] {
 /** A one-line page status for the list of cover letters, from the last page check. */
 function letterStatus(fills: number[]): { tone: "ok" | "warn" | "none"; text: string } {
   if (fills.length === 0) {
-    return { tone: "none", text: "not checked" };
+    return { tone: "none", text: "Not checked" };
   }
 
   return fills.length > 1
     ? { tone: "warn", text: `${fills.length} pages` }
-    : { tone: "ok", text: "1 page · fits" };
+    : { tone: "ok", text: "Fits on 1 page" };
 }
 
 export { layoutWarnings, letterStatus, letterWarnings, pageStatus, percent };

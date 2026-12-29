@@ -1,6 +1,5 @@
 .entry__used {
   margin-left: var(--space-2);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
@@ -51,7 +50,6 @@
 }
 
 .bullet__meta {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }

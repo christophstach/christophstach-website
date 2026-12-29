@@ -2,14 +2,31 @@
 
 @layer utilities {
   .container {
+    width: 100%;
     max-width: var(--container-max);
     margin-inline: auto;
-    padding-inline: var(--space-4);
+    padding-inline: var(--space-5);
   }
 
   @media (min-width: 40rem) {
     .container {
-      padding-inline: var(--space-6);
+      padding-inline: var(--space-8);
     }
+  }
+
+  @media (min-width: 64rem) {
+    .container {
+      padding-inline: var(--space-16);
+    }
+  }
+
+  /* For screen readers only. */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

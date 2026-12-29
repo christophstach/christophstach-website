@@ -110,7 +110,7 @@ function Bullets(props: BulletsProps) {
 
   return (
     <AdminFormSection
-      title="bullets"
+      title="Bullets"
       description="Cvs pick bullets one by one. Drag to set the order new picks start with."
       single
     >
@@ -217,7 +217,7 @@ function Links(props: { form: EntryForm; setForm: SetForm }) {
   };
 
   return (
-    <AdminFormSection title="links" description="Shown under the entry, e.g. a thesis." single>
+    <AdminFormSection title="Links" description="Shown under the entry, e.g. a thesis." single>
       <Show when={props.form.links.length > 0}>
         <ul class="form-rows">
           <For each={props.form.links}>

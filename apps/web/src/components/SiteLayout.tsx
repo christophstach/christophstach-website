@@ -2,6 +2,7 @@ import { AppFooter } from "./AppFooter";
 import { AppHeader } from "./AppHeader";
 import type { ParentProps } from "solid-js";
 import styles from "./SiteLayout.module.css";
+import careerChartStyles from "./home/CareerChart.module.css";
 import cvTextStyles from "./CvText.module.css";
 import cvTimelineStyles from "./CvTimeline.module.css";
 import curriculumStyles from "./curriculum/curriculum.module.css";
@@ -30,4 +31,10 @@ export function SiteLayout(props: ParentProps) {
  * The "use server" pages never reach the client build, and the build leaves
  * out a stylesheet nothing in it uses; listed here, theirs ship with the chrome.
  */
-export const SERVER_PAGE_STYLES = [homeStyles, curriculumStyles, cvTimelineStyles, cvTextStyles];
+export const SERVER_PAGE_STYLES = [
+  homeStyles,
+  careerChartStyles,
+  curriculumStyles,
+  cvTimelineStyles,
+  cvTextStyles,
+];

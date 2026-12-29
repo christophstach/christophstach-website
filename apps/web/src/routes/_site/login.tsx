@@ -44,10 +44,10 @@ function Login() {
       {/* A plain link: the OAuth route is a server handler, not an app page. */}
       <a
         href={GOOGLE_SIGN_IN_PATH}
-        class={["button button--primary", styles.login__action]}
+        class={["button button--primary button--large", styles.login__action]}
         rel="external"
       >
-        <IconBrandGoogle size={16} />
+        <IconBrandGoogle size={20} />
         Sign in with Google
       </a>
 

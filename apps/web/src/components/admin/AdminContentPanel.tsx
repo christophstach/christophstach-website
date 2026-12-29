@@ -15,21 +15,21 @@ export function AdminContentPanel() {
     return [
       {
         to: paths.admin.content.experience(),
-        label: "experience",
+        label: "Experience",
         count: inSection("experience").length,
       },
       {
         to: paths.admin.content.education(),
-        label: "education",
+        label: "Education",
         count: inSection("education").length,
       },
       {
         to: paths.admin.content.experience(),
-        label: "bullets",
+        label: "Bullets",
         count: entries.reduce((sum, entry) => sum + entry.bullets.length, 0),
       },
-      { to: paths.admin.content.skills(), label: "skill groups", count: skills.length },
-      { to: paths.admin.content.projects(), label: "projects", count: projects().length },
+      { to: paths.admin.content.skills(), label: "Skill groups", count: skills.length },
+      { to: paths.admin.content.projects(), label: "Projects", count: projects().length },
     ];
   };
 
@@ -37,7 +37,7 @@ export function AdminContentPanel() {
     <section class="panel" aria-labelledby="panel-content">
       <header class="panel__head">
         <h2 id="panel-content" class="panel__title">
-          content
+          Content
         </h2>
       </header>
 

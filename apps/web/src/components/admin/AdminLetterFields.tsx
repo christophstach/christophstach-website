@@ -59,13 +59,13 @@ export function AdminLetterFields(props: AdminLetterFieldsProps) {
 
   return (
     <div class="panels">
-      <AdminFormSection title="in the admin" description="Only you see these, never the letter.">
+      <AdminFormSection title="In the admin" description="Only you see these, never the letter.">
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input {...bind("label")} class="input" required />
         </label>
         <label class="field">
-          <span class="field__label">application</span>
+          <span class="field__label">Application</span>
           {/* `selected` on the options: see the CV select in /admin/cvs. */}
           <select
             class="input"
@@ -96,14 +96,14 @@ export function AdminLetterFields(props: AdminLetterFieldsProps) {
           </span>
         </label>
         <label class="field field--wide">
-          <span class="field__label">note</span>
+          <span class="field__label">Note</span>
           <textarea {...bind("note")} class="input" rows="2" />
         </label>
       </AdminFormSection>
 
-      <AdminFormSection title="letter" description="A blank line starts a new paragraph.">
+      <AdminFormSection title="Letter" description="A blank line starts a new paragraph.">
         <label class="field">
-          <span class="field__label">language</span>
+          <span class="field__label">Language</span>
           <select
             class="input"
             onChange={(event) => {
@@ -126,11 +126,11 @@ export function AdminLetterFields(props: AdminLetterFieldsProps) {
           </select>
         </label>
         <label class="field">
-          <span class="field__label">date</span>
+          <span class="field__label">Date</span>
           <input {...bind("letterDate")} class="input" type="date" />
         </label>
         <label class="field field--wide">
-          <span class="field__label">recipient</span>
+          <span class="field__label">Recipient</span>
           <textarea
             {...bind("recipient")}
             class="input"
@@ -139,19 +139,19 @@ export function AdminLetterFields(props: AdminLetterFieldsProps) {
           />
         </label>
         <label class="field field--wide">
-          <span class="field__label">subject</span>
+          <span class="field__label">Subject</span>
           <input {...bind("subject")} class="input" />
         </label>
         <label class="field field--wide">
-          <span class="field__label">salutation</span>
+          <span class="field__label">Salutation</span>
           <input {...bind("salutation")} class="input" />
         </label>
         <label class="field field--wide">
-          <span class="field__label">text</span>
+          <span class="field__label">Text</span>
           <textarea {...bind("body")} class="input" rows="14" />
         </label>
         <label class="field field--wide">
-          <span class="field__label">closing</span>
+          <span class="field__label">Closing</span>
           <input {...bind("closing")} class="input" />
         </label>
       </AdminFormSection>

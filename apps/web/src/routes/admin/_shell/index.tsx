@@ -57,19 +57,19 @@ function Figures() {
         class={[styles.figure, due() > 0 ? styles["figure--warn"] : undefined]}
       >
         <span class={styles.figure__value}>{due()}</span>
-        <span class={styles.figure__label}>next steps due</span>
+        <span class={styles.figure__label}>Next steps due</span>
       </a>
       <a href={paths.admin.applications({ status: "applied" })} class={styles.figure}>
         <span class={styles.figure__value}>{count("applied")}</span>
-        <span class={styles.figure__label}>applications sent</span>
+        <span class={styles.figure__label}>Applications sent</span>
       </a>
       <a href={paths.admin.applications({ status: "preparing" })} class={styles.figure}>
         <span class={styles.figure__value}>{count("preparing")}</span>
-        <span class={styles.figure__label}>in preparation</span>
+        <span class={styles.figure__label}>In preparation</span>
       </a>
       <a href={paths.admin.postings()} class={styles.figure}>
         <span class={styles.figure__value}>{goodFits()}</span>
-        <span class={styles.figure__label}>good fits to decide on</span>
+        <span class={styles.figure__label}>Good fits to decide on</span>
       </a>
     </div>
   );
@@ -119,7 +119,7 @@ function TodayPanel() {
     <section class="panel" aria-labelledby="panel-today">
       <header class="panel__head">
         <h2 id="panel-today" class="panel__title">
-          today
+          Today
         </h2>
       </header>
 
@@ -222,7 +222,7 @@ function WeeklyPanel() {
   });
   const labelOf = (id: string) =>
     collectors().find((collector) => collector.id === id)?.label ??
-    (id === "" ? "added by hand" : id);
+    (id === "" ? "Added by hand" : id);
   // The legend: the top collectors with their colors, then the rest as one.
   const series = createMemo(() => {
     const byCollector = new Map<string, number>();
@@ -245,7 +245,7 @@ function WeeklyPanel() {
 
     return rest === 0
       ? top
-      : [...top, { key: OTHER_KEY, label: "other", count: rest, fill: OTHER_FILL }];
+      : [...top, { key: OTHER_KEY, label: "Other", count: rest, fill: OTHER_FILL }];
   });
   // A collector's key in the chart: its own if it has a color, else "other".
   const keyOf = (id: string) => (series().some((entry) => entry.key === id) ? id : OTHER_KEY);
@@ -288,7 +288,7 @@ function WeeklyPanel() {
     <section class="panel" aria-labelledby="panel-weekly">
       <header class="panel__head">
         <h2 id="panel-weekly" class="panel__title">
-          postings per week
+          Postings per week
         </h2>
         <span class={["panel__end", styles.chart__total]}>
           {`${total()} in ${CHART_WEEKS} weeks`}
@@ -362,29 +362,29 @@ function ActivityPanel() {
   const stats = () => [
     {
       to: paths.admin.postings(),
-      label: "postings found",
+      label: "Postings found",
       count: postings().filter((posting) => posting.createdAt >= since).length,
     },
     {
       to: paths.admin.postings.scoring(),
-      label: "scored",
+      label: "Scored",
       count: postings().filter((posting) => (posting.score?.scoredAt ?? "") >= since).length,
     },
     {
       to: paths.admin.postings.scoring(),
-      label: "ad texts found",
+      label: "Ad texts found",
       count: postings().filter(
         (posting) => posting.adTextUrl !== "" && posting.adTextCheckedAt >= since,
       ).length,
     },
     {
       to: paths.admin.applications(),
-      label: "applications sent",
+      label: "Applications sent",
       count: applications().filter((application) => application.appliedOn >= sinceDay).length,
     },
     {
       to: paths.admin.applications(),
-      label: "history steps",
+      label: "History steps",
       count: applications().reduce(
         (sum, application) =>
           sum + application.events.filter((event) => event.date >= sinceDay).length,
@@ -398,7 +398,7 @@ function ActivityPanel() {
       <header class="panel__head">
         <h2 id="panel-activity" class="panel__title">
           {/* One string: a constant between text renders differently on server and client. */}
-          {`last ${ACTIVITY_DAYS} days`}
+          {`Last ${ACTIVITY_DAYS} days`}
         </h2>
       </header>
 
@@ -431,7 +431,7 @@ function PostingsPanel() {
     <section class="panel" aria-labelledby="panel-postings">
       <header class="panel__head">
         <h2 id="panel-postings" class="panel__title">
-          postings
+          Postings
         </h2>
         <a href={paths.admin.postings()} class={["text-link panel__end", styles["add-link"]]}>
           All {postings().length} postings
@@ -456,8 +456,8 @@ function PostingsPanel() {
         <a href={paths.admin.postings()} class="text-link">
           {fresh()} new {fresh() === 1 ? "posting" : "postings"}
         </a>{" "}
-        to sort out · {dueForScore()} due for scoring ·{" "}
-        {`${scoredToday(postings())} of ${FREE_SCORES_PER_DAY} free scores used today`}
+        to sort out, {dueForScore()} due for scoring.{" "}
+        {`${scoredToday(postings())} of ${FREE_SCORES_PER_DAY} free scores used today.`}
       </p>
 
       <Show when={best().length > 0} fallback={<p class="panel__empty">No scored postings yet.</p>}>
@@ -492,13 +492,13 @@ function PostingsPanel() {
 
 function cvStatus(cv: { id: string; pageFills: number[] }) {
   return cvChecks.running().includes(cv.id)
-    ? { tone: "none" as const, text: "checking pages…" }
+    ? { tone: "none" as const, text: "Checking pages…" }
     : pageStatus(cv.pageFills);
 }
 
 function letterRowStatus(letter: { id: string; pageFills: number[] }) {
   return letterChecks.running().includes(letter.id)
-    ? { tone: "none" as const, text: "checking pages…" }
+    ? { tone: "none" as const, text: "Checking pages…" }
     : letterStatus(letter.pageFills);
 }
 
@@ -518,7 +518,7 @@ function CvsPanel() {
     <section class="panel" aria-labelledby="panel-cvs">
       <header class="panel__head">
         <h2 id="panel-cvs" class="panel__title">
-          cvs
+          CVs
         </h2>
         <a
           href={paths.admin.cvs({ new: "1" })}
@@ -581,7 +581,7 @@ function ApplicationsPanel() {
     <section class="panel" aria-labelledby="panel-applications">
       <header class="panel__head">
         <h2 id="panel-applications" class="panel__title">
-          applications
+          Applications
         </h2>
         <Show when={hasMore()}>
           <a href={paths.admin.applications()} class={["text-link panel__end", styles["add-link"]]}>
@@ -625,7 +625,7 @@ function ApplicationsPanel() {
                         </span>
                       }
                     >
-                      <span class="admin-status admin-status--warn">due</span>
+                      <span class="admin-status admin-status--warn">Due</span>
                     </Show>
                   </span>
                   <span class="panel-row__meta">{nextStepText(application)}</span>
@@ -648,7 +648,7 @@ function LettersPanel() {
     <section class="panel" aria-labelledby="panel-letters">
       <header class="panel__head">
         <h2 id="panel-letters" class="panel__title">
-          cover letters
+          Cover letters
         </h2>
         <Show when={hasMore()}>
           <a
@@ -702,7 +702,6 @@ function AdminOverview() {
       <AdminMeta title="Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin</p>
           <h1 class="admin-head__title">Overview</h1>
           <p class="admin-head__sub">
             What's due, which jobs fit, what the CVs are built from, and how they print.
@@ -712,15 +711,20 @@ function AdminOverview() {
 
       <Figures />
 
-      <div class="panels">
-        <TodayPanel />
-        <ApplicationsPanel />
-        <PostingsPanel />
-        <WeeklyPanel />
-        <ActivityPanel />
-        <AdminContentPanel />
-        <CvsPanel />
-        <LettersPanel />
+      {/* What asks for something, then what is good to know. */}
+      <div class={styles.columns}>
+        <div class={styles.column}>
+          <TodayPanel />
+          <ApplicationsPanel />
+          <PostingsPanel />
+          <WeeklyPanel />
+        </div>
+        <div class={styles.column}>
+          <ActivityPanel />
+          <AdminContentPanel />
+          <CvsPanel />
+          <LettersPanel />
+        </div>
       </div>
     </div>
   );

@@ -10,8 +10,8 @@ const HOME_PATHS = ["/", CV_HOME_API_PATH];
 /** Cached public files that show the primary CV. */
 const PRIMARY_PATHS = [CV_PDF_PATH];
 
-/** Cached public page and data that show the website CV. */
-const WEBSITE_PATHS = ["/curriculum", CV_WEBSITE_API_PATH];
+/** Cached public pages and data that show the website CV; the home page draws its career. */
+const WEBSITE_PATHS = ["/", "/curriculum", CV_WEBSITE_API_PATH];
 
 /** Dynamic sitemap reflecting public CV update timestamps. */
 const SITEMAP_PATH = "/sitemap.xml";
@@ -25,7 +25,7 @@ function publicPaths({ primary, website }: { primary: boolean; website: boolean 
 
 /** Every cached public page, file and data endpoint: CV content changes can reach all of them. */
 function allPublicPaths() {
-  return [...HOME_PATHS, ...WEBSITE_PATHS, ...PRIMARY_PATHS, SITEMAP_PATH];
+  return [...new Set([...HOME_PATHS, ...WEBSITE_PATHS, ...PRIMARY_PATHS, SITEMAP_PATH])];
 }
 
 export { allPublicPaths, publicPaths };

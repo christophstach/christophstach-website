@@ -25,7 +25,7 @@ export function AdminBoardFields(props: AdminBoardFieldsProps) {
   return (
     <>
       <label class="field field--wide">
-        <span class="field__label">job board</span>
+        <span class="field__label">Job board</span>
         <input
           {...bind("address")}
           class="input"
@@ -52,25 +52,25 @@ export function AdminBoardFields(props: AdminBoardFieldsProps) {
       </label>
 
       <label class="field">
-        <span class="field__label">company</span>
+        <span class="field__label">Company</span>
         <input {...bind("company")} class="input" required placeholder="Acme" />
         <span class="field__hint">As its postings name it: companies match by name.</span>
       </label>
 
       <label class="field">
-        <span class="field__label">locations</span>
+        <span class="field__label">Locations</span>
         <input {...bind("locations")} class="input" placeholder="Berlin, Germany, Remote" />
         <span class="field__hint">A job's location has one of these; empty takes every place.</span>
       </label>
 
       <label class="field">
-        <span class="field__label">titles with</span>
+        <span class="field__label">Titles with</span>
         <input {...bind("titleIncludes")} class="input" placeholder="engineer, developer" />
         <span class="field__hint">A title has one of these words; empty takes every title.</span>
       </label>
 
       <label class="field">
-        <span class="field__label">titles without</span>
+        <span class="field__label">Titles without</span>
         <input {...bind("titleExcludes")} class="input" placeholder="intern, sales" />
         <span class="field__hint">A title with one of these is left out.</span>
       </label>

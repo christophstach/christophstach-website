@@ -54,7 +54,7 @@ function countryCode(name: string): string {
   return COUNTRY_ALIASES[wanted] ?? countriesByName.get(wanted) ?? "";
 }
 
-/** "AI · United States · VC-backed": what is known, in that order; empty if nothing. */
+/** "AI, United States, VC-backed": what is known, in that order; empty if nothing. */
 function companyFacts(company: Pick<Company, "field" | "headquarters" | "funding">): string {
   return [
     company.field === "" ? "" : COMPANY_FIELD_LABELS[company.field],
@@ -62,7 +62,7 @@ function companyFacts(company: Pick<Company, "field" | "headquarters" | "funding
     company.funding === "" ? "" : COMPANY_FUNDING_LABELS[company.funding],
   ]
     .filter((part) => part !== "")
-    .join(" · ");
+    .join(", ");
 }
 
 /** A short label of a company in the postings: "YC W25", "VC", "AI", "US". */

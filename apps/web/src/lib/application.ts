@@ -21,7 +21,7 @@ function isDue(application: Pick<Application, "nextStepOn">, on = today()): bool
   return application.nextStepOn !== "" && application.nextStepOn <= on;
 }
 
-/** The status as a .admin-status: sent is done (green), preparing is neutral. */
+/** The status as a .admin-status: sent is settled, preparing is neutral. */
 function statusTone(status: ApplicationStatus) {
   return {
     tone: status === "applied" ? ("ok" as const) : ("none" as const),
@@ -29,11 +29,11 @@ function statusTone(status: ApplicationStatus) {
   };
 }
 
-/** The next step as one line, e.g. "Call back · 14 November 2026"; empty if there is none. */
+/** The next step as one line, e.g. "Call back, 14 November 2026"; empty if there is none. */
 function nextStepText(application: Pick<Application, "nextStep" | "nextStepOn">) {
   const date = application.nextStepOn === "" ? "" : formatDay(application.nextStepOn, "en");
 
-  return [application.nextStep, date].filter((part) => part !== "").join(" · ");
+  return [application.nextStep, date].filter((part) => part !== "").join(", ");
 }
 
 export { applicationName, isDue, nextStepText, statusTone, today };

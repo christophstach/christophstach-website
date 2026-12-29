@@ -13,7 +13,7 @@ function AdminJobTerms(props: AdminJobTermsProps) {
   return (
     <>
       <label class="field">
-        <span class="field__label">workplace</span>
+        <span class="field__label">Workplace</span>
         {/* `selected` on the options: see the CV select in /admin/cvs. */}
         <select
           class="input"
@@ -36,7 +36,7 @@ function AdminJobTerms(props: AdminJobTermsProps) {
         </select>
       </label>
       <div class="field">
-        <span class="field__label">salary per year</span>
+        <span class="field__label">Salary per year</span>
         <span class={styles.salary}>
           <input
             value={props.terms.salaryMin}
@@ -48,7 +48,7 @@ function AdminJobTerms(props: AdminJobTermsProps) {
             min="0"
             step="1000"
             placeholder="from"
-            aria-label="salary from"
+            aria-label="Salary from"
           />
           <input
             value={props.terms.salaryMax}
@@ -60,11 +60,11 @@ function AdminJobTerms(props: AdminJobTermsProps) {
             min="0"
             step="1000"
             placeholder="to"
-            aria-label="salary to"
+            aria-label="Salary to"
           />
           <select
             class="input"
-            aria-label="currency"
+            aria-label="Currency"
             onChange={(event) => {
               const { value } = event.currentTarget;
 

@@ -1,0 +1,128 @@
+/* On a phone each entry is its words over its bar; from 56rem a row of three
+   columns. The axis covers the bars' column in both. */
+.career {
+  --career-axis: 1.75rem;
+
+  position: relative;
+  padding-top: var(--career-axis);
+}
+
+.career__axis {
+  position: absolute;
+  inset: 0;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+/* A year stands over its line. */
+.career__year {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  border-left: 1px solid var(--color-border);
+  padding-left: var(--space-1);
+}
+
+.career__now {
+  position: absolute;
+  top: 0;
+  right: 0;
+  line-height: 1.125rem;
+}
+
+.career__list {
+  position: relative;
+  border-top: 1px solid var(--color-rule);
+  list-style: none;
+}
+
+.career__row {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  padding-block: var(--space-2) var(--space-2-5);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+}
+
+/* The words cover the axis's lines behind them. */
+.career__title,
+.career__place {
+  background-color: var(--color-bg);
+}
+
+.career__title {
+  font-weight: var(--font-semibold);
+  color: var(--color-heading);
+}
+
+.career__place {
+  color: var(--color-text-muted);
+}
+
+.career__track {
+  position: relative;
+  justify-self: stretch;
+  block-size: 0.625rem;
+  margin-top: var(--space-1-5);
+}
+
+.career__bar {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  inline-size: var(--width);
+  border-radius: 2px;
+}
+
+.career__bar--work {
+  background-color: var(--color-bar-work);
+}
+
+.career__bar--study {
+  background-color: var(--color-bar-study);
+}
+
+.career__bar--now {
+  background-color: var(--color-accent);
+}
+
+@media (min-width: 56rem) {
+  .career {
+    --career-title: 17rem;
+    --career-place: 15rem;
+    --career-gap: var(--space-6);
+  }
+
+  .career__axis {
+    left: calc(var(--career-title) + var(--career-gap));
+    right: calc(var(--career-place) + var(--career-gap));
+  }
+
+  /* The rows give way before the name below them leaves the screen. */
+  .career__row {
+    grid-template-columns: var(--career-title) minmax(0, 1fr) var(--career-place);
+    align-items: center;
+    gap: var(--career-gap);
+    block-size: clamp(1.75rem, 3.9svh, 2.375rem);
+    padding-block: 0;
+  }
+
+  .career__title,
+  .career__place {
+    background-color: transparent;
+  }
+
+  .career__track {
+    grid-area: 1 / 2;
+    block-size: 0.75rem;
+    margin-top: 0;
+  }
+
+  .career__place {
+    grid-area: 1 / 3;
+  }
+}

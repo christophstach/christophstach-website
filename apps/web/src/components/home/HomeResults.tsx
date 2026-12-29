@@ -11,13 +11,22 @@ const RESULTS = [
 /** Measured results of the owner's work, each with what it measures. */
 export function HomeResults() {
   return (
-    <section class={[styles.results, "reveal--scroll"]}>
-      <h2 class="section-label">results</h2>
+    <section class={["container", styles.results]} aria-labelledby="home-results-heading">
+      <h2 id="home-results-heading" class="section-title">
+        Measured results
+      </h2>
       <ul class={styles.results__grid}>
         <For each={RESULTS}>
           {(result) => (
             <li class={styles.result}>
-              <span class={styles.result__figure}>{result.figure}</span>{" "}
+              <span
+                class={[
+                  styles.result__figure,
+                  { [styles["result__figure--about"] ?? ""]: result.figure.startsWith("~") },
+                ]}
+              >
+                {result.figure}
+              </span>{" "}
               <span class={styles.result__text}>{result.text}</span>
             </li>
           )}

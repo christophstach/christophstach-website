@@ -370,7 +370,7 @@ function steps(page: Page, origin: string): [name: string, step: () => Promise<v
         await open(page, `${origin}/auth/dev`);
         assert.equal(pathOf(page), "/admin");
         assert.deepEqual(await currentLink(page, ADMIN_NAV), {
-          text: "overview",
+          text: "Overview",
           marked: true,
         });
       },

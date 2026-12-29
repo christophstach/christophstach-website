@@ -72,7 +72,7 @@ function companyRows(
 const COLUMNS: AdminTableColumn<CompanyRow>[] = [
   {
     id: "company",
-    header: "company",
+    header: "Company",
     primary: true,
     cell: (row) => (
       <span class={styles.name}>
@@ -91,7 +91,7 @@ const COLUMNS: AdminTableColumn<CompanyRow>[] = [
   },
   {
     id: "headquarters",
-    header: "headquarters",
+    header: "Headquarters",
     cell: (row) =>
       row.company === undefined || row.company.headquarters === ""
         ? "–"
@@ -100,7 +100,7 @@ const COLUMNS: AdminTableColumn<CompanyRow>[] = [
   },
   {
     id: "funding",
-    header: "funding",
+    header: "Funding",
     cell: (row) =>
       row.company === undefined || row.company.funding === ""
         ? "–"
@@ -109,7 +109,7 @@ const COLUMNS: AdminTableColumn<CompanyRow>[] = [
   },
   {
     id: "postings",
-    header: "postings",
+    header: "Postings",
     cell: (row) => String(row.postings),
     sort: (row) => row.postings,
     firstDirection: "desc",
@@ -131,7 +131,7 @@ function filters(rows: readonly CompanyRow[]): AdminTableFilter<CompanyRow>[] {
   return [
     {
       id: "described",
-      label: "described",
+      label: "Described",
       options: [
         { value: "yes", label: "Described" },
         { value: "no", label: "Not yet" },
@@ -141,7 +141,7 @@ function filters(rows: readonly CompanyRow[]): AdminTableFilter<CompanyRow>[] {
     },
     {
       id: "field",
-      label: "field",
+      label: "Field",
       options: [
         ...COMPANY_FIELDS.map((field) => ({ value: field, label: COMPANY_FIELD_LABELS[field] })),
         { value: "", label: "Unknown" },
@@ -150,7 +150,7 @@ function filters(rows: readonly CompanyRow[]): AdminTableFilter<CompanyRow>[] {
     },
     {
       id: "headquarters",
-      label: "headquarters",
+      label: "Headquarters",
       options: [
         ...countries.map((code) => ({ value: code, label: countryName(code) })),
         { value: "", label: "Unknown" },
@@ -159,7 +159,7 @@ function filters(rows: readonly CompanyRow[]): AdminTableFilter<CompanyRow>[] {
     },
     {
       id: "funding",
-      label: "funding",
+      label: "Funding",
       options: [
         YC_FUNDING_OPTION,
         ...COMPANY_FUNDINGS.map((funding) => ({
@@ -200,7 +200,7 @@ function CreateCompany(props: { name: string }) {
       <h2 class={styles.create__title}>Describe a company</h2>
 
       <label class="field">
-        <span class="field__label">name</span>
+        <span class="field__label">Name</span>
         <input
           value={name()}
           onInput={(event) => {
@@ -251,7 +251,6 @@ function Companies() {
       <AdminMeta title="Companies · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/companies</p>
           <h1 class="admin-head__title">Companies</h1>
           <p class="admin-head__sub">
             Who the postings come from: what they do, where they sit and how they're funded,
@@ -282,7 +281,7 @@ function Companies() {
         }
       >
         <AdminTable
-          title="companies"
+          title="Companies"
           noun={["company", "companies"]}
           rows={rows()}
           rowKey={(row) => row.key}

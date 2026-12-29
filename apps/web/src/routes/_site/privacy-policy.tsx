@@ -10,13 +10,6 @@ const postalCodeCity: string = SITE_OWNER.postalCodeCity;
 function PrivacyPolicy() {
   return (
     <article class={["container", styles.page]}>
-      <p class={styles.page__kicker}>
-        <span class={styles.page__prompt} aria-hidden="true">
-          $
-        </span>{" "}
-        cat privacy-policy.md
-      </p>
-
       <h1 class={styles.page__title}>Privacy policy</h1>
 
       <p class={styles.page__intro}>
@@ -118,9 +111,9 @@ function PrivacyPolicy() {
             5. Self-hosted fonts
           </h2>
           <p class={styles.section__body}>
-            The fonts used here (IBM Plex Sans and JetBrains Mono) are delivered as part of this
-            website through Fontsource. Loading them makes no connection to external servers such as
-            Google Fonts.
+            The fonts used here (Epilogue and JetBrains Mono) are delivered as part of this website
+            through Fontsource. Loading them makes no connection to external servers such as Google
+            Fonts.
           </p>
         </section>
 

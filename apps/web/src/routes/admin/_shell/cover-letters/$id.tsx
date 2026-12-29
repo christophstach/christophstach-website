@@ -125,7 +125,7 @@ function CoverLetterEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin["cover-letters"]()}>~/admin/cover-letters</a> / {params().id}
+            <a href={paths.admin["cover-letters"]()}>Cover letters</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{form.label === "" ? params().id : form.label}</h1>
           <p class="admin-head__sub">Private, only in the admin.</p>
