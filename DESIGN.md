@@ -167,15 +167,15 @@ components:
     typography: "{typography.label-md}"
     rounded: "{rounded.md}"
     padding: "{spacing.space-2-5}"
-  chip-accent:
-    backgroundColor: "{colors.primary-container}"
-    textColor: "{colors.on-primary-container}"
+  chip-neutral:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.on-surface-dim}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.space-2}"
-  chip-accent-dark:
-    backgroundColor: "{colors.dark.primary-container}"
-    textColor: "{colors.dark.on-primary-container}"
+  chip-neutral-dark:
+    backgroundColor: "{colors.dark.background}"
+    textColor: "{colors.dark.on-surface}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.space-2}"
@@ -297,7 +297,7 @@ Components consume only semantic custom properties from `@packages/ui/src/styles
 | Primary accent     | `--color-accent`             | `#087a5e`                 | `#34e6a3`                | Primary actions, links, active states, success     |
 | Accent strong      | `--color-accent-strong`      | `#065f45`                 | `#6df2bd`                | Primary button hover and brand hover               |
 | Accent contrast    | `--color-accent-contrast`    | `#f5f7f7`                 | `#080b0a`                | Ink placed directly on `--color-accent`            |
-| Accent subtle fill | `--color-accent-subtle-bg`   | `#c7f9e6`                 | `#04130d`                | Chips, role tags, active admin nav items           |
+| Accent subtle fill | `--color-accent-subtle-bg`   | `#c7f9e6`                 | `#04130d`                | Role tags, active admin nav items                  |
 | Accent subtle ink  | `--color-accent-subtle-text` | `#065f45`                 | `#6df2bd`                | Ink placed on `--color-accent-subtle-bg`           |
 | Signal (amber)     | `--color-signal`             | `#a14a08`                 | `#ffb454`                | Warnings, unsaved indicator, errors needing action |
 | Danger (red)       | `--color-danger`             | `#b4232a`                 | `#ff7b7b`                | Destructive actions and invalid input outlines     |
@@ -401,7 +401,7 @@ Hierarchy is established primarily through **tonal stepping** (`--color-bg` → 
 
 The geometry is defined by **architectural crispness**. Corners barely soften the pixel edge so containers and controls read like precision console instruments rather than soft consumer cards.
 
-- **Small (`--radius-sm`, `0.125rem` / `2px`):** Technology chips (`.chip--accent`), stack tree items, checkboxes, timeline markers, and small avatars.
+- **Small (`--radius-sm`, `0.125rem` / `2px`):** Technology chips (`.chip--neutral`), checkboxes, timeline markers, and small avatars.
 - **Medium (`--radius-md`, `0.1875rem` / `3px`):** Buttons, icon buttons, form inputs, navigation links, menu items, skip link, and stat tiles.
 - **Large (`--radius-lg`, `0.25rem` / `4px`):** Outer containers—hero terminal window, portrait frame, contact card, project cards, admin `.panel`, `AdminMenu`, and `AdminSaveBar`.
 - **Full (`--radius-full`, `9999px`):** Strictly limited to tiny indicators (`0.5rem` `.admin-status` / `.save-bar__dot`, `0.7rem` terminal dots) and `.role-tag` pills.
@@ -430,7 +430,7 @@ Shared primitives live in `@packages/ui/src/styles/components.css`, `@packages/u
 
 ### Buttons & Actions
 
-- **Primary Button (`.button.button--primary`):** Solid phosphor fill (`--color-accent`), `--color-accent-contrast` ink, SemiBold `JetBrains Mono` (`0.8125rem`, `0.05em` tracking), `0.625rem 1rem` padding, `3px` radius. Hover shifts to `--color-accent-strong` with `--glow-accent`; active presses `1px` down; disabled drops to `0.55` opacity. Limit to at most one per view.
+- **Primary Button (`.button.button--primary`):** Solid phosphor fill (`--color-accent`), `--color-accent-contrast` ink, SemiBold `JetBrains Mono` (`0.8125rem`, `0.05em` tracking), `0.625rem 1rem` padding, `3px` radius, and a transparent `1px` border that makes it as high as an outline button. Hover shifts to `--color-accent-strong` with `--glow-accent`; active presses `1px` down; disabled drops to `0.55` opacity. Limit to at most one per view.
 - **Outline Button (`.button.button--outline`):** Transparent/canvas background, `1px solid var(--color-border-control)`, `--color-text` ink, prefixed with an accent `$` prompt (`::before`). Hover turns border to `--color-accent` and text to `--color-heading`. Add `.button--icon` to drop the `$` prefix and tighten inline padding to `0.75rem` when an icon already names the action.
 - **Icon Button (`.icon-button`):** Centered icon with `0.5rem` padding, `3px` radius, `--color-text-muted` ink shifting to `--color-hover` background and `--color-accent` ink on hover. Expands to `2.75rem` × `2.75rem` on `@media (pointer: coarse)` and always requires an `aria-label`.
 - **Inline Link (`.text-link`):** `--color-accent` ink, Medium weight, `1px` underline offset `0.2em` at 40% opacity brightening to 100% on hover.
@@ -438,7 +438,7 @@ Shared primitives live in `@packages/ui/src/styles/components.css`, `@packages/u
 ### Labels, Chips & Status
 
 - **Section Label (`.section-label`):** `JetBrains Mono` SemiBold `0.8125rem` in `--color-accent` prefixed with muted `// ` via `::before`.
-- **Technology Chip (`.chip.chip--accent`):** Bracket-like crisp `2px` radius tag with `--color-accent-subtle-bg` fill, `--color-accent-subtle-text` ink, and a 35% accent hairline border.
+- **Technology Chip (`.chip.chip--neutral`):** Bracket-like crisp `2px` radius tag without a fill, in `--color-text-soft` ink with a `--color-border-strong` hairline border. Technologies are never green: the accent marks links and what is current.
 - **Role Tag (`.role-tag`):** Full-pill (`9999px`) badge in `--color-accent-subtle-bg` / `--color-accent-subtle-text` marking a CV's public role (`primary`, `website`).
 - **Status Indicator (`.admin-status`):** Inline flex row with a `0.5rem` circular dot (`--color-border-strong` neutral, `--color-accent` for `--ok`, `--color-signal` text and dot for `--warn`).
 

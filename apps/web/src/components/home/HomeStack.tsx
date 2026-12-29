@@ -20,7 +20,7 @@ export function HomeStack(props: { skills: SkillGroup[] }) {
               <ul class={styles.tree__items} aria-label={`${group.label} technologies`}>
                 <For each={group.items}>
                   {(item) => (
-                    <li class={["chip", styles.tree__item]}>
+                    <li class="chip chip--neutral">
                       <CvText text={item} />
                     </li>
                   )}

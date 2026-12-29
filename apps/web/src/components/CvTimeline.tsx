@@ -60,7 +60,7 @@ export function CvTimeline(props: CvTimelineProps) {
               <ul class={styles.timeline__tech} aria-label="Technologies">
                 <For each={entry.tech}>
                   {(tech) => (
-                    <li class="chip chip--accent">
+                    <li class="chip chip--neutral">
                       <CvText text={tech} />
                     </li>
                   )}
