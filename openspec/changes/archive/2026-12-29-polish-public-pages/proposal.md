@@ -8,7 +8,7 @@ The home page and the curriculum are consistent but carry small flaws a recruite
 
 **Home page**
 
-- The hero text says what he works on now, from facts already on the page, instead of a general profile. The "about" section drops what this and the results move up.
+- The hero text says what the work is now, from facts already on the page, instead of a general profile. The "about" section drops what this and the results move up.
 - The portrait moves into the terminal window, so no empty corner remains beside it. Its caption "portrait.webp, 1 image rendered" goes.
 - Three results replace the four career counts (years, companies, degrees, technologies): half the memory use, deployment in 15 minutes instead of ~2 hours, and about half the build time. Each says in plain words what it measures. The years stay in the hero, the degrees in "about", the technologies in the stack.
 - In the contact card, email comes first as buttons; curriculum, CV, LinkedIn and GitHub follow as quieter links.
