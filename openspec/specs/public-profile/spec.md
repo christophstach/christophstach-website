@@ -1,19 +1,19 @@
-# Spec Delta
+# public-profile Specification
 
 ## Purpose
 
-Let recruiters and hiring engineers see quickly what Christoph Stach works on, take his CV with them and get in touch.
+Let recruiters and hiring engineers see quickly what Christoph Stach works on, take the CV with them and get in touch.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Current work in the introduction
 
-The home page's introduction SHALL name his current employer and what he is responsible for there.
+The home page's introduction SHALL name the owner's current employer and what they are responsible for there.
 
 #### Scenario: First read
 
 - **WHEN** a visitor opens the home page
-- **THEN** the introduction names the employer, the platform he owns and what it serves, without scrolling to a later section
+- **THEN** the introduction names the employer, the platform they own and what it serves, without scrolling to a later section
 
 #### Scenario: Without scripts
 
@@ -22,7 +22,7 @@ The home page's introduction SHALL name his current employer and what he is resp
 
 ### Requirement: Results in plain words
 
-The home page SHALL show measured results of his work, each with its figure and, in ordinary words, what it measures.
+The home page SHALL show measured results of the owner's work, each with its figure and, in ordinary words, what it measures.
 
 #### Scenario: Scanning
 
