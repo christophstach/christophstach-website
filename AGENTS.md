@@ -148,7 +148,8 @@ dropped); URLs that aren't pages are constants in `src/data/endpoints.ts`. Never
 page path by hand.
 
 **Server pages and server functions.** `/` and `/curriculum` load their data in the route's
-`loader`, through a `"use server"` function. The public head tags come from the per-path table
+`loader`, through a `"use server"` function. The home page's career chart (`src/lib/career.ts`) comes from the
+website CV, so both pages are renewed when that CV changes (`WEBSITE_PATHS` in `apps/api/src/cv/public-paths.ts`). The public head tags come from the per-path table
 in `_site.tsx`.
 Data the app reads is defined once with `defineQuery` (`src/lib/query.ts`, a small Solid adapter
 over **TanStack Query Core**; reads in `src/lib/admin/…`, `src/lib/cv-print.ts`), its body
@@ -222,16 +223,20 @@ skill) is in `DESIGN.md`. Read it before changing or adding UI.
 
 **CSS design system is layered, in `packages/ui/src/styles/`: `index.css` (public + shared) and `admin.css` (loaded by `AdminShell.tsx` so public pages never ship admin/form CSS):**
 
-1. `fonts.css` — the two site fonts from Fontsource (latin + latin-ext subsets), static weights 400–700.
+1. `fonts.css` — Epilogue (400, 600, 700) and JetBrains Mono (400, for code) from Fontsource (latin + latin-ext subsets),
+   static weights. The paper's fonts are in `print-fonts.css`, which only `print.css` imports.
 2. `tokens.css` — two tiers: _primitives_ (raw scales) and _semantic aliases_
-   (`--color-text`, `--color-accent`, …). **Components must consume only semantic aliases,
-   never primitives.** Dark mode overrides the semantic aliases under `.dark`.
+   (`--color-text`, `--color-action`, …). **Components must consume only semantic aliases,
+   never primitives.** Dark mode overrides the semantic aliases under `.dark`. `--color-accent` marks what is
+   current (and the focus), never an action.
 3. `base.css` — reset / element defaults.
-4. `components.css` — shared global classes (`.button`, `.chip`, `.icon-button`,
-   `.section-label`, `.text-link`, …). Reuse these before inventing new styles.
+4. `components.css` — shared global classes (`.button`, `.state`, `.terms`,
+   `.icon-button`, `.section-title`, `.text-link`, …). Reuse these before inventing new styles.
 5. `utilities.css` — layout helpers (`.container`).
 6. `admin.css` (importing `forms.css`) — admin-only panels (`.panel`, `.admin-page`, `.admin-head`,
    `.role-tag`, `.admin-status`, …) and native form controls (`.field`, `.input`, `<input type="checkbox">`). Controls stay native; don't restyle them per component.
+
+Each entry (`index.css`, `admin.css`, `print.css`) starts with the same `@layer` order: the one a page loads first sets it.
 
 Per-component styling is a CSS Module next to the component (`Name.module.css`, admin pages in
 `src/components/admin/page-*.module.css`); global classes are written as plain strings, module
