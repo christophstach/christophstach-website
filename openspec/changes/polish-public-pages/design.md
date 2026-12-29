@@ -50,7 +50,7 @@ Every fact comes from the current page or the curriculum. The role line keeps "1
 | Figure | Explanation                                                     |
 | ------ | --------------------------------------------------------------- |
 | 50%    | less memory per Kubernetes pod, down from 4 GB to 2 GB          |
-| 15 min | per deployment, down from a ~2-hour manual process              |
+| 15 min | per deployment, down from ~2 hours by hand                      |
 | ~50%   | shorter build times, with several products in one pnpm monorepo |
 
 `HomeStats` becomes `HomeResults`, a list without props under the label `results`. It keeps the tiles' look: one column on phones, three from `48rem`, with the explanation in the reading font, as it is a phrase and no longer a label. The figures don't count up.

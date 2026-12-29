@@ -365,7 +365,7 @@ Admin pages sit inside `AdminLayout` (`15rem` collapsible sidebar collapsing to 
 
 - **Base unit:** `4px` (`0.25rem`), expressed through `--space-1` (`0.25rem`) up to `--space-16` (`4rem`), with half-steps at `--space-1-5` (`0.375rem`) and `--space-2-5` (`0.625rem`).
 - **Background grid:** `body` renders faint `1px` orthogonal lines in `--color-grid` spaced at `var(--space-12)` (`3rem` × `3rem`). Print media strips the grid (`background-image: none; background-color: #ffffff`).
-- **Breakpoints:** Mobile-first upward. Shared breakpoints are `40rem` (640px, tablet/two-column form fields and container padding) and `48rem` (768px, admin sidebar rail and 4-up stat grids). Page-specific splits occur at `56rem` (hero terminal + portrait), `64rem` (curriculum two-column timeline), `72rem` (CV editor split), and `84rem` (cover-letter live A4 preview).
+- **Breakpoints:** Mobile-first upward. Shared breakpoints are `40rem` (640px, tablet/two-column form fields and container padding) and `48rem` (768px, admin sidebar rail and 3-up result tiles). Page-specific splits occur at `56rem` (hero terminal + portrait), `64rem` (curriculum two-column timeline), `72rem` (CV editor split), and `84rem` (cover-letter live A4 preview).
 - **Overflow safety:** Single-column grids use `minmax(0, 1fr)`, headings and admin notes apply `overflow-wrap: break-word` / `anywhere`, and `textarea.input` sets `contain: inline-size` with `field-sizing: content` so long strings never push a column past a 320px phone viewport.
 
 ### Named Rules
@@ -404,7 +404,7 @@ The geometry is defined by **architectural crispness**. Corners barely soften th
 - **Small (`--radius-sm`, `0.125rem` / `2px`):** Technology chips (`.chip--neutral`), checkboxes, timeline markers, and small avatars.
 - **Medium (`--radius-md`, `0.1875rem` / `3px`):** Buttons, icon buttons, form inputs, navigation links, menu items, skip link, and stat tiles.
 - **Large (`--radius-lg`, `0.25rem` / `4px`):** Outer containers—hero terminal window, portrait frame, contact card, project cards, admin `.panel`, `AdminMenu`, and `AdminSaveBar`.
-- **Full (`--radius-full`, `9999px`):** Strictly limited to tiny indicators (`0.5rem` `.admin-status` / `.save-bar__dot`, `0.7rem` terminal dots) and `.role-tag` pills.
+- **Full (`--radius-full`, `9999px`):** Strictly limited to tiny indicators (`0.5rem` `.admin-status` / `.save-bar__dot`, `0.75rem` terminal dots) and `.role-tag` pills.
 
 ## Motion & Micro-interaction
 
@@ -418,7 +418,7 @@ Motion is crisp, directional, and subordinate to utility. Nothing loops and noth
 ## Voice & Content Strategy
 
 - **Tone of voice:** Plain, specific, and direct. No filler, hype, or apologetic error copy.
-- **Public surface voice:** Shell conventions appear only in structural chrome where they read as real commands or comments (`~/`, `$ whoami`, `./curriculum`, `stats --summary`, `// section`, `+` bullet markers, `$` outline button prompt). Narrative paragraphs stay ordinary sentences.
+- **Public surface voice:** Shell conventions appear only in structural chrome where they read as real commands or comments (`~/`, `$ whoami`, `./curriculum`, `stack --tree`, `// section`, `+` bullet markers, `$` outline button prompt). Narrative paragraphs stay ordinary sentences.
 - **Admin surface voice:** Calm sentence case naming concrete outcomes (`New CV`, `Save changes`, `No CVs yet.`). The only shell touches are the `~/admin` path prefix and lowercase panel titles.
 - **Paper surface voice:** Zero terminal wording, prompts, or comment markers (a `//` prefix in a PDF would pollute ATS text extraction).
 - **Empty and error states:** Empty states sit inside `.panel__empty` so the page holds its structure. Errors state what failed and how to fix it without apologizing.
@@ -455,8 +455,10 @@ Shared primitives live in `@packages/ui/src/styles/components.css`, `@packages/u
 
 ### Signature Components & Icons
 
-- **Hero Terminal Window (`.terminal`):** Elevated `--color-surface` frame (`--shadow-lg`, `4px` radius) with a `--color-bg` title bar, three status dots (first in `--color-accent`), monospace path, `$` command prompts, and a paired grayscale square portrait pane.
+- **Hero Terminal Window (`.terminal`):** Elevated `--color-surface` frame (`--shadow-lg`, `4px` radius) with a `--color-bg` title bar, three status dots (first in `--color-accent`), monospace path, `$` command prompts, and, inside the window, a grayscale square portrait of at most `16rem` (its source is 272px wide) to the right of the text, or below it under `56rem`.
 - **CV Timeline (`CvTimeline`):** Dashed left rail (`--color-border-strong`), `2rem` square markers (`2px` radius, current role filled with `--color-accent`), monospace metadata separated by `//`, and bullets with a muted `+`. Hyphenated words in a title stay on one line.
+- **Result Tiles (`HomeResults`):** Three flat `--color-surface` tiles, each a `--text-4xl` mono figure above a phrase in the reading font that says what it measures. No icons, sparklines or counting up. The figures come from the curriculum and keep its `~`.
+- **Contact Card (`HomeContactCta`):** Email leads with outline buttons; the curriculum, CV, LinkedIn and GitHub follow below a hairline as `.text-link` with an icon. Every action is at least `2.75rem` high.
 - **A4 Print Document (`.cv-paper`):** Fixed-light document rendered by `CvDocument` and `CoverLetterDocument` using layout steps (`--cv-space`, `--cv-scale`) and CSS pagination rules (`break-inside: avoid`, `break-after: avoid`).
 - **Icons:** Inlined Tabler SVG paths in `@packages/ui/src/components/icons.tsx`—no runtime icon library ships. Decorative icons carry `aria-hidden="true"`.
 

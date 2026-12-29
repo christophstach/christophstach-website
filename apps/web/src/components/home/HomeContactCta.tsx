@@ -7,7 +7,7 @@ import {
   IconMail,
 } from "../icons";
 import { Show, createSignal, onSettled } from "solid-js";
-import { cvDownloadVisible } from "../../data/cvs";
+import { CV_DOWNLOAD_LABEL, cvDownloadVisible } from "../../data/cvs";
 import { resolveOwnerEmail } from "../../lib/site";
 import styles from "./home.module.css";
 
@@ -83,7 +83,7 @@ export function HomeContactCta(props: HomeContactCtaProps) {
             fallback={
               <button
                 type="button"
-                class={["button button--outline button--icon", styles.contact__copy]}
+                class="button button--outline button--icon"
                 onClick={revealEmail}
               >
                 <IconMail size={16} />
@@ -92,7 +92,10 @@ export function HomeContactCta(props: HomeContactCtaProps) {
             }
           >
             {(email) => (
-              <a href={`mailto:${email()}`} class={["text-link", styles.contact__address]}>
+              <a
+                href={`mailto:${email()}`}
+                class={["text-link", styles.contact__link, styles.contact__address]}
+              >
                 <IconMail size={16} />
                 {email()}
               </a>
@@ -101,7 +104,7 @@ export function HomeContactCta(props: HomeContactCtaProps) {
 
           <button
             type="button"
-            class={["button button--outline button--icon", styles.contact__copy]}
+            class="button button--outline button--icon"
             onClick={() => {
               void copyEmail();
             }}
@@ -123,15 +126,15 @@ export function HomeContactCta(props: HomeContactCtaProps) {
         </div>
 
         <div class={styles.contact__actions}>
-          <a href={props.curriculumHref} class="button button--outline">
+          <a href={props.curriculumHref} class={["text-link", styles.contact__link]}>
             ./curriculum
             <IconArrowRight size={16} />
           </a>
 
           <Show when={cvDownloadVisible && props.cvPdfHref !== ""}>
-            <a href={props.cvPdfHref} download class="button button--outline">
+            <a href={props.cvPdfHref} download class={["text-link", styles.contact__link]}>
               <IconDownload size={16} />
-              cv.pdf
+              {CV_DOWNLOAD_LABEL}
             </a>
           </Show>
 
@@ -139,7 +142,7 @@ export function HomeContactCta(props: HomeContactCtaProps) {
             href={props.linkedinUrl}
             target="_blank"
             rel="noopener"
-            class="button button--outline button--icon"
+            class={["text-link", styles.contact__link]}
           >
             <IconBrandLinkedin size={16} />
             LinkedIn
@@ -149,7 +152,7 @@ export function HomeContactCta(props: HomeContactCtaProps) {
             href={props.githubUrl}
             target="_blank"
             rel="noopener"
-            class="button button--outline button--icon"
+            class={["text-link", styles.contact__link]}
           >
             <IconBrandGithub size={16} />
             GitHub

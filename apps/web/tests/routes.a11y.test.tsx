@@ -7,8 +7,8 @@ import { EmailReveal } from "../src/components/EmailReveal.tsx";
 import { HomeAbout } from "../src/components/home/HomeAbout.tsx";
 import { HomeContactCta } from "../src/components/home/HomeContactCta.tsx";
 import { HomeHero } from "../src/components/home/HomeHero.tsx";
+import { HomeResults } from "../src/components/home/HomeResults.tsx";
 import { HomeStack } from "../src/components/home/HomeStack.tsx";
-import { HomeStats } from "../src/components/home/HomeStats.tsx";
 import { SITE_OWNER } from "../src/lib/site.ts";
 import { createAppRouter } from "../src/router.ts";
 
@@ -46,7 +46,7 @@ describe("Route & component WCAG accessibility (axe-core)", () => {
     const { container, unmount } = render(() => (
       <main>
         <HomeHero yearsEmployed={10} curriculumHref="/curriculum" />
-        <HomeStats yearsEmployed={10} companyCount={4} degreeCount={2} totalSkills={20} />
+        <HomeResults />
         <HomeAbout />
         <HomeStack
           skills={[

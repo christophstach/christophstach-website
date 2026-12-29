@@ -4,17 +4,14 @@ import type { SkillGroup } from "../../data/cv";
 import { HomeAbout } from "../../components/home/HomeAbout";
 import { HomeContactCta } from "../../components/home/HomeContactCta";
 import { HomeHero } from "../../components/home/HomeHero";
+import { HomeResults } from "../../components/home/HomeResults";
 import { HomeStack } from "../../components/home/HomeStack";
-import { HomeStats } from "../../components/home/HomeStats";
 import { monthsBetween } from "../../lib/format";
 import { paths } from "../../lib/paths";
 import { SITE_OWNER } from "../../lib/site";
 
 interface HomeData {
   yearsEmployed: number;
-  companyCount: number;
-  degreeCount: number;
-  totalSkills: number;
   skillGroups: SkillGroup[];
 }
 
@@ -22,20 +19,15 @@ async function getHomeData(): Promise<HomeData> {
   "use server";
 
   const { callApi } = await import("../../server/private-api");
-  const { experience, degreeCount, skillGroups } = await callApi((api) => api.publicData.home());
-  const totalSkills = skillGroups.reduce((sum, group) => sum + group.items.length, 0);
+  const { experience, skillGroups } = await callApi((api) => api.publicData.home());
   const monthsEmployed = experience.reduce(
     (sum, entry) => sum + monthsBetween(entry.from, entry.to),
     0,
   );
   const yearsEmployed = Math.floor(monthsEmployed / 120) * 10;
-  const companyCount = new Set(experience.map((entry) => entry.organization)).size;
 
   return {
     yearsEmployed,
-    companyCount,
-    degreeCount,
-    totalSkills,
     skillGroups,
   };
 }
@@ -46,12 +38,7 @@ function Home() {
   return (
     <div class="container">
       <HomeHero yearsEmployed={data().yearsEmployed} curriculumHref={paths.curriculum()} />
-      <HomeStats
-        yearsEmployed={data().yearsEmployed}
-        companyCount={data().companyCount}
-        degreeCount={data().degreeCount}
-        totalSkills={data().totalSkills}
-      />
+      <HomeResults />
       <HomeAbout />
       <HomeStack skills={data().skillGroups} />
       <HomeContactCta
