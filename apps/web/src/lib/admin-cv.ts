@@ -17,12 +17,12 @@ function cvContent(cv: Cv): Cv {
   };
 }
 
-/** How many entries and bullets a CV prints, e.g. "4 entries · 11 bullets". */
+/** How many entries and bullets a CV prints, e.g. "4 entries, 11 bullets". */
 function cvCounts(cv: Cv): string {
   const picks = [...cv.experience, ...cv.education];
   const bullets = picks.reduce((sum, pick) => sum + pick.bullets.length, 0);
 
-  return `${picks.length} entries · ${bullets} bullets`;
+  return `${picks.length} entries, ${bullets} bullets`;
 }
 
 export { cvContent, cvCounts };

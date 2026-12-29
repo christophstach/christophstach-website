@@ -74,7 +74,7 @@ function Scoring() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.postings()}>~/admin/postings</a> / scoring
+            <a href={paths.admin.postings()}>Postings</a> / Scoring
           </p>
           <h1 class="admin-head__title">Scoring</h1>
           <p class="admin-head__sub">
@@ -92,12 +92,12 @@ function Scoring() {
 
       <div class="panels">
         <AdminFormSection
-          title="search notes"
+          title="Search notes"
           description="What you look for and what you don't, in your own words. They outweigh the CV."
           single
         >
           <label class="field field--wide">
-            <span class="field__label">notes</span>
+            <span class="field__label">Notes</span>
             <textarea
               value={form.notes}
               onInput={(event) => {
@@ -120,22 +120,22 @@ function Scoring() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="model"
+          title="Model"
           description="Runs on Cloudflare Workers AI inside the 10,000 free Neurons/day limit."
           single
         >
           <dl class={["field", styles.facts]}>
-            <dt>model</dt>
+            <dt>Model</dt>
             <dd>{search().model}</dd>
-            <dt>scored</dt>
+            <dt>Scored</dt>
             <dd>
               {scored()} of {postings().length} postings
             </dd>
-            <dt>due</dt>
+            <dt>Due</dt>
             <dd>{due()}</dd>
-            <dt>today</dt>
+            <dt>Today</dt>
             <dd>{`${scoredToday(postings())} of ~${FREE_SCORES_PER_DAY} free scores used`}</dd>
-            <dt>ad texts</dt>
+            <dt>Ad texts</dt>
             <dd>
               found {textsFound()} of {textsSearched()} searched; {textsWaiting()} waiting
             </dd>

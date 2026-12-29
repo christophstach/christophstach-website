@@ -1,5 +1,5 @@
 import { createQuery, preloadQuery } from "../../../../../lib/query";
-import { For, Show, createStore } from "solid-js";
+import { Show, createStore } from "solid-js";
 import { adminProjectsQuery, adminCvsQuery } from "../../../../../lib/admin/queries";
 import { useAppNavigate, useUrlSearchParams } from "../../../../../lib/navigation";
 import { AdminMeta } from "../../../../../components/admin/AdminMeta";
@@ -56,7 +56,7 @@ function CreateProject() {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...bind("id")}
             class="input"
@@ -67,12 +67,12 @@ function CreateProject() {
           <span class="field__hint">The URL slug: lowercase letters, digits and hyphens.</span>
         </label>
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input {...bind("name")} class="input" required placeholder="My project" />
           <span class="field__hint">Only the admin shows it.</span>
         </label>
         <label class="field">
-          <span class="field__label">title</span>
+          <span class="field__label">Title</span>
           <input {...bind("title")} class="input" required placeholder="My Project" />
           <span class="field__hint">The heading /curriculum shows.</span>
         </label>
@@ -116,7 +116,7 @@ function ProjectsPage() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> / projects
+            <a href={paths.admin.content()}>Content</a> / Projects
           </p>
           <h1 class="admin-head__title">Projects</h1>
           <p class="admin-head__sub">
@@ -141,7 +141,7 @@ function ProjectsPage() {
         fallback={<p class="panel panel__empty">No projects yet.</p>}
       >
         <AdminTable
-          title="projects"
+          title="Projects"
           noun={["project", "projects"]}
           rows={projects()}
           rowKey={(project) => project.id}
@@ -149,7 +149,7 @@ function ProjectsPage() {
           columns={[
             {
               id: "project",
-              header: "project",
+              header: "Project",
               primary: true,
               cell: (project) => (
                 <span class={styles.project}>
@@ -163,9 +163,7 @@ function ProjectsPage() {
                     {project.description === "" ? "No description yet." : project.description}
                   </span>
                   <Show when={project.tech.length > 0}>
-                    <span class={styles.project__tech}>
-                      <For each={project.tech}>{(tech) => <span class="chip">{tech}</span>}</For>
-                    </span>
+                    <span class={styles.project__tech}>{project.tech.join(", ")}</span>
                   </Show>
                 </span>
               ),
@@ -177,7 +175,7 @@ function ProjectsPage() {
             },
             {
               id: "shown",
-              header: "shown by",
+              header: "Shown by",
               cell: (project) =>
                 usedBy(project.id).length > 0 ? usedBy(project.id).join(", ") : "no CV",
               sort: (project) => usedBy(project.id).join(", "),
@@ -186,7 +184,7 @@ function ProjectsPage() {
           filters={[
             {
               id: "shown",
-              label: "shown",
+              label: "Shown",
               options: [
                 { value: "yes", label: "by a CV" },
                 { value: "no", label: "by none" },

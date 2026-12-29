@@ -144,7 +144,7 @@ function CompanyEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.companies()}>~/admin/companies</a> / {params().id}
+            <a href={paths.admin.companies()}>Companies</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{form.name || params().id}</h1>
           <p class="admin-head__sub">{companyFacts(saved()) || "Not described yet."}</p>
@@ -167,11 +167,11 @@ function CompanyEditor() {
 
       <div class="panels">
         <AdminFormSection
-          title="found"
+          title="Found"
           description="What the free sources say: the Y Combinator list, Wikidata and its ads. It fills only empty fields, so what you type stays."
         >
           <dl class={["field", "field--wide", styles.facts]}>
-            <dt>checked</dt>
+            <dt>Checked</dt>
             <dd>
               {request.busy()
                 ? "checking…"
@@ -179,9 +179,9 @@ function CompanyEditor() {
                   ? "not yet: the next run checks it"
                   : formatRelative(stored().checkedAt)}
             </dd>
-            <dt>yc batch</dt>
+            <dt>YC batch</dt>
             <dd>{stored().batch || "–"}</dd>
-            <dt>sources</dt>
+            <dt>Sources</dt>
             <dd>
               <Show when={stored().sources.length > 0} fallback="nothing found">
                 <ul class={styles.sources}>
@@ -211,11 +211,11 @@ function CompanyEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="company"
+          title="Company"
           description="Postings match it by name, without a legal form like GmbH or Inc."
         >
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input
               value={form.name}
               onInput={(event) => {
@@ -226,7 +226,7 @@ function CompanyEditor() {
             />
           </label>
           <label class="field">
-            <span class="field__label">website</span>
+            <span class="field__label">Website</span>
             <input
               value={form.website}
               onInput={(event) => {
@@ -238,7 +238,7 @@ function CompanyEditor() {
             />
           </label>
           <label class="field">
-            <span class="field__label">field</span>
+            <span class="field__label">Field</span>
             <select
               class="input"
               onChange={(event) => {
@@ -260,7 +260,7 @@ function CompanyEditor() {
             </select>
           </label>
           <label class="field">
-            <span class="field__label">headquarters</span>
+            <span class="field__label">Headquarters</span>
             <select
               class="input"
               onChange={(event) => {
@@ -280,7 +280,7 @@ function CompanyEditor() {
             </select>
           </label>
           <label class="field">
-            <span class="field__label">funding</span>
+            <span class="field__label">Funding</span>
             <select
               class="input"
               onChange={(event) => {
@@ -304,7 +304,7 @@ function CompanyEditor() {
             </select>
           </label>
           <label class="field field--wide">
-            <span class="field__label">note</span>
+            <span class="field__label">Note</span>
             <textarea
               value={form.note}
               onInput={(event) => {
@@ -317,7 +317,7 @@ function CompanyEditor() {
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="postings" description="The postings that name this company.">
+        <AdminFormSection title="Postings" description="The postings that name this company.">
           <Show
             when={own().length > 0}
             fallback={<p class={["field--wide", styles.hint]}>No postings name it.</p>}
@@ -336,7 +336,7 @@ function CompanyEditor() {
                         posting.postedOn === "" ? "" : formatShortDay(posting.postedOn),
                       ]
                         .filter((part) => part !== "")
-                        .join(" · ")}
+                        .join(", ")}
                     </span>
                   </li>
                 )}

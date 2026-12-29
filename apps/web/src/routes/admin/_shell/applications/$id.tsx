@@ -196,7 +196,7 @@ function ApplicationEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.applications()}>~/admin/applications</a> / {params().id}
+            <a href={paths.admin.applications()}>Applications</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{applicationName(form) || params().id}</h1>
           <p class="admin-head__sub">
@@ -219,9 +219,9 @@ function ApplicationEditor() {
       </Show>
 
       <div class="panels">
-        <AdminFormSection title="status" description="Where it stands and what comes next.">
+        <AdminFormSection title="Status" description="Where it stands and what comes next.">
           <label class="field">
-            <span class="field__label">status</span>
+            <span class="field__label">Status</span>
             {/* `selected` on the options: see the CV select in /admin/cvs. */}
             <select
               class="input"
@@ -252,35 +252,35 @@ function ApplicationEditor() {
             </select>
           </label>
           <label class="field">
-            <span class="field__label">applied on</span>
+            <span class="field__label">Applied on</span>
             <input {...bind("appliedOn")} class="input" type="date" />
           </label>
           <label class="field">
-            <span class="field__label">next step</span>
+            <span class="field__label">Next step</span>
             <input {...bind("nextStep")} class="input" placeholder="Follow up, send the task…" />
           </label>
           <label class="field">
-            <span class="field__label">by</span>
+            <span class="field__label">By</span>
             <input {...bind("nextStepOn")} class="input" type="date" />
             <span class="field__hint">The overview lists it once this day has come.</span>
           </label>
           <label class="field field--wide">
-            <span class="field__label">note</span>
+            <span class="field__label">Note</span>
             <textarea {...bind("note")} class="input" rows="2" />
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="job" description="The role, kept also after the ad goes offline.">
+        <AdminFormSection title="Job" description="The role, kept also after the ad goes offline.">
           <label class="field">
-            <span class="field__label">company</span>
+            <span class="field__label">Company</span>
             <input {...bind("company")} class="input" required />
           </label>
           <label class="field">
-            <span class="field__label">job title</span>
+            <span class="field__label">Job title</span>
             <input {...bind("jobTitle")} class="input" />
           </label>
           <label class="field">
-            <span class="field__label">location</span>
+            <span class="field__label">Location</span>
             <input {...bind("location")} class="input" placeholder="Berlin, Munich…" />
           </label>
           <AdminJobTerms
@@ -292,7 +292,7 @@ function ApplicationEditor() {
             }}
           />
           <label class="field">
-            <span class="field__label">source</span>
+            <span class="field__label">Source</span>
             <select
               class="input"
               onChange={(event) => {
@@ -318,7 +318,7 @@ function ApplicationEditor() {
             <span class="field__hint">How the application reached them.</span>
           </label>
           <label class="field field--wide">
-            <span class="field__label">url</span>
+            <span class="field__label">URL</span>
             <input {...bind("jobUrl")} class="input" type="url" placeholder="https://…" />
             <Show when={stored().postingId}>
               {(postingId) => (
@@ -333,7 +333,7 @@ function ApplicationEditor() {
             </Show>
           </label>
           <label class="field field--wide">
-            <span class="field__label">description</span>
+            <span class="field__label">Description</span>
             <textarea
               {...bind("jobDescription")}
               class="input"
@@ -344,7 +344,7 @@ function ApplicationEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="contacts"
+          title="Contacts"
           description="Recruiters and people at the company."
           single
         >
@@ -441,7 +441,7 @@ function ApplicationEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="history"
+          title="History"
           description="Calls, interviews, replies. Sorted by date on save."
           single
         >
@@ -514,9 +514,9 @@ function ApplicationEditor() {
           </button>
         </AdminFormSection>
 
-        <AdminFormSection title="documents" description="What you send with it.">
+        <AdminFormSection title="Documents" description="What you send with it.">
           <label class="field">
-            <span class="field__label">cv</span>
+            <span class="field__label">CV</span>
             <select
               class="input"
               onChange={(event) => {
@@ -549,7 +549,7 @@ function ApplicationEditor() {
             </span>
           </label>
           <div class="field">
-            <span class="field__label">cover letter</span>
+            <span class="field__label">Cover letter</span>
             <Show
               when={stored().letter}
               fallback={
@@ -575,7 +575,7 @@ function ApplicationEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="sent"
+          title="Sent"
           description="The CV and letter as they printed when you sent them."
           single
         >

@@ -4,16 +4,16 @@
    labels, keyboard, pickers and screen readers work as before. */
 
 @layer components {
-  /* A field: a mono label over a full-width control, a hint under it. */
+  /* A field: a label over a full-width control, a hint under it. */
   .field {
     display: grid;
     gap: var(--space-1-5);
   }
 
   .field__label {
-    font-family: var(--font-mono);
     font-size: var(--text-sm);
-    color: var(--color-text-muted);
+    font-weight: var(--font-semibold);
+    color: var(--color-heading);
   }
 
   .field__hint {
@@ -36,9 +36,7 @@
 
   .input:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 1px;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-ring);
+    outline-offset: -1px;
   }
 
   /* Firefox fades the placeholder on top of its colour. */
@@ -93,7 +91,7 @@
     cursor: pointer;
   }
 
-  /* Checkboxes: a square that fills with the accent and a tick. */
+  /* Checkboxes: a square that fills with ink and a tick. */
   input[type="checkbox"] {
     appearance: none;
     display: inline-grid;
@@ -107,28 +105,28 @@
     background-color: var(--color-bg);
     cursor: pointer;
     transition:
-      background-color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease;
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
   }
 
   input[type="checkbox"]::before {
     content: "";
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    background-color: var(--color-accent-contrast);
+    background-color: var(--color-action-contrast);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
       center / contain no-repeat;
     transform: scale(0);
-    transition: transform var(--duration-fast) ease;
+    transition: transform var(--transition-fast);
   }
 
   input[type="checkbox"]:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-action);
   }
 
   input[type="checkbox"]:checked {
-    border-color: var(--color-accent);
-    background-color: var(--color-accent);
+    border-color: var(--color-action);
+    background-color: var(--color-action);
   }
 
   input[type="checkbox"]:checked::before {
@@ -138,7 +136,6 @@
   input[type="checkbox"]:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    box-shadow: 0 0 0 3px var(--color-ring);
   }
 
   input[type="checkbox"]:disabled {

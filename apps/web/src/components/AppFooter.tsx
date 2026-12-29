@@ -1,7 +1,23 @@
+import { For } from "solid-js";
 import { Link } from "@tanstack/solid-router";
-import { IconBrandGithub, IconBrandLinkedin } from "./icons";
+import { paths } from "../lib/paths";
 import { SITE_OWNER } from "../lib/site";
 import styles from "./AppFooter.module.css";
+
+const PAGES = [
+  { to: paths(), text: "Home" },
+  { to: paths.curriculum(), text: "Curriculum" },
+] as const;
+
+const PROFILES = [
+  { href: SITE_OWNER.linkedinUrl, text: "LinkedIn", label: "LinkedIn profile" },
+  { href: SITE_OWNER.githubUrl, text: "GitHub", label: "GitHub profile" },
+] as const;
+
+const LEGAL = [
+  { to: paths.legalNotice(), text: "Legal notice" },
+  { to: paths.privacyPolicy(), text: "Privacy policy" },
+] as const;
 
 export function AppFooter() {
   const year = new Date().getFullYear();
@@ -9,41 +25,46 @@ export function AppFooter() {
   return (
     <footer class={styles.footer}>
       <div class={["container", styles.inner]}>
-        <div class={styles.meta}>
-          <small>
-            © 2022–{year} {SITE_OWNER.name}
-          </small>
-
-          <nav class={styles.legal} aria-label="Legal">
-            <Link to="/legal-notice" class={styles.legal__link}>
-              Legal notice
-            </Link>
-            <Link to="/privacy-policy" class={styles.legal__link}>
-              Privacy policy
-            </Link>
-          </nav>
+        <div>
+          <p class={styles.name}>{SITE_OWNER.name}</p>
+          <small class={styles.copyright}>© 2022–{year}</small>
         </div>
 
-        <div class={styles.social}>
-          <a
-            href={SITE_OWNER.linkedinUrl}
-            target="_blank"
-            rel="noopener"
-            aria-label="LinkedIn profile"
-            class="icon-button"
-          >
-            <IconBrandLinkedin size={20} />
-          </a>
-          <a
-            href={SITE_OWNER.githubUrl}
-            target="_blank"
-            rel="noopener"
-            aria-label="GitHub profile"
-            class="icon-button"
-          >
-            <IconBrandGithub size={20} />
-          </a>
+        <nav class={styles.list} aria-label="Pages">
+          <For each={PAGES}>
+            {(page) => (
+              <Link to={page.to} class={styles.link}>
+                {page.text}
+              </Link>
+            )}
+          </For>
+        </nav>
+
+        <div class={styles.list}>
+          <For each={PROFILES}>
+            {(profile) => (
+              <a
+                href={profile.href}
+                target="_blank"
+                rel="noopener"
+                aria-label={profile.label}
+                class={styles.link}
+              >
+                {profile.text}
+              </a>
+            )}
+          </For>
         </div>
+
+        <nav class={styles.list} aria-label="Legal">
+          <For each={LEGAL}>
+            {(page) => (
+              <Link to={page.to} class={styles.link}>
+                {page.text}
+              </Link>
+            )}
+          </For>
+        </nav>
       </div>
     </footer>
   );

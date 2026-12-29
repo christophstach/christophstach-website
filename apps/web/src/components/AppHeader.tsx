@@ -18,8 +18,7 @@ export function AppHeader() {
       <div class={["container", styles.inner]}>
         <Link id="header-brand" to="/" class={styles.brand}>
           <span class={styles.brandLong}>Christoph</span>
-          <span class={styles.brandShort}>C.</span>
-          <span class={styles.brandAccent}>Stach</span>
+          <span class={styles.brandShort}>C.</span> Stach
         </Link>
 
         <div class={styles.actions}>

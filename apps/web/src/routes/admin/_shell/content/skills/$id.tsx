@@ -112,8 +112,8 @@ function SkillGroupEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> /{" "}
-            <a href={paths.admin.content.skills()}>skills</a> / {params().id}
+            <a href={paths.admin.content()}>Content</a> /{" "}
+            <a href={paths.admin.content.skills()}>Skills</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{heading()}</h1>
           <p class="admin-head__sub">
@@ -134,18 +134,18 @@ function SkillGroupEditor() {
       </Show>
 
       <div class="panels">
-        <AdminFormSection title="in the admin" description="Only you see these, never the site.">
+        <AdminFormSection title="In the admin" description="Only you see these, never the site.">
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input {...bind("name")} class="input" required />
           </label>
           <div class="field">
-            <span class="field__label">id</span>
+            <span class="field__label">ID</span>
             <span class={styles.group__id}>{params().id}</span>
-            <span class="field__hint">The home page shows it. It can't change.</span>
+            <span class="field__hint">It can't change.</span>
           </div>
           <label class="field field--wide">
-            <span class="field__label">note</span>
+            <span class="field__label">Note</span>
             <textarea
               {...bind("note")}
               class="input"
@@ -156,24 +156,24 @@ function SkillGroupEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="on the cv"
+          title="On the CV"
           description="What the CV and the home page show."
           single
         >
           <label class="field">
-            <span class="field__label">title</span>
+            <span class="field__label">Title</span>
             <input {...bind("title")} class="input" required />
-            <span class="field__hint">The heading the CV prints.</span>
+            <span class="field__hint">The heading on the home page and the CV.</span>
           </label>
           <label class="field">
-            <span class="field__label">skills</span>
+            <span class="field__label">Skills</span>
             <textarea {...bind("items")} class="input" rows="3" />
             <span class="field__hint">Comma-separated, in display order.</span>
           </label>
         </AdminFormSection>
 
         <AdminFormSection
-          title="printed by"
+          title="Printed by"
           description="Pick skill groups in a CV's skills table."
           single
         >

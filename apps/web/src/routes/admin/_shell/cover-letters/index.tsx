@@ -30,14 +30,14 @@ import { useAdminRequest } from "../../../../lib/admin/request";
 /** A letter's page status: a running check first, then the stored result. */
 function status(letter: { id: string; pageFills: number[] }) {
   return letterChecks.running().includes(letter.id)
-    ? { tone: "none" as const, text: "checking pages…" }
+    ? { tone: "none" as const, text: "Checking pages…" }
     : letterStatus(letter.pageFills);
 }
 
 const LETTER_COLUMNS: AdminTableColumn<CoverLetterRecord>[] = [
   {
     id: "application",
-    header: "application",
+    header: "Application",
     primary: true,
     cell: (letter) => (
       <span class={styles.letter}>
@@ -53,21 +53,21 @@ const LETTER_COLUMNS: AdminTableColumn<CoverLetterRecord>[] = [
   },
   {
     id: "pages",
-    header: "pages",
+    header: "Pages",
     cell: (letter) => (
       <span class={`admin-status admin-status--${status(letter).tone}`}>{status(letter).text}</span>
     ),
   },
   {
     id: "date",
-    header: "date",
+    header: "Date",
     cell: (letter) => (letter.letterDate === "" ? "–" : formatDay(letter.letterDate, "en")),
     sort: (letter) => letter.letterDate,
     firstDirection: "desc",
   },
   {
     id: "language",
-    header: "language",
+    header: "Language",
     cell: (letter) => COVER_LETTER_WORDING[letter.language].name,
     sort: (letter) => COVER_LETTER_WORDING[letter.language].name,
   },
@@ -76,7 +76,7 @@ const LETTER_COLUMNS: AdminTableColumn<CoverLetterRecord>[] = [
 const LETTER_FILTERS: AdminTableFilter<CoverLetterRecord>[] = [
   {
     id: "language",
-    label: "language",
+    label: "Language",
     options: COVER_LETTER_LANGUAGES.map((language) => ({
       value: language,
       label: COVER_LETTER_WORDING[language].name,
@@ -85,7 +85,7 @@ const LETTER_FILTERS: AdminTableFilter<CoverLetterRecord>[] = [
   },
   {
     id: "pages",
-    label: "pages",
+    label: "Pages",
     options: [
       { value: "ok", label: "fits" },
       { value: "warn", label: "too long" },
@@ -209,7 +209,7 @@ function CreateLetter(props: CreateLetterProps) {
       >
         <div class={styles.create__fields}>
           <label class="field">
-            <span class="field__label">application</span>
+            <span class="field__label">Application</span>
             {/* `selected` on the options: see the CV select in /admin/cvs. */}
             <select
               class="input"
@@ -235,7 +235,7 @@ function CreateLetter(props: CreateLetterProps) {
           </label>
 
           <label class="field">
-            <span class="field__label">language</span>
+            <span class="field__label">Language</span>
             <select
               class="input"
               onChange={(event) => {
@@ -262,7 +262,7 @@ function CreateLetter(props: CreateLetterProps) {
           </label>
 
           <label class="field">
-            <span class="field__label">id</span>
+            <span class="field__label">ID</span>
             <input
               value={form.id}
               onInput={(event) => {
@@ -317,7 +317,6 @@ function CoverLetters() {
       <AdminMeta title="Cover letters · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/cover-letters</p>
           <h1 class="admin-head__title">Cover letters</h1>
           <p class="admin-head__sub">Each belongs to an application. Private, only in the admin.</p>
         </div>
@@ -348,7 +347,7 @@ function CoverLetters() {
         }
       >
         <AdminTable
-          title="applications"
+          title="Applications"
           noun={["letter", "letters"]}
           rows={letters()}
           rowKey={(letter) => letter.id}

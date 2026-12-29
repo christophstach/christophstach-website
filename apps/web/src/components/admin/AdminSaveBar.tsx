@@ -12,7 +12,6 @@ interface AdminSaveBarProps {
 export function AdminSaveBar(props: AdminSaveBarProps) {
   return (
     <div class={styles["save-bar"]} role="status">
-      <span class={styles["save-bar__dot"]} aria-hidden="true" />
       <span class={styles["save-bar__text"]}>
         {props.error === undefined || props.error === "" ? "Unsaved changes" : props.error}
       </span>

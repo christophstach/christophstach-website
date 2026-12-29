@@ -1,14 +1,13 @@
-import { IconArrowRight } from "./icons";
 import { SiteLayout } from "./SiteLayout";
 import { SiteMeta } from "../seo";
 import { httpStatus } from "@solidjs/web";
 import { Link, useLocation } from "@tanstack/solid-router";
 import styles from "./ErrorPage.module.css";
-import { untrack } from "solid-js";
+import { Show, untrack } from "solid-js";
 
 interface ErrorPageProps {
   status: number;
-  /** What went wrong; a 404 shows a shell's "No such file or directory" instead. */
+  /** What went wrong; a 404 names the address instead. */
   message?: string;
 }
 
@@ -20,16 +19,7 @@ export function ErrorPage(props: ErrorPageProps) {
   httpStatus(untrack(() => props.status));
   const notFound = () => props.status === 404;
 
-  const heading = () =>
-    notFound()
-      ? `${String(props.status)} — Page not found`
-      : `${String(props.status)} — Something went wrong`;
-
-  // Mirrors what a shell says when you cd into a path that isn't there.
-  const shellMessage = () =>
-    notFound()
-      ? `cd: ${location().pathname}: No such file or directory`
-      : (props.message ?? "Something went wrong on this end.");
+  const heading = () => (notFound() ? "Page not found" : "Something went wrong");
 
   return (
     <SiteLayout>
@@ -40,27 +30,25 @@ export function ErrorPage(props: ErrorPageProps) {
       />
 
       <div class={["container", styles.error]}>
-        <p class="section-label">error</p>
-
         <h1 class={styles.heading}>{heading()}</h1>
 
-        <p class={styles.shell}>
-          <span class={styles.prompt} aria-hidden="true">
-            $
-          </span>{" "}
-          cd <span class={styles.path}>{location().pathname}</span>
+        <p class={styles.message}>
+          <Show
+            when={notFound()}
+            fallback={`Error ${String(props.status)}. ${props.message ?? "Something went wrong on this end."}`}
+          >
+            Error {String(props.status)}. There is nothing at{" "}
+            <span class={styles.path}>{location().pathname}</span>.
+          </Show>
         </p>
 
-        <p class={styles.message}>{shellMessage()}</p>
-
         <div class={styles.actions}>
-          <Link to="/" class="button button--primary">
-            cd ~
-            <IconArrowRight size={16} />
+          <Link to="/" class="button button--primary button--large">
+            Go to the home page
           </Link>
 
-          <Link to="/curriculum" class="button button--outline">
-            curriculum
+          <Link to="/curriculum" class="button button--outline button--large">
+            Curriculum
           </Link>
         </div>
       </div>

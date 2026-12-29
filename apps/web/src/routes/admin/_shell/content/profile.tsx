@@ -61,7 +61,7 @@ function ProfilePage() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> / profile
+            <a href={paths.admin.content()}>Content</a> / Profile
           </p>
           <h1 class="admin-head__title">Profile</h1>
           <p class="admin-head__sub">The header every CV's PDF prints.</p>
@@ -75,35 +75,35 @@ function ProfilePage() {
       </Show>
 
       <div class="panels">
-        <AdminFormSection title="identity" description="The name on top of the CV.">
+        <AdminFormSection title="Identity" description="The name on top of the CV.">
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input {...bind("name")} class="input" required />
           </label>
           <label class="field">
-            <span class="field__label">role</span>
+            <span class="field__label">Role</span>
             <input {...bind("role")} class="input" />
             <span class="field__hint">Not printed: each CV has its own role line.</span>
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="contact" description="Printed in one line under the role.">
+        <AdminFormSection title="Contact" description="Printed in one line under the role.">
           <label class="field">
-            <span class="field__label">location</span>
+            <span class="field__label">Location</span>
             <input {...bind("location")} class="input" />
           </label>
           <label class="field">
-            <span class="field__label">email</span>
+            <span class="field__label">Email</span>
             <input {...bind("email")} class="input" type="email" />
           </label>
           <label class="field">
-            <span class="field__label">phone</span>
+            <span class="field__label">Phone</span>
             <input {...bind("phone")} class="input" type="tel" />
           </label>
         </AdminFormSection>
 
         <AdminFormSection
-          title="links"
+          title="Links"
           description="Printed without https:// next to the contact line."
           single
         >

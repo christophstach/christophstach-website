@@ -10,13 +10,6 @@ const postalCodeCity: string = SITE_OWNER.postalCodeCity;
 function LegalNotice() {
   return (
     <article class={["container", styles.page]}>
-      <p class={styles.page__kicker}>
-        <span class={styles.page__prompt} aria-hidden="true">
-          $
-        </span>{" "}
-        cat legal-notice.md
-      </p>
-
       <h1 class={styles.page__title}>Legal notice (Impressum)</h1>
 
       <p class={styles.page__intro}>

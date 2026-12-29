@@ -197,11 +197,11 @@ function PostingEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.postings()}>~/admin/postings</a> / {params().id}
+            <a href={paths.admin.postings()}>Postings</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{form.title || params().id}</h1>
           <p class="admin-head__sub">
-            {[form.company, form.location].filter((part) => part !== "").join(" · ") || "–"}
+            {[form.company, form.location].filter((part) => part !== "").join(", ") || "–"}
           </p>
         </div>
 
@@ -278,7 +278,7 @@ function PostingEditor() {
         <section class="panel" aria-labelledby="panel-fit">
           <header class="panel__head">
             <h2 id="panel-fit" class="panel__title">
-              fit
+              Fit
             </h2>
             <button
               type="button"
@@ -354,7 +354,7 @@ function PostingEditor() {
                   </Show>
                   <div class={styles["fit-panel__lists"]}>
                     <div>
-                      <p class="section-label">fits</p>
+                      <h3 class={styles["fit-panel__title"]}>Fits</h3>
                       <ul class={styles["fit-panel__list"]}>
                         <For each={fit().reasons} fallback={<li>Nothing stood out.</li>}>
                           {(line) => <li>{line}</li>}
@@ -362,7 +362,7 @@ function PostingEditor() {
                       </ul>
                     </div>
                     <div>
-                      <p class="section-label">concerns</p>
+                      <h3 class={styles["fit-panel__title"]}>Concerns</h3>
                       <ul class={styles["fit-panel__list"]}>
                         <For each={fit().concerns} fallback={<li>None.</li>}>
                           {(line) => <li>{line}</li>}
@@ -380,7 +380,7 @@ function PostingEditor() {
           <section class="panel" aria-labelledby="panel-duplicates">
             <header class="panel__head">
               <h2 id="panel-duplicates" class="panel__title">
-                likely duplicates
+                Likely duplicates
               </h2>
               <p class={["panel__end", styles.hint]}>
                 Same company and title: a repost, or the job in another city.
@@ -396,7 +396,7 @@ function PostingEditor() {
                         <span>
                           {[other().location, workplaceLabel(other().workplace)]
                             .filter((part) => part !== "")
-                            .join(" · ") || "–"}
+                            .join(", ") || "–"}
                         </span>
                         <span>{POSTING_STATUS_LABELS[other().status]}</span>
                         <span>found {formatRelative(other().createdAt)}</span>
@@ -409,13 +409,13 @@ function PostingEditor() {
           </section>
         </Show>
 
-        <AdminFormSection title="ad" description="The job, as its source describes it.">
+        <AdminFormSection title="Job ad" description="The job, as its source describes it.">
           <label class="field">
-            <span class="field__label">job title</span>
+            <span class="field__label">Job title</span>
             <input {...bind("title")} class="input" />
           </label>
           <label class="field">
-            <span class="field__label">company</span>
+            <span class="field__label">Company</span>
             <input {...bind("company")} class="input" />
             <Show when={stored().company.trim() !== ""}>
               <span class="field__hint">
@@ -440,11 +440,11 @@ function PostingEditor() {
             </Show>
           </label>
           <label class="field">
-            <span class="field__label">location</span>
+            <span class="field__label">Location</span>
             <input {...bind("location")} class="input" />
           </label>
           <label class="field">
-            <span class="field__label">posted on</span>
+            <span class="field__label">Posted on</span>
             <input {...bind("postedOn")} class="input" type="date" />
           </label>
           <AdminJobTerms
@@ -456,7 +456,7 @@ function PostingEditor() {
             }}
           />
           <label class="field">
-            <span class="field__label">status</span>
+            <span class="field__label">Status</span>
             {/* `selected` on the options: see the CV select in /admin/cvs. */}
             <select
               class="input"
@@ -482,15 +482,15 @@ function PostingEditor() {
             </select>
           </label>
           <dl class={["field", styles.facts]}>
-            <dt>source</dt>
+            <dt>Source</dt>
             <dd>{POSTING_SOURCE_LABELS[stored().source]}</dd>
-            <dt>found by</dt>
+            <dt>Found by</dt>
             <dd>{collector()}</dd>
-            <dt>found</dt>
+            <dt>Found</dt>
             <dd>{formatRelative(stored().createdAt)}</dd>
           </dl>
           <label class="field field--wide">
-            <span class="field__label">description</span>
+            <span class="field__label">Description</span>
             <textarea {...bind("description")} class="input" rows="12" />
             <span class="field__hint">
               LinkedIn's mails carry none: paste it from the ad, so it stays once the ad is gone. An

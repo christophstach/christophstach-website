@@ -25,7 +25,7 @@ import { useAdminRequest } from "../../../../lib/admin/request";
 const COLUMNS: AdminTableColumn<ApplicationRecord>[] = [
   {
     id: "application",
-    header: "application",
+    header: "Application",
     primary: true,
     cell: (application) => (
       <span class={styles.application}>
@@ -41,7 +41,7 @@ const COLUMNS: AdminTableColumn<ApplicationRecord>[] = [
   },
   {
     id: "status",
-    header: "status",
+    header: "Status",
     cell: (application) => (
       <span class={`admin-status admin-status--${statusTone(application.status).tone}`}>
         {statusTone(application.status).text}
@@ -51,7 +51,7 @@ const COLUMNS: AdminTableColumn<ApplicationRecord>[] = [
   },
   {
     id: "next",
-    header: "next step",
+    header: "Next step",
     cell: (application) => (
       <span class={["admin-status", { "admin-status--warn": isDue(application) }]}>
         {nextStepText(application) || "–"}
@@ -62,7 +62,7 @@ const COLUMNS: AdminTableColumn<ApplicationRecord>[] = [
   },
   {
     id: "applied",
-    header: "applied",
+    header: "Applied",
     cell: (application) =>
       application.appliedOn === "" ? "–" : formatDay(application.appliedOn, "en"),
     sort: (application) => application.appliedOn,
@@ -73,7 +73,7 @@ const COLUMNS: AdminTableColumn<ApplicationRecord>[] = [
 const FILTERS: AdminTableFilter<ApplicationRecord>[] = [
   {
     id: "status",
-    label: "status",
+    label: "Status",
     options: APPLICATION_STATUSES.map((status) => ({
       value: status,
       label: STATUS_LABELS[status],
@@ -82,7 +82,7 @@ const FILTERS: AdminTableFilter<ApplicationRecord>[] = [
   },
   {
     id: "source",
-    label: "source",
+    label: "Source",
     options: APPLICATION_SOURCES.map((source) => ({
       value: source,
       label: SOURCE_LABELS[source],
@@ -155,23 +155,23 @@ function CreateApplication() {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">company</span>
+          <span class="field__label">Company</span>
           <input {...bind("company")} class="input" required placeholder="Acme" />
         </label>
 
         <label class="field">
-          <span class="field__label">job title</span>
+          <span class="field__label">Job title</span>
           <input {...bind("jobTitle")} class="input" placeholder="Senior Frontend Engineer" />
         </label>
 
         <label class="field">
-          <span class="field__label">url</span>
+          <span class="field__label">URL</span>
           <input {...bind("jobUrl")} class="input" type="url" placeholder="https://…" />
           <span class="field__hint">Where the job is posted.</span>
         </label>
 
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...bind("id")}
             class="input"
@@ -212,7 +212,6 @@ function Applications() {
       <AdminMeta title="Applications · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/applications</p>
           <h1 class="admin-head__title">Applications</h1>
           <p class="admin-head__sub">Each job applied for, where it stands and what comes next.</p>
         </div>
@@ -238,7 +237,7 @@ function Applications() {
         }
       >
         <AdminTable
-          title="applications"
+          title="Applications"
           noun={["application", "applications"]}
           rows={applications()}
           rowKey={(application) => application.id}

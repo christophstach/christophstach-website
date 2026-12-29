@@ -1,5 +1,8 @@
 /* Admin-only styles and form controls, loaded by AdminShell so public pages never
-   ship them. */
+   ship them. The layer order is repeated: whichever stylesheet a page loads first
+   sets it, and without it "base" would win over "components" here. */
+@layer reset, tokens, base, components, utilities;
+
 @import "./forms.css";
 
 @layer components {
@@ -10,18 +13,17 @@
     border-radius: var(--radius-full);
     background-color: var(--color-accent-subtle-bg);
     color: var(--color-accent-subtle-text);
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: var(--font-medium);
+    font-weight: var(--font-semibold);
   }
 
   /* Admin pages: the width and spacing shared by overviews and forms. */
   .admin-page {
     display: grid;
     align-content: start;
-    gap: var(--space-8);
-    max-inline-size: 72rem;
-    padding: var(--space-10) var(--space-6) var(--space-16);
+    gap: var(--space-10);
+    max-inline-size: 84rem;
+    padding: var(--space-8) var(--space-4) var(--space-16);
   }
 
   @media (min-width: 48rem) {
@@ -59,12 +61,10 @@
     border-bottom: 0;
   }
 
-  /* Page header of an admin page: path, title, a line below, actions on the right. */
-  /* Divided from the page's content by a rule. */
+  /* Page header of an admin page: the way back, title, a line below, actions on
+     the right. */
   .admin-head {
     display: flex;
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--color-rule);
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
@@ -79,7 +79,6 @@
   }
 
   .admin-head__path {
-    font-family: var(--font-mono);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
@@ -89,20 +88,17 @@
   }
 
   .admin-head__path a:hover {
-    color: var(--color-accent);
+    color: var(--color-heading);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .admin-head__title {
     overflow-wrap: anywhere;
     font-size: var(--text-3xl);
     font-weight: var(--font-bold);
-    letter-spacing: var(--tracking-tight);
-  }
-
-  @media (max-width: 40rem) {
-    .admin-head__title {
-      font-size: var(--text-2xl);
-    }
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
   }
 
   .admin-head__sub {
@@ -148,30 +144,29 @@
     }
   }
 
-  /* A panel on the page: a head row with the title and a short note, then the
-     body. Admin forms and the cv editor are built from these. */
-  /* One column that may shrink below its content, so a long line inside (a
-     nowrap label, a wide input) can't push the panel past a phone screen. */
+  /* A panel on the page: an ink rule, a head row with the title and a short note,
+     then the body on the open page. No box, so nothing sits in a card in a card.
+     One column that may shrink below its content, so a long line inside (a nowrap
+     label, a wide input) can't push the panel past a phone screen. */
   .panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
+    align-content: start;
+    border-top: 1px solid var(--color-rule);
   }
 
   .panel__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--color-border-strong);
+    padding-block: var(--space-4);
   }
 
   .panel__title {
-    font-size: var(--text-base);
+    font-size: var(--text-xl);
     font-weight: var(--font-semibold);
+    letter-spacing: var(--tracking-tight);
     color: var(--color-heading);
   }
 
@@ -186,20 +181,30 @@
   }
 
   .panel__body {
-    padding: var(--space-5);
+    padding-block: var(--space-1) var(--space-2);
   }
 
   /* A stack of panels. */
   .panels {
     display: grid;
-    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
   }
 
   /* What a panel says when it has nothing to list. */
   .panel__empty {
-    padding: var(--space-5);
+    padding-block: var(--space-4);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+  }
+
+  /* Alone on the page: running text, not a grid with a row per link. */
+  .panel.panel__empty {
+    display: block;
+  }
+
+  .panel__head + .panel__empty {
+    padding-block-start: 0;
   }
 
   /* A list that fills a panel: rows divided by a rule, each one a link. */
@@ -209,29 +214,20 @@
     list-style: none;
   }
 
-  .panel__rows > li + li {
+  .panel__rows > li {
     border-top: 1px solid var(--color-border);
-  }
-
-  .panel__rows > li:last-child > .panel-row {
-    border-end-start-radius: var(--radius-lg);
-    border-end-end-radius: var(--radius-lg);
   }
 
   .panel-row {
     display: grid;
     gap: var(--space-1-5);
-    padding: var(--space-4) var(--space-5);
+    padding-block: var(--space-3);
     color: var(--color-text);
-    transition: background-color var(--transition-fast);
   }
 
-  .panel-row:hover {
-    background-color: var(--color-hover);
-  }
-
-  .panel-row:focus-visible {
-    outline-offset: -2px;
+  .panel-row:hover .panel-row__label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .panel-row__label {
@@ -244,35 +240,16 @@
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-5);
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
 
-  /* A page check's result: a dot, and the text in the tone of the result. */
-  .admin-status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1-5);
-  }
-
-  .admin-status::before {
-    content: "";
-    flex: none;
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-border-strong);
-  }
-
-  .admin-status--ok::before {
-    background-color: var(--color-accent);
+  /* A check's result in words; only one that needs work takes a color. */
+  .admin-status--ok {
+    color: var(--color-text);
   }
 
   .admin-status--warn {
+    font-weight: var(--font-semibold);
     color: var(--color-signal);
-  }
-
-  .admin-status--warn::before {
-    background-color: var(--color-signal);
   }
 }

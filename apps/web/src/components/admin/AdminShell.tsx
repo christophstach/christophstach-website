@@ -60,15 +60,9 @@ export function AdminShell(props: ParentProps) {
 
       <aside class={styles.admin__sidebar}>
         <div class={styles.admin__top}>
-          {/* A shell path: `~` leads back to the public site, `/admin` to the admin. */}
-          <p class={styles.admin__path}>
-            <a href={paths()} class={styles["admin__path-home"]} title="Back to the site">
-              ~
-            </a>
-            <a href={paths.admin()} class={[styles["admin__path-admin"], styles.admin__label]}>
-              /admin
-            </a>
-          </p>
+          <a href={paths.admin()} class={[styles.admin__name, styles.admin__label]}>
+            Admin
+          </a>
 
           <button
             type="button"

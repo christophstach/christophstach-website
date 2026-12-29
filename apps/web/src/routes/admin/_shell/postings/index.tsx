@@ -111,7 +111,7 @@ const columns = (
 ): AdminTableColumn<JobPostingRecord>[] => [
   {
     id: "favourite",
-    header: "favourite",
+    header: "Favourite",
     control: true,
     cell: (posting) => (
       <button
@@ -130,7 +130,7 @@ const columns = (
   },
   {
     id: "posting",
-    header: "posting",
+    header: "Posting",
     primary: true,
     cell: (posting) => (
       <span class={styles.name}>
@@ -148,7 +148,7 @@ const columns = (
             )}
           </For>
           {duplicates.has(posting.id) ? (
-            <span class={["role-tag", styles.duplicate]}>
+            <span class={styles.duplicate}>
               duplicate? {(duplicates.get(posting.id)?.length ?? 0) + 1}×
             </span>
           ) : null}
@@ -161,7 +161,7 @@ const columns = (
   },
   {
     id: "fit",
-    header: "fit",
+    header: "Fit",
     cell: (posting) => (
       <span
         class={[
@@ -190,7 +190,7 @@ const columns = (
   },
   {
     id: "location",
-    header: "location",
+    header: "Location",
     // The place over the workplace; a long place wraps, so the table fits its panel.
     cell: (posting) => (
       <span class={styles.place}>
@@ -204,7 +204,7 @@ const columns = (
   },
   {
     id: "salary",
-    header: "salary",
+    header: "Salary",
     cell: (posting) => formatSalary(posting) || "–",
     // Not stated sorts last either way.
     sort: (posting) => salaryTop(posting) ?? "",
@@ -212,14 +212,14 @@ const columns = (
   },
   {
     id: "posted",
-    header: "posted",
+    header: "Posted",
     cell: (posting) => (posting.postedOn === "" ? "–" : formatShortDay(posting.postedOn)),
     sort: (posting) => posting.postedOn,
     firstDirection: "desc",
   },
   {
     id: "status",
-    header: "status",
+    header: "Status",
     cell: (posting) => (
       <span class={`admin-status admin-status--${postingStatus(posting).tone}`}>
         {postingStatus(posting).text}
@@ -233,7 +233,7 @@ const columns = (
   },
   {
     id: "found",
-    header: "found",
+    header: "Found",
     cell: (posting) => formatRelative(posting.createdAt),
     sort: (posting) => posting.createdAt,
     firstDirection: "desc",
@@ -249,7 +249,7 @@ function headquarters(companies: Companies): string[] {
 
 /** The status tabs: postings with an application count as applied. */
 const STATUS_TABS: AdminTableTabs<JobPostingRecord> = {
-  label: "status",
+  label: "Status",
   options: [
     { value: "new", label: POSTING_STATUS_LABELS.new },
     { value: "favourite", label: POSTING_STATUS_LABELS.favourite },
@@ -271,13 +271,13 @@ function filters(
   return [
     {
       id: "fit",
-      label: "fit",
+      label: "Fit",
       options: FIT_TONES,
       value: fitTone,
     },
     {
       id: "duplicates",
-      label: "duplicates",
+      label: "Duplicates",
       options: [
         { value: "yes", label: "Likely duplicates" },
         { value: "no", label: "Unique" },
@@ -287,7 +287,7 @@ function filters(
     },
     {
       id: "workplace",
-      label: "workplace",
+      label: "Workplace",
       options: [
         ...WORKPLACES.map((workplace) => ({
           value: workplace,
@@ -299,7 +299,7 @@ function filters(
     },
     {
       id: "salary",
-      label: "salary",
+      label: "Salary",
       options: [
         ...SALARY_BANDS.map((band) => ({ value: band.value, label: band.label })),
         { value: "", label: "Not stated" },
@@ -308,7 +308,7 @@ function filters(
     },
     {
       id: "source",
-      label: "source",
+      label: "Source",
       options: POSTING_SOURCES.map((source) => ({
         value: source,
         label: POSTING_SOURCE_LABELS[source],
@@ -318,7 +318,7 @@ function filters(
     },
     {
       id: "collector",
-      label: "found by",
+      label: "Found by",
       options: [
         ...collectors.map((collector) => ({ value: collector.id, label: collector.label })),
         { value: "", label: "Added by hand" },
@@ -328,7 +328,7 @@ function filters(
     },
     {
       id: "field",
-      label: "company field",
+      label: "Company field",
       options: [
         ...COMPANY_FIELDS.map((field) => ({ value: field, label: COMPANY_FIELD_LABELS[field] })),
         { value: "", label: "Unknown" },
@@ -337,7 +337,7 @@ function filters(
     },
     {
       id: "headquarters",
-      label: "headquarters",
+      label: "Headquarters",
       options: [
         ...headquarters(companies).map((code) => ({ value: code, label: countryName(code) })),
         { value: "", label: "Unknown" },
@@ -346,7 +346,7 @@ function filters(
     },
     {
       id: "funding",
-      label: "funding",
+      label: "Funding",
       options: [
         YC_FUNDING_OPTION,
         ...COMPANY_FUNDINGS.map((funding) => ({
@@ -385,7 +385,7 @@ function AddByUrl() {
       <h2 class={styles.create__title}>Add a posting</h2>
 
       <label class="field">
-        <span class="field__label">address</span>
+        <span class="field__label">Address</span>
         <input
           value={url()}
           onInput={(event) => {
@@ -443,7 +443,6 @@ function Postings() {
       <AdminMeta title="Postings · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/postings</p>
           <h1 class="admin-head__title">Postings</h1>
           <p class="admin-head__sub">
             Job ads the collectors found or you added: sort them out, apply to the good ones.
@@ -483,7 +482,7 @@ function Postings() {
         }
       >
         <AdminTable
-          title="postings"
+          title="Postings"
           noun={["posting", "postings"]}
           rows={postings()}
           rowKey={(posting) => posting.id}

@@ -20,7 +20,7 @@ import { useAdminRequest } from "../../../../lib/admin/request";
 /** A CV's page status: a running check first, then the stored result. */
 function status(cv: AdminCv) {
   return cvChecks.running().includes(cv.id)
-    ? { tone: "none" as const, text: "checking pages…" }
+    ? { tone: "none" as const, text: "Checking pages…" }
     : pageStatus(cv.pageFills);
 }
 
@@ -66,7 +66,7 @@ function CreateCv(props: { cvs: AdminCv[]; from: string }) {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...bind("id")}
             class="input"
@@ -78,12 +78,12 @@ function CreateCv(props: { cvs: AdminCv[]; from: string }) {
         </label>
 
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input {...bind("label")} class="input" required placeholder="Backend" />
         </label>
 
         <label class="field">
-          <span class="field__label">based on</span>
+          <span class="field__label">Based on</span>
           {/* `selected` on the options, not `value` on the select: the select's
               value is set before its options exist, so it would fall back to
               the first option while the form still holds `from()`. */}
@@ -141,7 +141,7 @@ function CvList() {
   const columns: AdminTableColumn<AdminCv>[] = [
     {
       id: "cv",
-      header: "cv",
+      header: "CV",
       primary: true,
       cell: (cv) => (
         <span class={styles.cv}>
@@ -165,19 +165,19 @@ function CvList() {
     },
     {
       id: "pages",
-      header: "pages",
+      header: "Pages",
       cell: (cv) => (
         <span class={`admin-status admin-status--${status(cv).tone}`}>{status(cv).text}</span>
       ),
     },
     {
       id: "contents",
-      header: "contents",
+      header: "Contents",
       cell: (cv) => cvCounts(cv),
     },
     {
       id: "changed",
-      header: "changed",
+      header: "Changed",
       cell: (cv) => formatRelative(cv.updatedAt),
       sort: (cv) => cv.updatedAt,
       firstDirection: "desc",
@@ -187,7 +187,7 @@ function CvList() {
   const filters: AdminTableFilter<AdminCv>[] = [
     {
       id: "use",
-      label: "used for",
+      label: "Used for",
       options: [
         { value: "public", label: "public" },
         { value: "private", label: "applications" },
@@ -196,7 +196,7 @@ function CvList() {
     },
     {
       id: "pages",
-      label: "pages",
+      label: "Pages",
       options: [
         { value: "ok", label: "fits" },
         { value: "warn", label: "needs work" },
@@ -215,7 +215,6 @@ function CvList() {
       <AdminMeta title="CVs · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/cvs</p>
           <h1 class="admin-head__title">CVs</h1>
           <p class="admin-head__sub">
             Each CV picks entries and bullets from the CV content. One is the PDF, one the website.
@@ -239,8 +238,8 @@ function CvList() {
         fallback={<p class="panel panel__empty">No CVs in the database.</p>}
       >
         <AdminTable
-          title="cvs"
-          noun={["cv", "cvs"]}
+          title="CVs"
+          noun={["CV", "CVs"]}
           rows={rows()}
           rowKey={(cv) => cv.id}
           rowHref={(cv) => paths.admin.cvs(cv.id)}

@@ -6,6 +6,7 @@ import solid from "@solidjs/vite-plugin";
 import { INTEGRATION_LIMITS, unitProject } from "../../tools/unit-project.ts";
 
 const UNIT = [
+  "tests/career.test.ts",
   "tests/cookies.test.ts",
   "tests/format.test.ts",
   "tests/request-admission.test.ts",

@@ -49,7 +49,7 @@ export interface EntryRecord {
 }
 
 export interface SkillGroup {
-  /** Terminal-style identifier used on the site. */
+  /** The group's stable id. */
   label: string;
   /** Prose heading used in the PDF, which recruiters and ATS parsers read. */
   title: string;

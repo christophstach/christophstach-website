@@ -1,10 +1,11 @@
+/* The paper of the printed CV sets these tokens itself. */
 .link {
-  color: var(--color-accent);
-  font-weight: var(--font-medium);
+  color: var(--color-link);
+  font-weight: var(--link-weight);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  text-decoration-color: var(--color-link-line);
   transition: text-decoration-color var(--transition-fast);
 }
 

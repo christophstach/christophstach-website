@@ -13,7 +13,7 @@ export const COLOR_MODES: readonly ColorMode[] = ["system", "light", "dark"];
 export const COLOR_MODE_COOKIE_ATTRIBUTES = "Path=/; Max-Age=31536000; SameSite=Lax";
 
 // The browser chrome color per resolved scheme.
-export const THEME_COLORS = { light: "#f5f7f7", dark: "#080b0a" } as const;
+export const THEME_COLORS = { light: "#fefdfb", dark: "#100f0e" } as const;
 
 export function parseColorMode(value: string | null | undefined): ColorMode {
   return COLOR_MODES.find((mode) => mode === value) ?? "system";

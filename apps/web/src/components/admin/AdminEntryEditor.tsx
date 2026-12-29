@@ -50,6 +50,7 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
     EMPTY_ENTRY_FORM,
   );
   const request = useAdminRequest();
+  const sectionName = () => (props.section === "experience" ? "Experience" : "Education");
 
   /** Names of the CVs that print a bullet (or, without one, the entry). */
   const usedBy = (bulletId?: string) =>
@@ -101,8 +102,8 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> /{" "}
-            <a href={paths.admin.content[props.section]()}>{props.section}</a> / {props.id}
+            <a href={paths.admin.content()}>Content</a> /{" "}
+            <a href={paths.admin.content[props.section]()}>{sectionName()}</a> / {props.id}
           </p>
           <h1 class="admin-head__title">{heading()}</h1>
           <p class="admin-head__sub">
@@ -127,15 +128,15 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
 
       <div class="panels">
         <AdminFormSection
-          title="in the admin"
+          title="In the admin"
           description="Only you see these, never the CV or the site."
         >
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input {...bind(form, setForm, "name")} class="input" required />
           </label>
           <label class="field field--wide">
-            <span class="field__label">note</span>
+            <span class="field__label">Note</span>
             <textarea
               {...bind(form, setForm, "note")}
               class="input"
@@ -145,35 +146,35 @@ export function AdminEntryEditor(props: { section: Section; id: string }) {
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="basics" description="What you did, and where.">
+        <AdminFormSection title="Basics" description="What you did, and where.">
           <label class="field field--wide">
-            <span class="field__label">title</span>
+            <span class="field__label">Title</span>
             <input {...bind(form, setForm, "title")} class="input" required />
           </label>
           <label class="field">
-            <span class="field__label">organization</span>
+            <span class="field__label">Organization</span>
             <input {...bind(form, setForm, "organization")} class="input" required />
           </label>
           <label class="field">
-            <span class="field__label">location</span>
+            <span class="field__label">Location</span>
             <input {...bind(form, setForm, "location")} class="input" placeholder="Berlin" />
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="period" description="An empty end means it is ongoing.">
+        <AdminFormSection title="Period" description="An empty end means it is ongoing.">
           <label class="field">
-            <span class="field__label">from</span>
+            <span class="field__label">From</span>
             <input {...bind(form, setForm, "from")} class="input" type="month" required />
           </label>
           <label class="field">
-            <span class="field__label">to</span>
+            <span class="field__label">To</span>
             <input {...bind(form, setForm, "to")} class="input" type="month" />
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="tech" description="Shown as chips under the entry." single>
+        <AdminFormSection title="Technologies" description="Shown under the entry." single>
           <label class="field">
-            <span class="field__label">technologies</span>
+            <span class="field__label">Technologies</span>
             <textarea
               {...bind(form, setForm, "tech")}
               class="input"

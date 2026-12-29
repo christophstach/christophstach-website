@@ -194,7 +194,7 @@ function CollectorEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.collectors()}>~/admin/collectors</a> / {params().id}
+            <a href={paths.admin.collectors()}>Collectors</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{form.label || params().id}</h1>
           <p class="admin-head__sub">
@@ -233,7 +233,7 @@ function CollectorEditor() {
           when={!pull()}
           fallback={
             <AdminFormSection
-              title="board"
+              title="Board"
               description="The job board it reads every few hours, and which of its jobs reach the postings."
               aside={
                 <Show when={careersPage()}>
@@ -261,18 +261,18 @@ function CollectorEditor() {
           }
         >
           <AdminFormSection
-            title="setup"
+            title="Setup"
             description="Where the collector sends, and how it signs in."
           >
             <div class="field field--wide">
-              <span class="field__label">address</span>
+              <span class="field__label">Address</span>
               <p class={styles.secret}>{endpoint()}</p>
               <span class="field__hint">
                 It takes a POST with the secret as <code>Authorization: Bearer …</code>.
               </span>
             </div>
             <div class="field field--wide">
-              <span class="field__label">secret</span>
+              <span class="field__label">Secret</span>
               <Show
                 when={secret()}
                 fallback={
@@ -294,7 +294,7 @@ function CollectorEditor() {
             </div>
             <Show when={stored().type === "linkedin-email"}>
               <div class="field field--wide">
-                <span class="field__label">in gmail</span>
+                <span class="field__label">In Gmail</span>
                 <ol class={styles.steps}>
                   <li>
                     Open{" "}
@@ -318,9 +318,9 @@ function CollectorEditor() {
           </AdminFormSection>
         </Show>
 
-        <AdminFormSection title="collector" description="Its name, and whether it takes postings.">
+        <AdminFormSection title="Collector" description="Its name, and whether it takes postings.">
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input
               value={form.label}
               onInput={(event) => {
@@ -335,7 +335,7 @@ function CollectorEditor() {
             />
           </label>
           <label class="field">
-            <span class="field__label">active</span>
+            <span class="field__label">Active</span>
             <span>
               <input
                 type="checkbox"
@@ -354,13 +354,13 @@ function CollectorEditor() {
             </span>
           </label>
           <dl class={["field", "field--wide", styles.facts]}>
-            <dt>last run</dt>
+            <dt>Last run</dt>
             <dd>{stored().lastRunAt === "" ? "never" : formatRelative(stored().lastRunAt)}</dd>
-            <dt>found</dt>
+            <dt>Found</dt>
             <dd>
               {stored().lastFound} in the last run, {stored().lastAdded} new
             </dd>
-            <dt>postings</dt>
+            <dt>Postings</dt>
             <dd>
               <a href={paths.admin.postings()} class="text-link">
                 {stored().postings} in all
@@ -369,7 +369,7 @@ function CollectorEditor() {
             <Show when={stored().lastError}>
               {(error) => (
                 <>
-                  <dt>error</dt>
+                  <dt>Error</dt>
                   <dd>
                     <span class="admin-status admin-status--warn">{error()}</span>
                   </dd>

@@ -114,8 +114,8 @@ function ProjectEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> /{" "}
-            <a href={paths.admin.content.projects()}>projects</a> / {params().id}
+            <a href={paths.admin.content()}>Content</a> /{" "}
+            <a href={paths.admin.content.projects()}>Projects</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{heading()}</h1>
           <p class="admin-head__sub">
@@ -136,13 +136,13 @@ function ProjectEditor() {
       </Show>
 
       <div class="panels">
-        <AdminFormSection title="in the admin" description="Only you see these, never the site.">
+        <AdminFormSection title="In the admin" description="Only you see these, never the site.">
           <label class="field">
-            <span class="field__label">name</span>
+            <span class="field__label">Name</span>
             <input {...bind("name")} class="input" required />
           </label>
           <label class="field field--wide">
-            <span class="field__label">note</span>
+            <span class="field__label">Note</span>
             <textarea
               {...bind("note")}
               class="input"
@@ -153,37 +153,37 @@ function ProjectEditor() {
         </AdminFormSection>
 
         <AdminFormSection
-          title="basics"
+          title="Basics"
           description="The title links to the url when there is one."
         >
           <label class="field">
-            <span class="field__label">title</span>
+            <span class="field__label">Title</span>
             <input {...bind("title")} class="input" required />
           </label>
           <label class="field">
-            <span class="field__label">url</span>
+            <span class="field__label">URL</span>
             <input {...bind("url")} class="input" type="url" placeholder="https://…" />
             <span class="field__hint">Optional.</span>
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="description" description="A few sentences on what it is." single>
+        <AdminFormSection title="Description" description="A few sentences on what it is." single>
           <label class="field">
-            <span class="field__label">text</span>
+            <span class="field__label">Text</span>
             <textarea {...bind("description")} class="input" rows="5" />
           </label>
         </AdminFormSection>
 
-        <AdminFormSection title="tech" description="Shown as chips under the project." single>
+        <AdminFormSection title="Technologies" description="Shown under the project." single>
           <label class="field">
-            <span class="field__label">technologies</span>
+            <span class="field__label">Technologies</span>
             <input {...bind("tech")} class="input" placeholder="Vue, Nuxt, TypeScript" />
             <span class="field__hint">Comma-separated, in display order.</span>
           </label>
         </AdminFormSection>
 
         <AdminFormSection
-          title="shown by"
+          title="Shown by"
           description="Pick projects in a CV's projects table."
           single
         >

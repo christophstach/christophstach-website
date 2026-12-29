@@ -18,7 +18,7 @@ const ALL = [
   "/sitemap.xml",
 ];
 const PRIMARY = ["/christoph-stach-cv.pdf", "/sitemap.xml"];
-const WEBSITE = ["/curriculum", "/api/cv-website", "/sitemap.xml"];
+const WEBSITE = ["/", "/curriculum", "/api/cv-website", "/sitemap.xml"];
 
 const ENTRY = {
   section: "experience",

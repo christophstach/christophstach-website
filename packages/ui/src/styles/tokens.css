@@ -1,100 +1,102 @@
-/*
- * Design tokens — "Terminal" theme
+/* Hallmark · redesign: full · shape: Index · draw: 238b90 · genre: editorial · theme: Ink · deal: 2/3 · ink: paper · modes: light+dark
+ * job: hire · hero: Ledge (/) · nav: edge-aligned · footer: index columns · posture: restrained · imagery: the owner's portrait
+ * Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, eight rows above a very large name; row height follows the viewport
+ * Hallmark · waive 22 · black and greys next to no hue · the black is printed black, so that teal is the only color that means anything
+ * Hallmark · waive 7b · white only on what floats and on the A4 sheet, whose muted print ink needs it for 4.5:1
+ * Hallmark · waive 44c · the portrait stands on the baseline of the actions, and the curriculum opens on its title: it is a document
+ * Hallmark · waive 77 · the curriculum is read line by line; its sections are lists of entries
+ * Hallmark · waive 73 · the covered text is the chart's dates, visually hidden for screen readers
  *
- * An engineering-console aesthetic: monospaced UI, phosphor-green accent,
- * deep charcoal surfaces, hairline grid. Long-form prose uses IBM Plex Sans
- * for readability; everything structural is JetBrains Mono.
+ * Design tokens: white paper, a black without a hue, and one teal that means
+ * "current". Epilogue for everything; mono only for code.
  *
  * Two tiers:
- *   1. Primitives — raw scales (color palettes, type scale, spacing, radii, shadows).
+ *   1. Primitives: raw scales (palettes, type, spacing, radii).
  *      Never reference these directly in components.
- *   2. Semantic aliases — purpose-named tokens (--color-text, --color-accent, …).
- *      Components consume only these; dark mode swaps them via the `.dark` class.
+ *   2. Semantic aliases: purpose-named tokens (--color-text, --color-accent, …).
+ *      Components consume only these; `.dark` swaps them, and so does `.on-ink`,
+ *      a dark band on a light page.
  */
 
 @layer tokens {
   :root {
     /* ---------- Primitives ---------- */
 
-    /* Color palette: slate (cool charcoal) */
-    --slate-0: #ffffff;
-    --slate-50: #f5f7f7;
-    --slate-100: #e9eded;
-    --slate-200: #d4dadb;
-    --slate-300: #b0babb;
-    /* Dark-mode muted text: 400 cleared WCAG but read faint at small sizes (APCA Lc 38). */
-    --slate-350: #94a0a2;
-    --slate-400: #7d8a8c;
-    --slate-500: #586466;
-    --slate-600: #3b4547;
-    --slate-700: #283133;
-    --slate-800: #18201f; /* slight green cast */
-    --slate-900: #0f1514;
-    --slate-950: #080b0a;
+    /* Paper to ink, for light surfaces */
+    --ink-0: #ffffff;
+    --ink-25: #fefdfb;
+    --ink-50: #f6f5f2;
+    --ink-100: #ecebe7;
+    --ink-200: #dbdbd8;
+    --ink-300: #bebebb;
+    --ink-400: #80807e;
+    --ink-500: #525252;
+    --ink-700: #292929;
+    --ink-900: #0d0d0d;
 
-    /* Color palette: phosphor (accent) */
-    --phosphor-100: #c7f9e6;
-    --phosphor-300: #6df2bd;
-    --phosphor-400: #34e6a3;
-    /* 700 is the light-mode accent and carries small text, so it is tuned to
-       clear 4.5:1 on both --color-bg and --color-surface. */
-    --phosphor-700: #087a5e;
-    --phosphor-800: #065f45;
-    --phosphor-950: #04130d;
+    /* The same steps for dark surfaces, where a raised one is lighter. */
+    --night-0: #100f0e;
+    --night-50: #171716;
+    --night-100: #1f1f1e;
+    --night-200: #2e2e2c;
+    --night-300: #484846;
+    --night-400: #757472;
+    --night-500: #a5a5a2;
+    --night-700: #d8d7d5;
+    --night-900: #f2f2f0;
 
-    /* Color palette: red (destructive actions) */
+    /* Teal: what is current */
+    --teal-100: #c3f3ef;
+    --teal-300: #6ed2c9;
+    --teal-600: #00746d;
+    --teal-900: #022d2b;
+    --teal-950: #063836;
+
+    /* Red (destructive actions) and amber (warnings), admin only. The 700s carry
+       small text on light surfaces, the others on dark ones. */
     --red-300: #ff7b7b;
-    /* 700 is the light-mode danger color and carries small text, like --amber-700. */
     --red-700: #b4232a;
-
-    /* Color palette: amber (secondary signal) */
     --amber-400: #ffb454;
-    /* 700 is the light-mode signal and carries small text, so it is tuned to
-       clear 4.5:1 on both --color-bg and --color-surface. */
     --amber-700: #a14a08;
 
-    /* Color palettes for data (charts, categories): blue, magenta, violet. None is
-       green, amber or red, so a series never reads as an action or a warning.
-       Checked with the dataviz validator (OKLCH band, chroma, CVD and normal-vision
-       separation, 3:1 on the surface) in both modes. */
-    --blue-200: #9ec5f4;
-    --blue-300: #6da7ec;
+    /* Data (charts, categories): blue, magenta, violet. None is teal, amber or
+       red, so a series never reads as a state. Checked with the dataviz validator
+       (OKLCH band, chroma, CVD and normal-vision separation, 3:1 on the surface)
+       in both modes. */
     --blue-400: #3987e5;
     --blue-450: #2a78d6;
-    --blue-500: #256abf;
-    --blue-600: #184f95;
-    --blue-700: #0d366b;
     --magenta-500: #d55181;
     --violet-300: #9085e9;
     --violet-500: #6250d6;
 
     /* Typography */
+    --font-body: "Epilogue Tilde", "Epilogue", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
-    --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-    --text-xs: 0.75rem;
-    --text-sm: 0.8125rem;
-    --text-base: 0.95rem;
-    --text-lg: 1.0625rem;
-    --text-2xl: 1.5rem;
-    --text-3xl: 1.9rem;
-    --text-4xl: 2.4rem;
-    --text-5xl: 3rem;
-    --text-6xl: 3.75rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.1875rem;
+    --text-xl: 1.3125rem;
+    --text-2xl: 1.5625rem;
+    --text-3xl: 2rem;
+    --text-section: clamp(2.125rem, 3.6vw, 3.25rem);
+    --text-figure: clamp(3rem, 6vw, 5.25rem);
+    --text-title: clamp(2.5rem, 5.8vw, 5.25rem);
+    --text-display: clamp(2.75rem, 8.4vw, 8rem);
 
     --font-regular: 400;
-    --font-medium: 500;
     --font-semibold: 600;
     --font-bold: 700;
 
-    --leading-tight: 1.1;
+    --leading-display: 1;
+    --leading-tight: 1.08;
     --leading-snug: 1.3;
     --leading-normal: 1.55;
-    --leading-relaxed: 1.7;
+    --leading-relaxed: 1.65;
 
-    --tracking-display: -0.03em;
-    --tracking-tight: -0.01em;
-    --tracking-wide: 0.05em;
+    --tracking-display: -0.04em;
+    --tracking-tight: -0.02em;
 
     /* Spacing scale (4px base) */
     --space-1: 0.25rem;
@@ -110,117 +112,144 @@
     --space-12: 3rem;
     --space-14: 3.5rem;
     --space-16: 4rem;
+    --space-24: 6rem;
+    --space-section-s: clamp(4rem, 8.5vw, 7.5rem);
+    --space-section: clamp(4.5rem, 10vw, 9rem);
 
-    /* Radii — terminal UI is crisp; almost no rounding. */
-    --radius-sm: 0.125rem;
-    --radius-md: 0.1875rem;
-    --radius-lg: 0.25rem;
+    /* Radii: controls, then wells and photographs; pills only on states. */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.75rem;
     --radius-full: 9999px;
 
     /* Layout */
-    --container-max: 68rem;
-    --content-max: 46rem;
-    --header-height: 3.5rem;
+    --container-max: 90rem;
+    --content-max: 42rem;
+    --header-height: 4rem;
 
     /* Motion */
-    --duration-fast: 130ms;
-    --transition-fast: var(--duration-fast) ease;
+    --duration-fast: 120ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-fast: var(--duration-fast) var(--ease-out);
 
     /* Z-index */
     --z-header: 20;
 
-    /* ---------- Semantic aliases (light: "daylight terminal") ---------- */
+    /* ---------- Semantic aliases (light) ---------- */
 
     color-scheme: light;
 
-    --color-bg: var(--slate-50);
-    --color-bg-translucent: rgb(245 247 247 / 0.82);
-    --color-surface: var(--slate-100);
+    --color-bg: var(--ink-25);
+    /* A quiet area: the sidebar, a band, a hovered row. */
+    --color-surface: var(--ink-50);
+    /* What floats over the page: menus, popovers, the save bar. */
+    --color-raised: var(--ink-0);
 
-    --color-heading: var(--slate-900);
-    --color-text: var(--slate-700);
-    --color-text-soft: var(--slate-600);
-    --color-text-muted: var(--slate-500);
+    --color-heading: var(--ink-900);
+    --color-text: var(--ink-700);
+    --color-text-soft: var(--ink-700);
+    --color-text-muted: var(--ink-500);
 
-    --color-border: var(--slate-200);
-    --color-border-strong: var(--slate-300);
-    /* Outlines that make a control visible (inputs, outline buttons): 3:1 on bg and surface. */
-    --color-border-control: var(--slate-400);
-    --color-rule: var(--slate-400);
-    --color-grid: rgb(11 21 20 / 0.04);
+    /* Between rows; a wider step between groups; the ink rule a list opens on. */
+    --color-border: var(--ink-200);
+    --color-border-strong: var(--ink-300);
+    --color-rule: var(--ink-900);
+    /* Outlines that make a control visible (inputs, checkboxes): 3:1 on bg and surface. */
+    --color-border-control: var(--ink-400);
 
-    --color-hover: var(--slate-100);
-    --color-hover-text: var(--slate-900);
+    --color-hover: var(--ink-100);
+    --color-hover-text: var(--ink-900);
 
-    --color-accent: var(--phosphor-700);
-    --color-accent-strong: var(--phosphor-800);
-    --color-accent-contrast: var(--slate-50);
-    --color-accent-subtle-bg: var(--phosphor-100);
-    --color-accent-subtle-text: var(--phosphor-800);
-    --color-ring: rgb(8 122 94 / 0.3);
+    /* Actions are ink: a filled button, a ticked checkbox, a link. */
+    --color-action: var(--ink-900);
+    --color-action-hover: var(--ink-700);
+    --color-action-contrast: var(--ink-25);
+    --color-link: var(--ink-900);
+    --color-link-line: var(--ink-400);
+    --link-weight: var(--font-semibold);
 
-    /* Shadows and effects calibrated for daylight surfaces. */
-    --shadow-lg: 0 16px 32px -12px rgb(11 21 20 / 0.14), 0 2px 6px -1px rgb(11 21 20 / 0.08);
-    --glow-accent: 0 0 0.35em color-mix(in srgb, var(--color-accent) 20%, transparent);
+    /* What is current: the job held now, the open section, the focus. */
+    --color-accent: var(--teal-600);
+    --color-accent-contrast: var(--ink-25);
+    --color-accent-subtle-bg: var(--teal-100);
+    --color-accent-subtle-text: var(--teal-900);
+
+    --shadow-lg: 0 20px 40px -8px rgb(13 13 13 / 0.16);
 
     --color-signal: var(--amber-700);
     --color-danger: var(--red-700);
+
+    /* The career chart: a finished job, a finished degree. */
+    --color-bar-work: var(--ink-900);
+    --color-bar-study: var(--ink-300);
 
     /* Data: categories in a fixed order (stacked next to each other in that
        order), and "the rest" in neutral ink. */
     --color-data-1: var(--blue-450);
     --color-data-2: var(--magenta-500);
     --color-data-3: var(--violet-500);
-    --color-data-other: var(--slate-400);
+    --color-data-other: var(--ink-400);
+
+    /* The dark band at the end of the home page. */
+    --color-band: var(--ink-900);
 
     /* The CV sheet in the admin: paper in the PDF's own colors, in both themes. Its
        muted text only clears 4.5:1 on white, so the paper stays white in dark mode. */
-    --color-paper: var(--slate-0);
+    --color-paper: var(--ink-0);
     --color-paper-rule: #d6dcda;
-    --color-paper-shadow: 0 1px 2px rgb(11 21 20 / 0.06), 0 12px 32px -12px rgb(11 21 20 / 0.18);
+    --color-paper-shadow: 0 1px 2px rgb(13 13 13 / 0.06), 0 12px 32px -12px rgb(13 13 13 / 0.18);
   }
 
-  .dark {
-    /* ---------- Semantic aliases (dark: classic phosphor terminal) ---------- */
-
+  /* ---------- Semantic aliases (dark, and a dark band in light mode) ---------- */
+  .dark,
+  .on-ink {
     color-scheme: dark;
 
-    --color-bg: var(--slate-950);
-    --color-bg-translucent: rgb(8 11 10 / 0.82);
-    --color-surface: var(--slate-900);
+    --color-bg: var(--night-0);
+    --color-surface: var(--night-50);
+    --color-raised: var(--night-100);
 
-    --color-heading: var(--slate-50);
-    --color-text: var(--slate-200);
-    --color-text-soft: var(--slate-300);
-    --color-text-muted: var(--slate-350);
+    --color-heading: var(--night-900);
+    --color-text: var(--night-700);
+    --color-text-soft: var(--night-700);
+    --color-text-muted: var(--night-500);
 
-    --color-border: var(--slate-800);
-    --color-border-strong: var(--slate-700);
-    --color-border-control: var(--slate-500);
-    --color-rule: var(--slate-500);
-    --color-grid: rgb(52 230 163 / 0.05);
+    --color-border: var(--night-200);
+    --color-border-strong: var(--night-300);
+    --color-rule: var(--night-700);
+    --color-border-control: var(--night-400);
 
-    --color-hover: var(--slate-800);
-    --color-hover-text: var(--slate-0);
+    --color-hover: var(--night-200);
+    --color-hover-text: var(--night-900);
 
-    --color-accent: var(--phosphor-400);
-    --color-accent-strong: var(--phosphor-300);
-    --color-accent-contrast: var(--slate-950);
-    --color-accent-subtle-bg: var(--phosphor-950);
-    --color-accent-subtle-text: var(--phosphor-300);
-    --color-ring: rgb(52 230 163 / 0.3);
+    --color-action: var(--night-900);
+    --color-action-hover: var(--night-700);
+    --color-action-contrast: var(--night-0);
+    --color-link: var(--night-900);
+    --color-link-line: var(--night-400);
+
+    --color-accent: var(--teal-300);
+    --color-accent-contrast: var(--night-0);
+    --color-accent-subtle-bg: var(--teal-950);
+    --color-accent-subtle-text: var(--teal-100);
 
     --color-signal: var(--amber-400);
     --color-danger: var(--red-300);
 
+    --color-bar-work: var(--night-700);
+    --color-bar-study: var(--night-300);
+
     --color-data-1: var(--blue-400);
     --color-data-2: var(--magenta-500);
     --color-data-3: var(--violet-300);
-    --color-data-other: var(--slate-500);
+    --color-data-other: var(--night-400);
 
-    --shadow-lg: 0 16px 30px -10px rgb(0 0 0 / 0.5);
-    --glow-accent: 0 0 0.4em color-mix(in srgb, var(--color-accent) 55%, transparent);
+    /* A shadow on dark reads as a glow; a floating layer is lighter and has a border. */
+    --shadow-lg: none;
+    --color-paper-shadow: none;
+  }
 
-    --color-paper-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  .dark {
+    --color-band: var(--night-100);
   }
 }

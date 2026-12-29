@@ -55,7 +55,7 @@ function CreateGroup(props: { groups: SkillGroupRecord[] }) {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...bind("label")}
             class="input"
@@ -63,17 +63,17 @@ function CreateGroup(props: { groups: SkillGroupRecord[] }) {
             pattern="[a-z0-9][a-z0-9_\-]*"
             placeholder="cloud"
           />
-          <span class="field__hint">The home page shows it. Can't change later.</span>
+          <span class="field__hint">It can't change later.</span>
         </label>
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input {...bind("name")} class="input" required placeholder="Cloud" />
           <span class="field__hint">Only the admin shows it.</span>
         </label>
         <label class="field">
-          <span class="field__label">title</span>
+          <span class="field__label">Title</span>
           <input {...bind("title")} class="input" required placeholder="Cloud & DevOps" />
-          <span class="field__hint">The heading the CV prints.</span>
+          <span class="field__hint">The heading on the home page and the CV.</span>
         </label>
       </div>
 
@@ -130,7 +130,7 @@ function SkillsPage() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> / skills
+            <a href={paths.admin.content()}>Content</a> / Skills
           </p>
           <h1 class="admin-head__title">Skills</h1>
           <p class="admin-head__sub">
@@ -163,7 +163,7 @@ function SkillsPage() {
       >
         <form onSubmit={(event) => void save(event)}>
           <AdminTable
-            title="groups"
+            title="Groups"
             noun={["group", "groups"]}
             rows={rows()}
             rowKey={(group) => group.label}
@@ -179,7 +179,7 @@ function SkillsPage() {
             columns={[
               {
                 id: "group",
-                header: "group",
+                header: "Group",
                 primary: true,
                 cell: (group) => (
                   <span class={styles.group}>
@@ -198,7 +198,7 @@ function SkillsPage() {
               },
               {
                 id: "skills",
-                header: "skills",
+                header: "Skills",
                 align: "end",
                 cell: (group) => group.items.length,
                 sort: (group) => group.items.length,
@@ -206,7 +206,7 @@ function SkillsPage() {
               },
               {
                 id: "cvs",
-                header: "printed by",
+                header: "Printed by",
                 cell: (group) =>
                   usedBy(group.label).length > 0 ? usedBy(group.label).join(", ") : "no CV",
                 sort: (group) => usedBy(group.label).length,
@@ -216,7 +216,7 @@ function SkillsPage() {
             filters={[
               {
                 id: "printed",
-                label: "printed",
+                label: "Printed",
                 options: [
                   { value: "yes", label: "by a CV" },
                   { value: "no", label: "by none" },

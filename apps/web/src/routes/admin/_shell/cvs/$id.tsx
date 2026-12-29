@@ -92,11 +92,11 @@ function CvRail(props: CvRailProps) {
         onCheck={props.onCheck}
       />
       <label class="field">
-        <span class="field__label">name in the admin</span>
+        <span class="field__label">Name in the admin</span>
         <input {...bind("label")} class="input" required />
       </label>
       <label class="field">
-        <span class="field__label">note</span>
+        <span class="field__label">Note</span>
         <textarea
           {...bind("note")}
           class="input"
@@ -210,7 +210,7 @@ function CvEditor() {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.cvs()}>~/admin/cvs</a> / {params().id}
+            <a href={paths.admin.cvs()}>CVs</a> / {params().id}
           </p>
           <h1 class="admin-head__title">{form.label === "" ? params().id : form.label}</h1>
           <p class={["admin-head__sub", styles.editor__role]}>

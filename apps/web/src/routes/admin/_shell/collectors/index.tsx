@@ -27,7 +27,7 @@ import { useAdminRequest } from "../../../../lib/admin/request";
 /** Paused, failing, waiting for its first run, or fine. */
 function collectorStatus(collector: Collector) {
   if (!collector.active) {
-    return { tone: "none" as const, text: "paused" };
+    return { tone: "none" as const, text: "Paused" };
   }
 
   if (collector.lastError !== "") {
@@ -35,16 +35,16 @@ function collectorStatus(collector: Collector) {
   }
 
   if (collector.lastRunAt === "") {
-    return { tone: "none" as const, text: "never ran" };
+    return { tone: "none" as const, text: "Never ran" };
   }
 
-  return { tone: "ok" as const, text: `found ${collector.lastFound}, ${collector.lastAdded} new` };
+  return { tone: "ok" as const, text: `Found ${collector.lastFound}, ${collector.lastAdded} new` };
 }
 
 const COLUMNS: AdminTableColumn<Collector>[] = [
   {
     id: "collector",
-    header: "collector",
+    header: "Collector",
     primary: true,
     cell: (collector) => (
       <span class={styles.name}>
@@ -52,7 +52,7 @@ const COLUMNS: AdminTableColumn<Collector>[] = [
         <span class={styles.name__sub}>
           {collector.board === null
             ? COLLECTOR_TYPE_LABELS[collector.type].name
-            : `${ATS_PROVIDER_LABELS[collector.board.provider]} board · ${collector.board.board}`}
+            : `${ATS_PROVIDER_LABELS[collector.board.provider]} board, ${collector.board.board}`}
         </span>
       </span>
     ),
@@ -61,7 +61,7 @@ const COLUMNS: AdminTableColumn<Collector>[] = [
   },
   {
     id: "status",
-    header: "last run",
+    header: "Last run",
     cell: (collector) => (
       <span class={`admin-status admin-status--${collectorStatus(collector).tone}`}>
         {collectorStatus(collector).text}
@@ -70,14 +70,14 @@ const COLUMNS: AdminTableColumn<Collector>[] = [
   },
   {
     id: "ran",
-    header: "ran",
+    header: "Ran",
     cell: (collector) => (collector.lastRunAt === "" ? "–" : formatRelative(collector.lastRunAt)),
     sort: (collector) => collector.lastRunAt,
     firstDirection: "desc",
   },
   {
     id: "postings",
-    header: "postings",
+    header: "Postings",
     cell: (collector) => String(collector.postings),
     sort: (collector) => collector.postings,
     firstDirection: "desc",
@@ -159,7 +159,7 @@ function CreateCollector() {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">type</span>
+          <span class="field__label">Type</span>
           <select
             class="input"
             onChange={(event) => {
@@ -184,7 +184,7 @@ function CreateCollector() {
         </label>
 
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input
             {...bind("label")}
             class="input"
@@ -194,7 +194,7 @@ function CreateCollector() {
         </label>
 
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...bind("id")}
             class="input"
@@ -251,7 +251,6 @@ function Collectors() {
       <AdminMeta title="Collectors · Admin" />
       <header class="admin-head">
         <div class="admin-head__text">
-          <p class="admin-head__path">~/admin/collectors</p>
           <h1 class="admin-head__title">Collectors</h1>
           <p class="admin-head__sub">
             What brings job ads into the postings: mails sent here with a secret, and company job
@@ -283,7 +282,7 @@ function Collectors() {
         }
       >
         <AdminTable
-          title="collectors"
+          title="Collectors"
           noun={["collector", "collectors"]}
           rows={collectors()}
           rowKey={(collector) => collector.id}

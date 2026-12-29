@@ -70,7 +70,7 @@ function CreateEntry(props: { section: Section }) {
 
       <div class={styles.create__fields}>
         <label class="field">
-          <span class="field__label">id</span>
+          <span class="field__label">ID</span>
           <input
             {...field("id")}
             class="input"
@@ -83,20 +83,20 @@ function CreateEntry(props: { section: Section }) {
           </span>
         </label>
         <label class="field">
-          <span class="field__label">name</span>
+          <span class="field__label">Name</span>
           <input {...field("name")} class="input" required placeholder="Acme, platform team" />
           <span class="field__hint">Only the admin shows it.</span>
         </label>
         <label class="field">
-          <span class="field__label">title</span>
+          <span class="field__label">Title</span>
           <input {...field("title")} class="input" required />
         </label>
         <label class="field">
-          <span class="field__label">organization</span>
+          <span class="field__label">Organization</span>
           <input {...field("organization")} class="input" required />
         </label>
         <label class="field">
-          <span class="field__label">from</span>
+          <span class="field__label">From</span>
           <input {...field("from")} class="input" type="month" required />
         </label>
       </div>
@@ -139,7 +139,7 @@ export function AdminEntryList(props: { section: Section }) {
       <header class="admin-head">
         <div class="admin-head__text">
           <p class="admin-head__path">
-            <a href={paths.admin.content()}>~/admin/content</a> / {props.section}
+            <a href={paths.admin.content()}>Content</a> / {heading()}
           </p>
           <h1 class="admin-head__title">{heading()}</h1>
           <p class="admin-head__sub">
@@ -164,7 +164,7 @@ export function AdminEntryList(props: { section: Section }) {
         fallback={<p class="panel panel__empty">No entries yet.</p>}
       >
         <AdminTable
-          title="entries"
+          title="Entries"
           noun={["entry", "entries"]}
           rows={entries()}
           rowKey={(entry) => entry.id}
@@ -172,7 +172,7 @@ export function AdminEntryList(props: { section: Section }) {
           columns={[
             {
               id: "entry",
-              header: "entry",
+              header: "Entry",
               primary: true,
               cell: (entry) => (
                 <span class={styles.entry}>
@@ -196,14 +196,14 @@ export function AdminEntryList(props: { section: Section }) {
             },
             {
               id: "period",
-              header: "period",
+              header: "Period",
               cell: period,
               sort: (entry) => entry.from,
               firstDirection: "desc",
             },
             {
               id: "bullets",
-              header: "bullets",
+              header: "Bullets",
               align: "end",
               cell: (entry) => entry.bullets.length,
               sort: (entry) => entry.bullets.length,
@@ -211,7 +211,7 @@ export function AdminEntryList(props: { section: Section }) {
             },
             {
               id: "cvs",
-              header: "cvs",
+              header: "CVs",
               align: "end",
               cell: (entry) => usedBy(entry.id),
               sort: (entry) => usedBy(entry.id),
@@ -221,7 +221,7 @@ export function AdminEntryList(props: { section: Section }) {
           filters={[
             {
               id: "used",
-              label: "picked",
+              label: "Picked",
               options: [
                 { value: "yes", label: "by a CV" },
                 { value: "no", label: "by none" },

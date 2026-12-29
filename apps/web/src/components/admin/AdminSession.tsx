@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { createQuery } from "../../lib/query";
-import { IconLogout } from "../icons";
+import { IconLogout, IconWorld } from "../icons";
 import { ThemeToggle } from "../ThemeToggle";
 import { adminUserQuery } from "../../lib/admin/queries";
 import { paths } from "../../lib/paths";
@@ -8,7 +8,7 @@ import { signOut } from "../../lib/admin/session";
 import styles from "./AdminLayout.module.css";
 import { useAppNavigate } from "../../lib/navigation";
 
-/** The foot of the sidebar: who is signed in, sign-out and the theme toggle. */
+/** The foot of the sidebar: the way back to the site, who is signed in, sign-out and the theme toggle. */
 export function AdminSession(props: { collapsed: boolean }) {
   const navigate = useAppNavigate();
   const user = createQuery(adminUserQuery);
@@ -20,6 +20,15 @@ export function AdminSession(props: { collapsed: boolean }) {
 
   return (
     <div class={styles.admin__session}>
+      <a
+        href={paths()}
+        class={[styles.admin__item, styles.admin__link]}
+        title={props.collapsed ? "View the site" : undefined}
+      >
+        <IconWorld size={18} class={styles.admin__icon} />
+        <span class={styles.admin__label}>View the site</span>
+      </a>
+
       <p
         class={[styles.admin__item, styles.admin__user]}
         title={props.collapsed ? user().name : undefined}
